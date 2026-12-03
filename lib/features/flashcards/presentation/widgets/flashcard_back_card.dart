@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:idiomer/app/l10n/app_localizations.dart';
 import 'package:idiomer/core/constants/app_icons.dart';
 import 'package:idiomer/core/utils/extensions/context_extension.dart';
 import 'package:idiomer/core/utils/extensions/responsive_size.dart';
 import 'package:idiomer/core/utils/extensions/responsive_values.dart';
 import 'package:idiomer/core/utils/helpers/settings_helper.dart';
 import 'package:idiomer/features/idioms/domain/entities/idiom_detail_entity.dart';
+import 'package:idiomer/shared/widgets/buttons/my_icon_button.dart';
 import 'package:idiomer/shared/widgets/cards/my_card.dart';
 import 'package:idiomer/shared/widgets/misc/my_icon.dart';
 import 'package:idiomer/shared/widgets/texts/highlighted_markup_text.dart';
@@ -12,8 +14,23 @@ import 'package:idiomer/shared/widgets/texts/highlighted_markup_text.dart';
 /// Back face of a study flashcard styled after the Idiom of the Day card.
 class FlashcardBackCard extends StatelessWidget {
   final IdiomDetailEntity card;
+  final String? activeUtteranceId;
+  final void Function(String text, String utteranceId)? onSpeak;
 
-  const FlashcardBackCard({super.key, required this.card});
+  const FlashcardBackCard({
+    super.key,
+    required this.card,
+    this.activeUtteranceId,
+    this.onSpeak,
+  });
+
+  static String idiomUtteranceId(int cardId) => 'flashcard_idiom_$cardId';
+
+  static String meaningUtteranceId(int cardId, int definitionId) =>
+      'flashcard_def_${cardId}_$definitionId';
+
+  static String exampleUtteranceId(int cardId, int exampleId) =>
+      'flashcard_ex_${cardId}_$exampleId';
 
   @override
   Widget build(BuildContext context) {
@@ -31,6 +48,8 @@ class FlashcardBackCard extends StatelessWidget {
     final categoryName = card.categories.firstOrNull?.localizedName(
       isArabic: isArabic,
     );
+    final currentIdiomUtteranceId = idiomUtteranceId(card.id);
+    final isSpeakingIdiom = activeUtteranceId == currentIdiomUtteranceId;
 
     final cardGradient = LinearGradient(
       begin: AlignmentDirectional.topStart,
@@ -104,12 +123,43 @@ class FlashcardBackCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                if (onSpeak != null)
+                  Padding(
+                    padding: EdgeInsetsDirectional.fromSTEB(
+                      context.spaceL,
+                      context.spaceL,
+                      context.spaceL,
+                      0,
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        MyIconButton.solid(
+                          icon: isSpeakingIdiom
+                              ? AppIcons.stop
+                              : AppIcons.volume,
+                          backgroundColor: onPrimary.withValues(
+                            alpha: isSpeakingIdiom ? 0.24 : 0.14,
+                          ),
+                          iconColor: onPrimary,
+                          tooltip: isSpeakingIdiom
+                              ? l10n.stopSpeaking
+                              : l10n.listen,
+                          autoLoading: false,
+                          onPressed: () => onSpeak!(
+                            card.englishText,
+                            currentIdiomUtteranceId,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 Expanded(
                   child: Center(
                     child: SingleChildScrollView(
                       padding: EdgeInsetsDirectional.fromSTEB(
                         context.spaceXl,
-                        context.spaceXl,
+                        onSpeak != null ? context.spaceS : context.spaceXl,
                         context.spaceXl,
                         categoryName != null ? context.spaceM : context.spaceXl,
                       ),
@@ -154,6 +204,16 @@ class FlashcardBackCard extends StatelessWidget {
                               fillAlpha: 0.13,
                               textTheme: textTheme,
                               onPrimary: onPrimary,
+                              l10n: l10n,
+                              isSpeaking:
+                                  activeUtteranceId ==
+                                  meaningUtteranceId(card.id, meaning.id),
+                              onSpeak: onSpeak == null
+                                  ? null
+                                  : () => onSpeak!(
+                                      meaning.englishMeaning,
+                                      meaningUtteranceId(card.id, meaning.id),
+                                    ),
                             ),
                           ],
                           if (example != null) ...[
@@ -170,6 +230,16 @@ class FlashcardBackCard extends StatelessWidget {
                               fillAlpha: 0.10,
                               textTheme: textTheme,
                               onPrimary: onPrimary,
+                              l10n: l10n,
+                              isSpeaking:
+                                  activeUtteranceId ==
+                                  exampleUtteranceId(card.id, example.id),
+                              onSpeak: onSpeak == null
+                                  ? null
+                                  : () => onSpeak!(
+                                      example.englishSentence,
+                                      exampleUtteranceId(card.id, example.id),
+                                    ),
                             ),
                           ],
                         ],
@@ -238,6 +308,9 @@ class FlashcardBackCard extends StatelessWidget {
     required double fillAlpha,
     required TextTheme textTheme,
     required Color onPrimary,
+    required AppLocalizations l10n,
+    required bool isSpeaking,
+    required VoidCallback? onSpeak,
   }) {
     final fontStyle = italicEnglish ? FontStyle.italic : FontStyle.normal;
     final highlightColor = onPrimary.withValues(alpha: 0.7);
@@ -259,13 +332,25 @@ class FlashcardBackCard extends StatelessWidget {
                 color: onPrimary.withValues(alpha: 0.92),
               ),
               context.horizontalSpace(6),
-              Text(
-                label,
-                style: textTheme.labelSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: onPrimary.withValues(alpha: 0.92),
+              Expanded(
+                child: Text(
+                  label,
+                  style: textTheme.labelSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: onPrimary.withValues(alpha: 0.92),
+                  ),
                 ),
               ),
+              if (onSpeak != null)
+                MyIconButton.ghost(
+                  icon: isSpeaking ? AppIcons.stop : AppIcons.volume,
+                  iconSize: context.iconS,
+                  buttonSize: context.setSize(26),
+                  iconColor: onPrimary,
+                  tooltip: isSpeaking ? l10n.stopSpeaking : l10n.listen,
+                  autoLoading: false,
+                  onPressed: onSpeak,
+                ),
             ],
           ),
           context.verticalSpace(6),

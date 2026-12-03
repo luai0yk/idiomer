@@ -2,13 +2,16 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:idiomer/app/di/injection.dart';
 import 'package:idiomer/app/l10n/app_localizations.dart';
 import 'package:idiomer/app/routes/app_routes.dart';
 import 'package:idiomer/core/constants/app_constants.dart';
 import 'package:idiomer/core/constants/app_durations.dart';
 import 'package:idiomer/core/constants/app_icons.dart';
+import 'package:idiomer/core/services/tts/tts_service.dart';
 import 'package:idiomer/core/utils/extensions/context_extension.dart';
 import 'package:idiomer/core/utils/extensions/responsive_values.dart';
+import 'package:idiomer/core/utils/helpers/settings_helper.dart';
 import 'package:idiomer/features/flashcards/domain/entities/flashcard_group_entity.dart';
 import 'package:idiomer/features/flashcards/domain/usecases/get_group_study_cards_usecase.dart';
 import 'package:idiomer/features/flashcards/domain/usecases/watch_flashcard_group_usecase.dart';
@@ -31,12 +34,14 @@ class FlashcardStudyPage extends StatefulWidget {
   final int groupId;
   final GetGroupStudyCardsUseCase getStudyCards;
   final WatchFlashcardGroupUseCase? watchGroup;
+  final TtsService? ttsService;
 
   const FlashcardStudyPage({
     super.key,
     required this.groupId,
     required this.getStudyCards,
     this.watchGroup,
+    this.ttsService,
   });
 
   @override
@@ -46,6 +51,7 @@ class FlashcardStudyPage extends StatefulWidget {
 class _FlashcardStudyPageState extends State<FlashcardStudyPage> {
   late final PageController _pageController;
   StreamSubscription<FlashcardGroupEntity?>? _groupSub;
+  TtsService? _ttsService;
   String? _groupName;
   List<IdiomDetailEntity> _cards = const [];
   bool _isLoading = true;
@@ -57,6 +63,9 @@ class _FlashcardStudyPageState extends State<FlashcardStudyPage> {
   void initState() {
     super.initState();
     _pageController = PageController();
+    _ttsService =
+        widget.ttsService ??
+        (sl.isRegistered<TtsService>() ? sl<TtsService>() : null);
     _groupSub = widget.watchGroup?.call(widget.groupId).listen((group) {
       if (!mounted || group == null) return;
       if (_groupName != group.name) {
@@ -68,12 +77,38 @@ class _FlashcardStudyPageState extends State<FlashcardStudyPage> {
 
   @override
   void dispose() {
+    final tts = _ttsService;
+    if (tts != null && tts.activeUtteranceId.value != null) {
+      Future.microtask(tts.stop);
+    }
     _groupSub?.cancel();
     _pageController.dispose();
     super.dispose();
   }
 
+  void _stopTts() {
+    final tts = _ttsService;
+    if (tts != null && tts.activeUtteranceId.value != null) {
+      tts.stop();
+    }
+  }
+
+  Future<void> _speakText(String text, {required String utteranceId}) async {
+    final tts = _ttsService;
+    if (tts == null) return;
+    final config = SettingsHelper.readTtsConfig(context);
+    await tts.speak(
+      text,
+      utteranceId: utteranceId,
+      accent: config.accent,
+      speechRate: config.speechRate,
+      voiceName: config.voiceName,
+      voiceLocale: config.voiceLocale,
+    );
+  }
+
   Future<void> _loadCards() async {
+    _stopTts();
     setState(() {
       _isLoading = true;
       _hasError = false;
@@ -101,6 +136,7 @@ class _FlashcardStudyPageState extends State<FlashcardStudyPage> {
 
   void _shuffleCards() {
     if (_cards.length < 2) return;
+    _stopTts();
     final shuffled = List<IdiomDetailEntity>.from(_cards)..shuffle();
     setState(() {
       _cards = shuffled;
@@ -115,6 +151,9 @@ class _FlashcardStudyPageState extends State<FlashcardStudyPage> {
   void _goTo(int index) {
     if (index < 0 || index >= _cards.length) return;
     final jumpDistance = (index - _currentIndex).abs();
+    if (jumpDistance > 0) {
+      _stopTts();
+    }
     setState(() {
       _currentIndex = index;
       _isFlipped = false;
@@ -144,6 +183,7 @@ class _FlashcardStudyPageState extends State<FlashcardStudyPage> {
 
   void _startGroupQuiz() {
     if (_cards.length < AppConstants.quizQuestionCount) return;
+    _stopTts();
     context.push(
       AppRoutes.groupQuizSessionPath(widget.groupId, groupName: _groupName),
     );
@@ -252,40 +292,13 @@ class _FlashcardStudyPageState extends State<FlashcardStudyPage> {
             ),
             context.verticalSpace(8),
             Expanded(
-              child: PageView.builder(
-                controller: _pageController,
-                pageSnapping: true,
-                clipBehavior: Clip.none,
-                itemCount: _cards.length,
-                onPageChanged: (index) {
-                  if (_currentIndex != index || _isFlipped) {
-                    setState(() {
-                      _currentIndex = index;
-                      _isFlipped = false;
-                    });
-                  }
-                },
-                itemBuilder: (context, index) {
-                  final card = _cards[index];
-                  return Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: context.spaceM,
-                      vertical: context.spaceS,
+              child: _ttsService == null
+                  ? _buildCardPager(null)
+                  : ValueListenableBuilder<String?>(
+                      valueListenable: _ttsService!.activeUtteranceId,
+                      builder: (context, activeUtteranceId, _) =>
+                          _buildCardPager(activeUtteranceId),
                     ),
-                    child: FlippableFlashcard(
-                      cardId: card.id,
-                      isFlipped: index == _currentIndex && _isFlipped,
-                      onTap: () {
-                        if (index == _currentIndex) {
-                          setState(() => _isFlipped = !_isFlipped);
-                        }
-                      },
-                      front: FlashcardFrontCard(card: card),
-                      back: FlashcardBackCard(card: card),
-                    ),
-                  );
-                },
-              ),
             ),
             context.verticalSpace(8),
             Padding(
@@ -313,6 +326,63 @@ class _FlashcardStudyPageState extends State<FlashcardStudyPage> {
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildCardPager(String? activeUtteranceId) {
+    return PageView.builder(
+      controller: _pageController,
+      pageSnapping: true,
+      clipBehavior: Clip.none,
+      itemCount: _cards.length,
+      onPageChanged: (index) {
+        if (_currentIndex != index) {
+          _stopTts();
+        }
+        if (_currentIndex != index || _isFlipped) {
+          setState(() {
+            _currentIndex = index;
+            _isFlipped = false;
+          });
+        }
+      },
+      itemBuilder: (context, index) {
+        final card = _cards[index];
+        final idiomUtteranceId = FlashcardBackCard.idiomUtteranceId(card.id);
+        return Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: context.spaceM,
+            vertical: context.spaceS,
+          ),
+          child: FlippableFlashcard(
+            cardId: card.id,
+            isFlipped: index == _currentIndex && _isFlipped,
+            onTap: () {
+              if (index == _currentIndex) {
+                setState(() => _isFlipped = !_isFlipped);
+              }
+            },
+            front: FlashcardFrontCard(
+              card: card,
+              isSpeaking: activeUtteranceId == idiomUtteranceId,
+              onSpeak: _ttsService == null
+                  ? null
+                  : () => _speakText(
+                      card.englishText,
+                      utteranceId: idiomUtteranceId,
+                    ),
+            ),
+            back: FlashcardBackCard(
+              card: card,
+              activeUtteranceId: activeUtteranceId,
+              onSpeak: _ttsService == null
+                  ? null
+                  : (text, utteranceId) =>
+                        _speakText(text, utteranceId: utteranceId),
+            ),
+          ),
+        );
+      },
     );
   }
 }
