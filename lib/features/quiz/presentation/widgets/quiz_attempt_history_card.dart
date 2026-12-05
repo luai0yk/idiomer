@@ -1,19 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:idiomer/app/l10n/app_localizations.dart';
+import 'package:idiomer/core/constants/app_icons.dart';
 import 'package:idiomer/core/utils/extensions/context_extension.dart';
+import 'package:idiomer/core/utils/extensions/responsive_size.dart';
 import 'package:idiomer/core/utils/extensions/responsive_values.dart';
 import 'package:idiomer/core/utils/formatters/date_time_formatter.dart';
 import 'package:idiomer/features/quiz/domain/entities/quiz_attempt_entity.dart';
+import 'package:idiomer/shared/widgets/buttons/my_popup_menu.dart';
 import 'package:idiomer/shared/widgets/cards/my_card.dart';
+
+enum _AttemptMenuAction { delete }
 
 class QuizAttemptHistoryCard extends StatelessWidget {
   final QuizAttemptEntity attempt;
   final VoidCallback onTap;
+  final VoidCallback? onDelete;
 
   const QuizAttemptHistoryCard({
     super.key,
     required this.attempt,
     required this.onTap,
+    this.onDelete,
   });
 
   @override
@@ -39,17 +46,41 @@ class QuizAttemptHistoryCard extends StatelessWidget {
 
     return MyCard.filled(
       borderRadius: context.brXl,
-      padding: context.insetsAllL,
+      padding: context.insetsAllM,
       onTap: onTap,
       child: Row(
         children: [
+          Container(
+            width: context.setSize(44),
+            height: context.setSize(44),
+            decoration: BoxDecoration(
+              color: badgeColor.withValues(alpha: 0.12),
+              borderRadius: context.brL,
+            ),
+            padding: context.insetsHorizontalXxs,
+            child: Center(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  '$pct%',
+                  style: textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    color: badgeColor,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          context.horizontalSpace(12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   DateTimeFormatter.formatDateTime(attempt.completedAt),
-                  style: textTheme.titleSmall?.copyWith(
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w700,
                     color: colorScheme.onSurface,
                   ),
@@ -66,14 +97,23 @@ class QuizAttemptHistoryCard extends StatelessWidget {
               ],
             ),
           ),
-          context.horizontalSpace(8),
-          Text(
-            '$pct%',
-            style: textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w800,
-              color: badgeColor,
+          if (onDelete != null)
+            MyPopupMenu<_AttemptMenuAction>(
+              items: [
+                MyPopupMenuItem(
+                  value: _AttemptMenuAction.delete,
+                  label: l10n.delete,
+                  icon: AppIcons.delete,
+                  color: extendedColors.danger.color,
+                ),
+              ],
+              onSelected: (action) {
+                switch (action) {
+                  case _AttemptMenuAction.delete:
+                    onDelete?.call();
+                }
+              },
             ),
-          ),
         ],
       ),
     );

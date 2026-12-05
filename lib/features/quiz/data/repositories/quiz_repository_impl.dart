@@ -40,4 +40,12 @@ class QuizRepositoryImpl implements QuizRepository {
   @override
   Future<QuizAttemptReviewEntity?> getQuizAttemptReview(int attemptId) =>
       _localDataSource.getQuizAttemptReview(attemptId);
+
+  @override
+  Future<void> deleteQuizAttempt(int attemptId) =>
+      _localDataSource.deleteQuizAttempt(attemptId);
+
+  @override
+  Future<void> clearAllQuizAttempts() =>
+      _localDataSource.clearAllQuizAttempts();
 }

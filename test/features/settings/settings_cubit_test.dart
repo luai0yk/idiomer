@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_tts/flutter_tts.dart';
 import 'package:idiomer/app/di/injection.dart';
 import 'package:idiomer/app/l10n/app_locales.dart';
 import 'package:idiomer/core/services/cash/cash_keys.dart';
@@ -8,7 +9,10 @@ import 'package:idiomer/core/services/tts/tts_service.dart';
 import 'package:idiomer/features/settings/domain/entities/app_settings.dart';
 import 'package:idiomer/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:idiomer/features/settings/presentation/cubit/settings_state.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+class _MockFlutterTts extends Mock implements FlutterTts {}
 
 void main() {
   group('SettingsCubit', () {
@@ -33,6 +37,7 @@ void main() {
           ttsVoiceName: null,
           ttsVoiceLocale: null,
           ttsSpeechRate: 0.5,
+          flashcardAutoplay: false,
         ),
       );
       expect(cubit.state.locale, isNull);
@@ -50,6 +55,7 @@ void main() {
         CashKeys.ttsVoiceName: 'en-gb-x-rjs-local',
         CashKeys.ttsVoiceLocale: 'en-GB',
         CashKeys.ttsSpeechRate: 0.65,
+        CashKeys.flashcardAutoplay: true,
       });
       await initDependencies();
 
@@ -64,11 +70,12 @@ void main() {
       expect(cubit.state.ttsVoiceName, 'en-gb-x-rjs-local');
       expect(cubit.state.ttsVoiceLocale, 'en-GB');
       expect(cubit.state.ttsSpeechRate, 0.65);
+      expect(cubit.state.flashcardAutoplay, isTrue);
       await cubit.close();
     });
 
     test(
-      'persists theme, locale, translation, tap action, default tab, and TTS updates',
+      'persists theme, locale, translation, tap action, default tab, autoplay, and TTS updates',
       () async {
         SharedPreferences.setMockInitialValues({});
         await initDependencies();
@@ -111,7 +118,7 @@ void main() {
         expect(cubit.state.ttsVoiceName, 'en-us-x-sfg-local');
         expect(cubit.state.ttsVoiceLocale, 'en-US');
 
-        // Switching accent clears previously chosen voice so the new accent applies.
+        // Switching accent clears previously chosen voice when no matching voices exist.
         await cubit.changeTtsAccent(TtsAccent.au);
         expect(cubit.state.ttsAccent, TtsAccent.au);
         expect(cash.getString(CashKeys.ttsAccent), TtsAccent.au.name);
@@ -122,6 +129,52 @@ void main() {
         await cubit.changeTtsSpeechRate(1.0);
         expect(cubit.state.ttsSpeechRate, 1.0);
         expect(cash.getDouble(CashKeys.ttsSpeechRate), 1.0);
+
+        await cubit.changeFlashcardAutoplay(true);
+        expect(cubit.state.flashcardAutoplay, isTrue);
+        expect(cash.getBool(CashKeys.flashcardAutoplay), isTrue);
+
+        await cubit.close();
+      },
+    );
+
+    test(
+      'changeTtsAccent selects matching speaker for the chosen accent when available',
+      () async {
+        SharedPreferences.setMockInitialValues({});
+        final mockFlutterTts = _MockFlutterTts();
+        when(() => mockFlutterTts.stop()).thenAnswer((_) async => 1);
+        when(() => mockFlutterTts.getVoices).thenAnswer(
+          (_) async => [
+            {'name': 'en-us-x-sfg-local', 'locale': 'en-US'},
+            {'name': 'en-gb-x-rjs-network', 'locale': 'en-GB'},
+            {'name': 'en-gb-x-gba-local', 'locale': 'en-GB'},
+          ],
+        );
+
+        final ttsService = TtsService(flutterTts: mockFlutterTts);
+        sl.registerSingleton<TtsService>(
+          ttsService,
+          dispose: (t) => t.dispose(),
+        );
+        await initDependencies();
+
+        final cubit = sl<SettingsCubit>();
+        final cash = sl<CashService>();
+
+        // Switching to UK selects the offline UK voice over the network one.
+        await cubit.changeTtsAccent(TtsAccent.uk);
+        expect(cubit.state.ttsAccent, TtsAccent.uk);
+        expect(cubit.state.ttsVoiceName, 'en-gb-x-gba-local');
+        expect(cubit.state.ttsVoiceLocale, 'en-GB');
+        expect(cash.getString(CashKeys.ttsVoiceName), 'en-gb-x-gba-local');
+        expect(cash.getString(CashKeys.ttsVoiceLocale), 'en-GB');
+
+        // Switching to AU (no AU voice installed) clears speaker back to default.
+        await cubit.changeTtsAccent(TtsAccent.au);
+        expect(cubit.state.ttsAccent, TtsAccent.au);
+        expect(cubit.state.ttsVoiceName, isNull);
+        expect(cubit.state.ttsVoiceLocale, isNull);
 
         await cubit.close();
       },

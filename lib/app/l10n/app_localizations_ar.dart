@@ -468,6 +468,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String flashcardProgress(int current, int total) {
+    return 'البطاقة $current من $total';
+  }
+
+  @override
   String get previous => 'السابق';
 
   @override
@@ -921,4 +926,39 @@ class AppLocalizationsAr extends AppLocalizations {
   String reminderWeeklySummary(String days, String time, String category) {
     return '$days الساعة $time • $category';
   }
+
+  @override
+  String get flashcardAutoplay => 'نطق التعبير تلقائياً في البطاقات';
+
+  @override
+  String get flashcardAutoplaySubtitle =>
+      'تشغيل النطق تلقائياً للتعبير عند عرض البطاقة غير المقلوبة';
+
+  @override
+  String fillGroupWithIdioms(int count) {
+    return 'تعبئة المجموعة بـ $count تعابير';
+  }
+
+  @override
+  String get fillGroupWithIdiomsSubtitle =>
+      'إضافة تعابير عشوائية تلقائياً من التصنيف المختار';
+
+  @override
+  String get deleteQuizTitle => 'حذف الاختبار؟';
+
+  @override
+  String get deleteQuizMessage => 'هل أنت متأكد من حذف هذا الاختبار من السجل؟';
+
+  @override
+  String get quizDeleted => 'تم حذف الاختبار';
+
+  @override
+  String get clearQuizHistoryTitle => 'مسح سجل الاختبارات؟';
+
+  @override
+  String get clearQuizHistoryMessage =>
+      'هل أنت متأكد من حذف جميع الاختبارات المكتملة وإعادة تعيين إحصائياتك؟';
+
+  @override
+  String get quizHistoryCleared => 'تم مسح سجل الاختبارات';
 }

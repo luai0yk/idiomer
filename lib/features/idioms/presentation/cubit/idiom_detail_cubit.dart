@@ -9,8 +9,10 @@ import 'package:idiomer/features/flashcards/domain/usecases/move_idiom_to_group_
 import 'package:idiomer/features/flashcards/domain/usecases/remove_idiom_from_group_usecase.dart';
 import 'package:idiomer/features/flashcards/domain/usecases/watch_flashcard_groups_usecase.dart';
 import 'package:idiomer/features/flashcards/domain/usecases/watch_groups_for_idiom_usecase.dart';
+import 'package:idiomer/features/idioms/domain/entities/category_entity.dart';
 import 'package:idiomer/features/idioms/domain/entities/idiom_detail_entity.dart';
 import 'package:idiomer/features/idioms/domain/usecases/toggle_favorite_usecase.dart';
+import 'package:idiomer/features/idioms/domain/usecases/watch_categories_usecase.dart';
 import 'package:idiomer/features/idioms/domain/usecases/watch_idiom_detail_usecase.dart';
 
 import 'idiom_detail_state.dart';
@@ -24,10 +26,12 @@ class IdiomDetailCubit extends Cubit<IdiomDetailState> {
   final MoveIdiomToGroupUseCase _moveIdiomToGroup;
   final CreateFlashcardGroupUseCase _createFlashcardGroup;
   final RemoveIdiomFromGroupUseCase _removeIdiomFromGroup;
+  final WatchCategoriesUseCase? _watchCategories;
 
   StreamSubscription<IdiomDetailEntity?>? _subscription;
   StreamSubscription<List<FlashcardGroupEntity>>? _idiomGroupsSub;
   StreamSubscription<List<FlashcardGroupEntity>>? _allGroupsSub;
+  StreamSubscription<List<CategoryEntity>>? _categoriesSub;
   int? _currentIdiomId;
 
   IdiomDetailCubit({
@@ -39,6 +43,7 @@ class IdiomDetailCubit extends Cubit<IdiomDetailState> {
     required MoveIdiomToGroupUseCase moveIdiomToGroup,
     required CreateFlashcardGroupUseCase createFlashcardGroup,
     required RemoveIdiomFromGroupUseCase removeIdiomFromGroup,
+    WatchCategoriesUseCase? watchCategories,
   }) : _watchIdiomDetail = watchIdiomDetail,
        _toggleFavorite = toggleFavorite,
        _watchGroupsForIdiom = watchGroupsForIdiom,
@@ -47,6 +52,7 @@ class IdiomDetailCubit extends Cubit<IdiomDetailState> {
        _moveIdiomToGroup = moveIdiomToGroup,
        _createFlashcardGroup = createFlashcardGroup,
        _removeIdiomFromGroup = removeIdiomFromGroup,
+       _watchCategories = watchCategories,
        super(const IdiomDetailState());
 
   Future<void> watchIdiom(int idiomId) async {
@@ -54,6 +60,7 @@ class IdiomDetailCubit extends Cubit<IdiomDetailState> {
     await _subscription?.cancel();
     await _idiomGroupsSub?.cancel();
     await _allGroupsSub?.cancel();
+    await _categoriesSub?.cancel();
     if (isClosed) return;
 
     emit(const IdiomDetailState(status: IdiomDetailStatus.loading));
@@ -90,6 +97,14 @@ class IdiomDetailCubit extends Cubit<IdiomDetailState> {
         emit(state.copyWith(allFlashcardGroups: groups));
       }
     });
+
+    if (_watchCategories != null) {
+      _categoriesSub = _watchCategories().listen((categories) {
+        if (!isClosed) {
+          emit(state.copyWith(categories: categories));
+        }
+      });
+    }
   }
 
   Future<void> toggleFavorite() async {
@@ -127,10 +142,16 @@ class IdiomDetailCubit extends Cubit<IdiomDetailState> {
   Future<FlashcardGroupEntity?> createAndMoveToFlashcardGroup({
     required int fromGroupId,
     required String newGroupName,
+    int fillIdiomCount = 0,
+    String? fillCategoryId,
   }) async {
     final idiomId = _currentIdiomId;
     if (idiomId == null) return null;
-    final created = await _createFlashcardGroup(name: newGroupName);
+    final created = await _createFlashcardGroup(
+      name: newGroupName,
+      fillIdiomCount: fillIdiomCount,
+      fillCategoryId: fillCategoryId,
+    );
     await _moveIdiomToGroup(
       idiomId: idiomId,
       fromGroupId: fromGroupId,
@@ -157,6 +178,7 @@ class IdiomDetailCubit extends Cubit<IdiomDetailState> {
     await _subscription?.cancel();
     await _idiomGroupsSub?.cancel();
     await _allGroupsSub?.cancel();
+    await _categoriesSub?.cancel();
     return super.close();
   }
 }

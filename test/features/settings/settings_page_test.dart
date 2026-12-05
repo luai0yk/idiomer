@@ -97,7 +97,7 @@ void main() {
       expect(find.byType(MyGradientHeader), findsOneWidget);
       expect(find.byType(ScrollUnderHeaderColumn), findsOneWidget);
       expect(find.byType(MyExpansionTile), findsWidgets);
-      expect(find.byType(MySwitchTile), findsOneWidget);
+      expect(find.byType(MySwitchTile), findsWidgets);
       expect(find.byType(MyBottomSheet), findsNothing);
 
       // Expand Theme tile and verify square option cards + MyCard.bordered for selected.
@@ -169,6 +169,8 @@ void main() {
       await tester.tap(find.text('UK'));
       await tester.pumpAndSettle();
       expect(cubit.state.ttsAccent, TtsAccent.uk);
+      expect(cubit.state.ttsVoiceName, 'en-gb-x-rjs-local');
+      expect(cubit.state.ttsVoiceLocale, 'en-GB');
 
       // Open Speaker bottom sheet, preview a voice sample, and select it.
       await tester.scrollUntilVisible(
@@ -177,6 +179,7 @@ void main() {
         scrollable: find.byType(Scrollable).first,
       );
       await tester.pumpAndSettle();
+      expect(find.text('Voice RJS (en-GB • Offline)'), findsOneWidget);
       await tester.tap(find.text('Speaker'));
       await tester.pumpAndSettle();
 
@@ -235,6 +238,17 @@ void main() {
         SliderTheme.of(sliderContext).trackHeight,
         sliderContext.setSize(10),
       );
+
+      // Toggle Autoplay Flashcard Idiom switch.
+      await tester.scrollUntilVisible(
+        find.text('Autoplay Flashcard Idiom'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Autoplay Flashcard Idiom'));
+      await tester.pumpAndSettle();
+      expect(cubit.state.flashcardAutoplay, isTrue);
 
       // Scroll to Voice Sample and tap it.
       await tester.scrollUntilVisible(

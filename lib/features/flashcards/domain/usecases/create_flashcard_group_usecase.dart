@@ -9,5 +9,12 @@ class CreateFlashcardGroupUseCase {
   Future<FlashcardGroupEntity> call({
     required String name,
     String? categoryId,
-  }) => _repository.createGroup(name: name, categoryId: categoryId);
+    int fillIdiomCount = 0,
+    String? fillCategoryId,
+  }) => _repository.createGroup(
+    name: name,
+    categoryId: categoryId,
+    fillIdiomCount: fillIdiomCount,
+    fillCategoryId: fillCategoryId,
+  );
 }

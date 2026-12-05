@@ -17,6 +17,8 @@ abstract class FlashcardsRepository {
   Future<FlashcardGroupEntity> createGroup({
     required String name,
     String? categoryId,
+    int fillIdiomCount = 0,
+    String? fillCategoryId,
   });
 
   Future<void> renameGroup({required int groupId, required String newName});

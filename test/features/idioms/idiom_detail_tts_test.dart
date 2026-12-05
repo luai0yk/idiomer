@@ -126,4 +126,90 @@ void main() {
       ).called(1);
     },
   );
+
+  testWidgets(
+    'IdiomDetailPage renders Arabic definition, example, and notes smaller than English with unified style',
+    (tester) async {
+      final settingsCubit = sl<SettingsCubit>();
+      addTearDown(settingsCubit.close);
+
+      const detail = IdiomDetailEntity(
+        id: 8,
+        englishText: 'Break the ice',
+        arabicText: 'يكسر الجمود',
+        definitions: [
+          IdiomDefinitionEntity(
+            id: 12,
+            displayOrder: 1,
+            englishMeaning: 'To make people feel relaxed.',
+            arabicMeaning: 'جعل الناس يشعرون بالراحة.',
+          ),
+        ],
+        examples: [
+          IdiomExampleEntity(
+            id: 22,
+            displayOrder: 1,
+            englishSentence: 'He told a joke to break the ice.',
+            arabicSentence: 'روى نكتة لكسر الجمود.',
+          ),
+        ],
+        englishNotes: 'Often used at social gatherings.',
+        arabicNotes: 'يُستخدم غالباً في التجمعات الاجتماعية.',
+        categories: [],
+        isFavorite: false,
+      );
+
+      final detailCubit = _FakeIdiomDetailCubit(
+        const IdiomDetailState(
+          status: IdiomDetailStatus.loaded,
+          idiom: detail,
+        ),
+      );
+      addTearDown(detailCubit.close);
+
+      await tester.pumpWidget(
+        MultiBlocProvider(
+          providers: [
+            BlocProvider<SettingsCubit>.value(value: settingsCubit),
+            BlocProvider<IdiomDetailCubit>.value(value: detailCubit),
+          ],
+          child: MaterialApp(
+            theme: const MaterialTheme().light(),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: const IdiomDetailPage(idiomId: 8),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final enDef = tester.widget<Text>(find.text('To make people feel relaxed.'));
+      final arDef = tester.widget<Text>(find.text('جعل الناس يشعرون بالراحة.'));
+      final enEx = tester.widget<Text>(find.text('He told a joke to break the ice.'));
+      final arEx = tester.widget<Text>(find.text('روى نكتة لكسر الجمود.'));
+
+      await tester.scrollUntilVisible(
+        find.text('يُستخدم غالباً في التجمعات الاجتماعية.'),
+        200,
+      );
+      await tester.pumpAndSettle();
+
+      final enNote = tester.widget<Text>(find.text('Often used at social gatherings.'));
+      final arNote = tester.widget<Text>(
+        find.text('يُستخدم غالباً في التجمعات الاجتماعية.'),
+      );
+
+      expect(arDef.style!.fontSize, lessThan(enDef.style!.fontSize!));
+      expect(arEx.style!.fontSize, lessThan(enEx.style!.fontSize!));
+      expect(arNote.style!.fontSize, lessThan(enNote.style!.fontSize!));
+
+      expect(arDef.style!.fontSize, arEx.style!.fontSize);
+      expect(arEx.style!.fontSize, arNote.style!.fontSize);
+      expect(arDef.style!.height, 1.4);
+      expect(arEx.style!.height, 1.4);
+      expect(arNote.style!.height, 1.4);
+      expect(arDef.style!.color, arEx.style!.color);
+      expect(arEx.style!.color, arNote.style!.color);
+    },
+  );
 }

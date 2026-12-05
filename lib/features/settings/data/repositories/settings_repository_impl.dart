@@ -24,6 +24,7 @@ class SettingsRepositoryImpl implements SettingsRepository {
       ttsVoiceName: _localDataSource.getTtsVoiceName(),
       ttsVoiceLocale: _localDataSource.getTtsVoiceLocale(),
       ttsSpeechRate: _localDataSource.getTtsSpeechRate(),
+      flashcardAutoplay: _localDataSource.getFlashcardAutoplay(),
     );
   }
 
@@ -65,5 +66,10 @@ class SettingsRepositoryImpl implements SettingsRepository {
   @override
   Future<void> saveTtsSpeechRate(double speechRate) {
     return _localDataSource.saveTtsSpeechRate(speechRate);
+  }
+
+  @override
+  Future<void> saveFlashcardAutoplay(bool autoplay) {
+    return _localDataSource.saveFlashcardAutoplay(autoplay);
   }
 }

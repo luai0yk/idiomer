@@ -169,19 +169,23 @@ class IdiomDetailHeroCard extends StatelessWidget {
       children: [
         if (onSpeak != null) ...[
           MyIconButton.ghost(
-            icon: isSpeaking ? AppIcons.stop : AppIcons.volume,
+            icon: AppIcons.copy,
             iconColor: onPrimary,
-            tooltip: isSpeaking ? l10n.stopSpeaking : l10n.listen,
-            autoLoading: false,
-            onPressed: onSpeak,
+            tooltip: l10n.copy,
+            onPressed: onCopy,
+            iconSize: context.iconS,
+            buttonSize: context.setSize(24),
           ),
           context.horizontalSpace(2),
         ],
         MyIconButton.ghost(
-          icon: AppIcons.copy,
+          icon: isSpeaking ? AppIcons.stop : AppIcons.volume,
           iconColor: onPrimary,
-          tooltip: l10n.copy,
-          onPressed: onCopy,
+          tooltip: isSpeaking ? l10n.stopSpeaking : l10n.listen,
+          autoLoading: false,
+          onPressed: onSpeak,
+          iconSize: context.iconS,
+          buttonSize: context.setSize(24),
         ),
       ],
     );

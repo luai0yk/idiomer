@@ -6,6 +6,7 @@ import 'package:idiomer/core/utils/helpers/ui/bottom_sheet_helper.dart';
 import 'package:idiomer/features/flashcards/domain/entities/flashcard_group_entity.dart';
 import 'package:idiomer/features/flashcards/presentation/widgets/flashcard_group_card.dart';
 import 'package:idiomer/features/flashcards/presentation/widgets/flashcard_group_dialog.dart';
+import 'package:idiomer/features/idioms/domain/entities/category_entity.dart';
 import 'package:idiomer/shared/widgets/buttons/my_button.dart';
 import 'package:idiomer/shared/widgets/lists/selectable_list.dart';
 import 'package:idiomer/shared/widgets/misc/my_empty_state.dart';
@@ -16,15 +17,17 @@ import 'package:idiomer/shared/widgets/sheets/my_bottom_sheet.dart';
 class FlashcardGroupPickerSheet extends StatelessWidget {
   final String title;
   final List<FlashcardGroupEntity> groups;
+  final List<CategoryEntity> categories;
   final FlashcardGroupEntity? selectedGroup;
   final Future<void> Function(FlashcardGroupEntity group) onGroupSelected;
-  final Future<void> Function(String groupName)? onCreateGroupAndSelect;
+  final CreateFlashcardGroupCallback? onCreateGroupAndSelect;
   final Future<void> Function()? onRemoveFromGroup;
 
   const FlashcardGroupPickerSheet({
     super.key,
     required this.title,
     required this.groups,
+    this.categories = const [],
     this.selectedGroup,
     required this.onGroupSelected,
     this.onCreateGroupAndSelect,
@@ -35,15 +38,17 @@ class FlashcardGroupPickerSheet extends StatelessWidget {
     required BuildContext context,
     required String title,
     required List<FlashcardGroupEntity> groups,
+    List<CategoryEntity> categories = const [],
     FlashcardGroupEntity? selectedGroup,
     required Future<void> Function(FlashcardGroupEntity group) onGroupSelected,
-    Future<void> Function(String groupName)? onCreateGroupAndSelect,
+    CreateFlashcardGroupCallback? onCreateGroupAndSelect,
     Future<void> Function()? onRemoveFromGroup,
   }) {
     return BottomSheetHelper.show<void>(
       child: FlashcardGroupPickerSheet(
         title: title,
         groups: groups,
+        categories: categories,
         selectedGroup: selectedGroup,
         onGroupSelected: onGroupSelected,
         onCreateGroupAndSelect: onCreateGroupAndSelect,
@@ -117,6 +122,7 @@ class FlashcardGroupPickerSheet extends StatelessWidget {
                         BottomSheetHelper.dismiss();
                         FlashcardGroupDialog.showCreate(
                           context: context,
+                          categories: categories,
                           onCreate: onCreateGroupAndSelect!,
                         );
                       },

@@ -18,6 +18,7 @@ import 'package:idiomer/shared/widgets/cards/my_card.dart';
 import 'package:idiomer/shared/widgets/cards/my_section_card.dart';
 import 'package:idiomer/shared/widgets/misc/my_toast.dart';
 import 'package:idiomer/shared/widgets/tiles/my_list_tile.dart';
+import 'package:idiomer/shared/widgets/tiles/my_switch_tile.dart';
 
 class SettingsTtsSection extends StatefulWidget {
   final TtsService? ttsService;
@@ -188,11 +189,17 @@ class _SettingsTtsSectionState extends State<SettingsTtsSection>
                       v.locale == voiceState.voiceLocale,
                 )
                 .firstOrNull;
+            final fallbackVoice =
+                voiceState.voiceName != null && voiceState.voiceLocale != null
+                ? TtsVoiceOption(
+                    name: voiceState.voiceName!,
+                    locale: voiceState.voiceLocale!,
+                  )
+                : null;
             final speakerSubtitle =
                 matchedVoice?.displayName ??
-                (voiceState.voiceName != null
-                    ? voiceState.voiceName!
-                    : l10n.ttsDefaultVoice);
+                fallbackVoice?.displayName ??
+                (voiceState.voiceName ?? l10n.ttsDefaultVoice);
 
             return MyCard.filled(
               borderRadius: context.brXl,
@@ -322,6 +329,27 @@ class _SettingsTtsSectionState extends State<SettingsTtsSection>
                     ),
                   ),
                 ],
+              ),
+            );
+          },
+        ),
+        context.verticalSpace(10),
+        BlocSelector<SettingsCubit, SettingsState, bool>(
+          selector: (state) => state.flashcardAutoplay,
+          builder: (context, flashcardAutoplay) {
+            return MyCard.filled(
+              borderRadius: context.brXl,
+              padding: EdgeInsets.zero,
+              child: MySwitchTile(
+                title: l10n.flashcardAutoplay,
+                subtitle: l10n.flashcardAutoplaySubtitle,
+                value: flashcardAutoplay,
+                secondary: SettingIconBadge(
+                  icon: AppIcons.flashcards,
+                  color: extendedColors.info.color,
+                ),
+                onChanged: (value) =>
+                    context.read<SettingsCubit>().changeFlashcardAutoplay(value),
               ),
             );
           },

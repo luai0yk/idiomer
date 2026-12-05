@@ -932,6 +932,12 @@ abstract class AppLocalizations {
   /// **'Question {current} of {total}'**
   String questionProgress(int current, int total);
 
+  /// No description provided for @flashcardProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Flashcard {current} of {total}'**
+  String flashcardProgress(int current, int total);
+
   /// No description provided for @previous.
   ///
   /// In en, this message translates to:
@@ -1717,6 +1723,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{days} at {time} • {category}'**
   String reminderWeeklySummary(String days, String time, String category);
+
+  /// No description provided for @flashcardAutoplay.
+  ///
+  /// In en, this message translates to:
+  /// **'Autoplay Flashcard Idiom'**
+  String get flashcardAutoplay;
+
+  /// No description provided for @flashcardAutoplaySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatically pronounce the idiom on unflipped flashcards'**
+  String get flashcardAutoplaySubtitle;
+
+  /// No description provided for @fillGroupWithIdioms.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill with {count} idioms'**
+  String fillGroupWithIdioms(int count);
+
+  /// No description provided for @fillGroupWithIdiomsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Seed this group with random idioms from a category'**
+  String get fillGroupWithIdiomsSubtitle;
+
+  /// No description provided for @deleteQuizTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Quiz?'**
+  String get deleteQuizTitle;
+
+  /// No description provided for @deleteQuizMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete this quiz from your history?'**
+  String get deleteQuizMessage;
+
+  /// No description provided for @quizDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiz deleted'**
+  String get quizDeleted;
+
+  /// No description provided for @clearQuizHistoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear Quiz History?'**
+  String get clearQuizHistoryTitle;
+
+  /// No description provided for @clearQuizHistoryMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete all completed quizzes and reset your stats?'**
+  String get clearQuizHistoryMessage;
+
+  /// No description provided for @quizHistoryCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiz history cleared'**
+  String get quizHistoryCleared;
 }
 
 class _AppLocalizationsDelegate

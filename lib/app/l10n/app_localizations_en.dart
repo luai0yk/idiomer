@@ -462,6 +462,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String flashcardProgress(int current, int total) {
+    return 'Flashcard $current of $total';
+  }
+
+  @override
   String get previous => 'Previous';
 
   @override
@@ -913,4 +918,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String reminderWeeklySummary(String days, String time, String category) {
     return '$days at $time • $category';
   }
+
+  @override
+  String get flashcardAutoplay => 'Autoplay Flashcard Idiom';
+
+  @override
+  String get flashcardAutoplaySubtitle =>
+      'Automatically pronounce the idiom on unflipped flashcards';
+
+  @override
+  String fillGroupWithIdioms(int count) {
+    return 'Fill with $count idioms';
+  }
+
+  @override
+  String get fillGroupWithIdiomsSubtitle =>
+      'Seed this group with random idioms from a category';
+
+  @override
+  String get deleteQuizTitle => 'Delete Quiz?';
+
+  @override
+  String get deleteQuizMessage =>
+      'Are you sure you want to delete this quiz from your history?';
+
+  @override
+  String get quizDeleted => 'Quiz deleted';
+
+  @override
+  String get clearQuizHistoryTitle => 'Clear Quiz History?';
+
+  @override
+  String get clearQuizHistoryMessage =>
+      'Are you sure you want to delete all completed quizzes and reset your stats?';
+
+  @override
+  String get quizHistoryCleared => 'Quiz history cleared';
 }

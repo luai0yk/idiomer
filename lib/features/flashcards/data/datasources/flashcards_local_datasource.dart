@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:drift/drift.dart';
 import 'package:idiomer/core/database/app_database.dart';
 import 'package:idiomer/features/flashcards/domain/entities/flashcard_assignment_result.dart';
@@ -33,6 +35,8 @@ abstract class FlashcardsLocalDataSource {
   Future<FlashcardGroupEntity> createGroup({
     required String name,
     String? categoryId,
+    int fillIdiomCount = 0,
+    String? fillCategoryId,
   });
 
   Future<void> renameGroup({required int groupId, required String newName});
@@ -64,12 +68,15 @@ abstract class FlashcardsLocalDataSource {
 class FlashcardsLocalDataSourceImpl implements FlashcardsLocalDataSource {
   final AppDatabase _db;
   final IdiomsLocalDataSource _idiomsLocalDataSource;
+  final Random _random;
 
-  const FlashcardsLocalDataSourceImpl({
+  FlashcardsLocalDataSourceImpl({
     required AppDatabase database,
     required IdiomsLocalDataSource idiomsLocalDataSource,
+    Random? random,
   }) : _db = database,
-       _idiomsLocalDataSource = idiomsLocalDataSource;
+       _idiomsLocalDataSource = idiomsLocalDataSource,
+       _random = random ?? Random();
 
   @override
   Stream<List<FlashcardGroupEntity>> watchGroups() {
@@ -240,6 +247,8 @@ class FlashcardsLocalDataSourceImpl implements FlashcardsLocalDataSource {
   Future<FlashcardGroupEntity> createGroup({
     required String name,
     String? categoryId,
+    int fillIdiomCount = 0,
+    String? fillCategoryId,
   }) async {
     final trimmed = name.trim();
     if (trimmed.isEmpty) {
@@ -264,10 +273,47 @@ class FlashcardsLocalDataSourceImpl implements FlashcardsLocalDataSource {
             ),
           );
 
+      var addedCount = 0;
+      if (fillIdiomCount > 0) {
+        final idQuery = _db.selectOnly(_db.idioms)..addColumns([_db.idioms.id]);
+        if (fillCategoryId != null && fillCategoryId.isNotEmpty) {
+          idQuery.join([
+            innerJoin(
+              _db.idiomCategories,
+              _db.idiomCategories.idiomId.equalsExp(_db.idioms.id) &
+                  _db.idiomCategories.categoryId.equals(fillCategoryId),
+              useColumns: false,
+            ),
+          ]);
+        }
+
+        final rows = await idQuery.get();
+        final candidateIds =
+            rows
+                .map((r) => r.read(_db.idioms.id))
+                .whereType<int>()
+                .toSet()
+                .toList()
+              ..shuffle(_random);
+
+        final pickedIds = candidateIds.take(fillIdiomCount).toList();
+        for (final idiomId in pickedIds) {
+          await _db
+              .into(_db.flashcardGroupItems)
+              .insert(
+                FlashcardGroupItemsCompanion.insert(
+                  groupId: id,
+                  idiomId: idiomId,
+                ),
+              );
+        }
+        addedCount = pickedIds.length;
+      }
+
       final created = await (_db.select(
         _db.flashcardGroups,
       )..where((t) => t.id.equals(id))).getSingle();
-      return _mapGroup(created, 0);
+      return _mapGroup(created, addedCount);
     });
   }
 

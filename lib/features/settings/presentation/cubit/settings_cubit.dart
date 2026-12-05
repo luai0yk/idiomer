@@ -5,6 +5,7 @@ import 'package:idiomer/core/services/tts/tts_service.dart';
 import 'package:idiomer/features/settings/domain/entities/app_settings.dart';
 import 'package:idiomer/features/settings/domain/usecases/get_settings_usecase.dart';
 import 'package:idiomer/features/settings/domain/usecases/update_default_tab_usecase.dart';
+import 'package:idiomer/features/settings/domain/usecases/update_flashcard_autoplay_usecase.dart';
 import 'package:idiomer/features/settings/domain/usecases/update_idiom_tap_action_usecase.dart';
 import 'package:idiomer/features/settings/domain/usecases/update_language_usecase.dart';
 import 'package:idiomer/features/settings/domain/usecases/update_show_translation_usecase.dart';
@@ -25,6 +26,8 @@ class SettingsCubit extends Cubit<SettingsState> {
   final UpdateTtsAccentUseCase _updateTtsAccent;
   final UpdateTtsVoiceUseCase _updateTtsVoice;
   final UpdateTtsSpeechRateUseCase _updateTtsSpeechRate;
+  final UpdateFlashcardAutoplayUseCase _updateFlashcardAutoplay;
+  final TtsService? _ttsService;
 
   SettingsCubit({
     required GetSettingsUseCase getSettings,
@@ -36,6 +39,8 @@ class SettingsCubit extends Cubit<SettingsState> {
     required UpdateTtsAccentUseCase updateTtsAccent,
     required UpdateTtsVoiceUseCase updateTtsVoice,
     required UpdateTtsSpeechRateUseCase updateTtsSpeechRate,
+    required UpdateFlashcardAutoplayUseCase updateFlashcardAutoplay,
+    TtsService? ttsService,
   }) : _getSettings = getSettings,
        _updateThemeMode = updateThemeMode,
        _updateLanguage = updateLanguage,
@@ -45,6 +50,8 @@ class SettingsCubit extends Cubit<SettingsState> {
        _updateTtsAccent = updateTtsAccent,
        _updateTtsVoice = updateTtsVoice,
        _updateTtsSpeechRate = updateTtsSpeechRate,
+       _updateFlashcardAutoplay = updateFlashcardAutoplay,
+       _ttsService = ttsService,
        super(const SettingsState()) {
     loadSettings();
   }
@@ -62,6 +69,7 @@ class SettingsCubit extends Cubit<SettingsState> {
         ttsVoiceName: settings.ttsVoiceName,
         ttsVoiceLocale: settings.ttsVoiceLocale,
         ttsSpeechRate: settings.ttsSpeechRate,
+        flashcardAutoplay: settings.flashcardAutoplay,
       ),
     );
   }
@@ -104,14 +112,16 @@ class SettingsCubit extends Cubit<SettingsState> {
   Future<void> changeTtsAccent(TtsAccent accent) async {
     if (accent == state.ttsAccent) return;
     await _updateTtsAccent(accent);
-    // Clear selected voice when switching accents so the new accent applies.
-    await _updateTtsVoice(null);
+    // Select an installed voice matching the new accent when available,
+    // otherwise clear the previous speaker so the accent locale applies.
+    final matchedVoice = await _ttsService?.findDefaultVoiceForAccent(accent);
+    await _updateTtsVoice(matchedVoice);
     if (isClosed) return;
     emit(
       state.copyWith(
         ttsAccent: accent,
-        ttsVoiceName: null,
-        ttsVoiceLocale: null,
+        ttsVoiceName: matchedVoice?.name,
+        ttsVoiceLocale: matchedVoice?.locale,
       ),
     );
   }
@@ -134,5 +144,12 @@ class SettingsCubit extends Cubit<SettingsState> {
     await _updateTtsSpeechRate(clamped);
     if (isClosed) return;
     emit(state.copyWith(ttsSpeechRate: clamped));
+  }
+
+  Future<void> changeFlashcardAutoplay(bool autoplay) async {
+    if (autoplay == state.flashcardAutoplay) return;
+    await _updateFlashcardAutoplay(autoplay);
+    if (isClosed) return;
+    emit(state.copyWith(flashcardAutoplay: autoplay));
   }
 }

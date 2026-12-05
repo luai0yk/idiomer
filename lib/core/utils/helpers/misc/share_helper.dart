@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:ui';
 import 'package:share_plus/share_plus.dart';
 
 class ShareHelper {
@@ -9,11 +10,17 @@ class ShareHelper {
     File file, {
     String? text,
     String? subject,
+    Rect? sharePositionOrigin,
   }) async {
     if (await file.exists()) {
       final xFile = XFile(file.path);
       await SharePlus.instance.share(
-        ShareParams(files: [xFile], text: text, subject: subject),
+        ShareParams(
+          files: [xFile],
+          text: text,
+          subject: subject,
+          sharePositionOrigin: sharePositionOrigin,
+        ),
       );
     }
   }
@@ -23,6 +30,7 @@ class ShareHelper {
     List<File> files, {
     String? text,
     String? subject,
+    Rect? sharePositionOrigin,
   }) async {
     final xFiles = <XFile>[];
     for (var file in files) {
@@ -33,13 +41,28 @@ class ShareHelper {
 
     if (xFiles.isNotEmpty) {
       await SharePlus.instance.share(
-        ShareParams(files: xFiles, text: text, subject: subject),
+        ShareParams(
+          files: xFiles,
+          text: text,
+          subject: subject,
+          sharePositionOrigin: sharePositionOrigin,
+        ),
       );
     }
   }
 
   /// Shares a text string.
-  static Future<void> shareText(String text, {String? subject}) async {
-    await SharePlus.instance.share(ShareParams(text: text, subject: subject));
+  static Future<void> shareText(
+    String text, {
+    String? subject,
+    Rect? sharePositionOrigin,
+  }) async {
+    await SharePlus.instance.share(
+      ShareParams(
+        text: text,
+        subject: subject,
+        sharePositionOrigin: sharePositionOrigin,
+      ),
+    );
   }
 }

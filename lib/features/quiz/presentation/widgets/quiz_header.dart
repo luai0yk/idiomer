@@ -4,12 +4,14 @@ import 'package:idiomer/shared/widgets/appbars/my_gradient_header.dart';
 class QuizHeader extends StatelessWidget {
   final String title;
   final Widget? trailing;
+  final List<Widget> actions;
   final bool showBottomBorder;
 
   const QuizHeader({
     super.key,
     required this.title,
     this.trailing,
+    this.actions = const [],
     this.showBottomBorder = false,
   });
 
@@ -19,7 +21,7 @@ class QuizHeader extends StatelessWidget {
       title: title,
       withLeading: true,
       showBottomBorder: showBottomBorder,
-      actions: trailing != null ? [trailing!] : const [],
+      actions: [?trailing, ...actions],
     );
   }
 }

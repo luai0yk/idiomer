@@ -46,6 +46,8 @@ import 'package:idiomer/features/idioms/presentation/cubit/idiom_detail_cubit.da
 import 'package:idiomer/features/quiz/data/datasources/quiz_local_datasource.dart';
 import 'package:idiomer/features/quiz/data/repositories/quiz_repository_impl.dart';
 import 'package:idiomer/features/quiz/domain/repositories/quiz_repository.dart';
+import 'package:idiomer/features/quiz/domain/usecases/clear_all_quiz_attempts_usecase.dart';
+import 'package:idiomer/features/quiz/domain/usecases/delete_quiz_attempt_usecase.dart';
 import 'package:idiomer/features/quiz/domain/usecases/generate_quiz_usecase.dart';
 import 'package:idiomer/features/quiz/domain/usecases/get_quiz_attempt_review_usecase.dart';
 import 'package:idiomer/features/quiz/domain/usecases/save_quiz_attempt_usecase.dart';
@@ -65,6 +67,7 @@ import 'package:idiomer/features/settings/data/repositories/settings_repository_
 import 'package:idiomer/features/settings/domain/repositories/settings_repository.dart';
 import 'package:idiomer/features/settings/domain/usecases/get_settings_usecase.dart';
 import 'package:idiomer/features/settings/domain/usecases/update_default_tab_usecase.dart';
+import 'package:idiomer/features/settings/domain/usecases/update_flashcard_autoplay_usecase.dart';
 import 'package:idiomer/features/settings/domain/usecases/update_idiom_tap_action_usecase.dart';
 import 'package:idiomer/features/settings/domain/usecases/update_language_usecase.dart';
 import 'package:idiomer/features/settings/domain/usecases/update_show_translation_usecase.dart';
@@ -158,6 +161,9 @@ void _initSettings() {
     ..registerLazySingleton<UpdateTtsSpeechRateUseCase>(
       () => UpdateTtsSpeechRateUseCase(sl()),
     )
+    ..registerLazySingleton<UpdateFlashcardAutoplayUseCase>(
+      () => UpdateFlashcardAutoplayUseCase(sl()),
+    )
     ..registerFactory<SettingsCubit>(
       () => SettingsCubit(
         getSettings: sl(),
@@ -169,6 +175,8 @@ void _initSettings() {
         updateTtsAccent: sl(),
         updateTtsVoice: sl(),
         updateTtsSpeechRate: sl(),
+        updateFlashcardAutoplay: sl(),
+        ttsService: sl(),
       ),
     );
 }
@@ -254,6 +262,7 @@ void _initIdioms() {
         moveIdiomToGroup: sl(),
         createFlashcardGroup: sl(),
         removeIdiomFromGroup: sl(),
+        watchCategories: sl(),
       ),
     );
 }
@@ -315,6 +324,7 @@ void _initFlashcards() {
         renameGroup: sl(),
         deleteGroup: sl(),
         clearAllGroups: sl(),
+        watchCategories: sl(),
       ),
     );
 }
@@ -339,8 +349,18 @@ void _initQuiz() {
     ..registerLazySingleton<GetQuizAttemptReviewUseCase>(
       () => GetQuizAttemptReviewUseCase(sl()),
     )
+    ..registerLazySingleton<DeleteQuizAttemptUseCase>(
+      () => DeleteQuizAttemptUseCase(sl()),
+    )
+    ..registerLazySingleton<ClearAllQuizAttemptsUseCase>(
+      () => ClearAllQuizAttemptsUseCase(sl()),
+    )
     ..registerFactory<QuizOverviewCubit>(
-      () => QuizOverviewCubit(watchQuizStats: sl()),
+      () => QuizOverviewCubit(
+        watchQuizStats: sl(),
+        deleteQuizAttempt: sl(),
+        clearAllQuizAttempts: sl(),
+      ),
     )
     ..registerFactory<QuizSessionCubit>(
       () => QuizSessionCubit(generateQuiz: sl(), saveQuizAttempt: sl()),

@@ -58,7 +58,9 @@ void main() {
         ],
       );
 
-      await tester.pumpWidget(_buildTestHarness(const FlashcardBackCard(card: card)));
+      await tester.pumpWidget(
+        _buildTestHarness(const FlashcardBackCard(card: card)),
+      );
 
       expect(find.text('Courage'), findsOneWidget);
       expect(find.text('Bite the bullet'), findsOneWidget);
@@ -81,7 +83,10 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.text('كان علينا أن نتحمّل المشقة ونخفض الميزانية.', findRichText: true),
+        find.text(
+          'كان علينا أن نتحمّل المشقة ونخفض الميزانية.',
+          findRichText: true,
+        ),
         findsOneWidget,
       );
       expect(find.textContaining('**', findRichText: true), findsNothing);
@@ -104,28 +109,56 @@ void main() {
       final badgeRect = tester.getRect(find.text('Courage'));
       final exampleRect = tester.getRect(find.text('Example'));
       expect(badgeRect.top, greaterThan(exampleRect.bottom));
-      expect(badgeRect.left - cardRect.left, lessThan(cardRect.right - badgeRect.right));
-    },
-  );
-
-  testWidgets(
-    'FlashcardBackCard omits optional sections cleanly when empty',
-    (tester) async {
-      const card = IdiomDetailEntity(
-        id: 2,
-        englishText: 'Break the ice',
-        arabicText: '',
-        isFavorite: false,
-        categories: [],
-        definitions: [],
-        examples: [],
+      expect(
+        badgeRect.left - cardRect.left,
+        lessThan(cardRect.right - badgeRect.right),
       );
 
-      await tester.pumpWidget(_buildTestHarness(const FlashcardBackCard(card: card)));
+      TextStyle richBaseStyle(String text) {
+        final rootSpan =
+            tester.widget<RichText>(find.text(text, findRichText: true)).text
+                as TextSpan;
+        return rootSpan.children!.first.style!;
+      }
 
-      expect(find.text('Break the ice'), findsOneWidget);
-      expect(find.text('Meaning'), findsNothing);
-      expect(find.text('Example'), findsNothing);
+      final enMeaningStyle = richBaseStyle(
+        'To face a difficult situation bravely.',
+      );
+      final arMeaningStyle = richBaseStyle('مواجهة موقف صعب بشجاعة.');
+      final enExampleStyle = richBaseStyle(
+        '"We had to bite the bullet and cut our marketing budget."',
+      );
+      final arExampleStyle = richBaseStyle(
+        'كان علينا أن نتحمّل المشقة ونخفض الميزانية.',
+      );
+
+      expect(arMeaningStyle.fontSize, lessThan(enMeaningStyle.fontSize!));
+      expect(arExampleStyle.fontSize, lessThan(enExampleStyle.fontSize!));
+      expect(arMeaningStyle.fontSize, arExampleStyle.fontSize);
+      expect(arMeaningStyle.height, 1.4);
+      expect(arExampleStyle.height, 1.4);
     },
   );
+
+  testWidgets('FlashcardBackCard omits optional sections cleanly when empty', (
+    tester,
+  ) async {
+    const card = IdiomDetailEntity(
+      id: 2,
+      englishText: 'Break the ice',
+      arabicText: '',
+      isFavorite: false,
+      categories: [],
+      definitions: [],
+      examples: [],
+    );
+
+    await tester.pumpWidget(
+      _buildTestHarness(const FlashcardBackCard(card: card)),
+    );
+
+    expect(find.text('Break the ice'), findsOneWidget);
+    expect(find.text('Meaning'), findsNothing);
+    expect(find.text('Example'), findsNothing);
+  });
 }

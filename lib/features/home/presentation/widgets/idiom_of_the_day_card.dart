@@ -119,7 +119,7 @@ class IdiomOfTheDayCard extends StatelessWidget {
                 Text(
                   idiom.englishText,
                   textDirection: TextDirection.ltr,
-                  style: textTheme.headlineMedium?.copyWith(
+                  style: textTheme.displaySmall?.copyWith(
                     fontWeight: FontWeight.w800,
                     color: onPrimary,
                     height: 1.25,
@@ -130,9 +130,9 @@ class IdiomOfTheDayCard extends StatelessWidget {
                   Text(
                     idiom.arabicText,
                     textDirection: TextDirection.rtl,
-                    style: textTheme.bodySmall?.copyWith(
-                      fontWeight: FontWeight.w500,
-                      color: onPrimary.withValues(alpha: 0.88),
+                    style: textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: onPrimary.withValues(alpha: 0.9),
                     ),
                   ),
                 ],

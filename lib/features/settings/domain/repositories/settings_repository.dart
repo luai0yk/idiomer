@@ -13,4 +13,5 @@ abstract interface class SettingsRepository {
   Future<void> saveTtsAccent(TtsAccent accent);
   Future<void> saveTtsVoice(TtsVoiceOption? voice);
   Future<void> saveTtsSpeechRate(double speechRate);
+  Future<void> saveFlashcardAutoplay(bool autoplay);
 }

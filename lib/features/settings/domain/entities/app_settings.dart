@@ -17,6 +17,7 @@ class AppSettings extends Equatable {
   final String? ttsVoiceName;
   final String? ttsVoiceLocale;
   final double ttsSpeechRate;
+  final bool flashcardAutoplay;
 
   const AppSettings({
     required this.themeMode,
@@ -28,6 +29,7 @@ class AppSettings extends Equatable {
     this.ttsVoiceName,
     this.ttsVoiceLocale,
     this.ttsSpeechRate = 0.5,
+    this.flashcardAutoplay = false,
   });
 
   @override
@@ -41,5 +43,6 @@ class AppSettings extends Equatable {
     ttsVoiceName,
     ttsVoiceLocale,
     ttsSpeechRate,
+    flashcardAutoplay,
   ];
 }

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:idiomer/app/di/injection.dart';
 import 'package:idiomer/app/l10n/app_localizations.dart';
+import 'package:idiomer/core/constants/app_constants.dart';
 import 'package:idiomer/core/constants/app_icons.dart';
 import 'package:idiomer/core/services/tts/tts_service.dart';
 import 'package:idiomer/core/utils/extensions/context_extension.dart';
@@ -319,69 +320,27 @@ class _IdiomDetailPageState extends State<IdiomDetailPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Directionality(
-            textDirection: .ltr,
-            child: Directionality(
-              textDirection: .ltr,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: HighlightedMarkupText(
-                      showIndex
-                          ? '$index. ${definition.englishMeaning}'
-                          : definition.englishMeaning,
-                      textDirection: TextDirection.ltr,
-                      style: textTheme.bodyLarge?.copyWith(
-                        color: colorScheme.onSurface,
-                      ),
-                    ),
-                  ),
-                  Column(
-                    children: [
-                      if (_ttsService != null)
-                        MyIconButton.ghost(
-                          icon: isSpeaking ? AppIcons.stop : AppIcons.volume,
-                          iconSize: context.iconS,
-                          buttonSize: context.setSize(24),
-                          iconColor: isSpeaking
-                              ? colorScheme.primary
-                              : colorScheme.onSurfaceVariant,
-                          tooltip: isSpeaking ? l10n.stopSpeaking : l10n.listen,
-                          autoLoading: false,
-                          onPressed: () => _speakText(
-                            definition.englishMeaning,
-                            utteranceId: utteranceId,
-                          ),
-                        ),
-                      MyIconButton.ghost(
-                        icon: AppIcons.copy,
-                        iconSize: context.iconS,
-                        buttonSize: context.setSize(24),
-                        tooltip: l10n.copy,
-                        onPressed: () => _copyText(
-                          HighlightedMarkupText.stripMarkers(
-                            hasArabicMeaning
-                                ? '${definition.englishMeaning}\n${definition.arabicMeaning}'
-                                : definition.englishMeaning,
-                          ),
-                          l10n.copiedToClipboard,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
+          _buildEnglishActionRow(
+            context,
+            displayText: showIndex
+                ? '$index. ${definition.englishMeaning}'
+                : definition.englishMeaning,
+            speakText: definition.englishMeaning,
+            utteranceId: utteranceId,
+            isSpeaking: isSpeaking,
+            copyValue: hasArabicMeaning
+                ? '${definition.englishMeaning}\n${definition.arabicMeaning}'
+                : definition.englishMeaning,
+            textTheme: textTheme,
+            colorScheme: colorScheme,
+            l10n: l10n,
           ),
           if (hasArabicMeaning) ...[
             context.verticalSpace(8),
-            HighlightedMarkupText(
+            _buildArabicTranslationText(
               definition.arabicMeaning,
-              textDirection: TextDirection.rtl,
-              style: textTheme.bodyMedium?.copyWith(
-                color: colorScheme.onSurfaceVariant,
-              ),
+              textTheme,
+              colorScheme,
             ),
           ],
         ],
@@ -438,65 +397,88 @@ class _IdiomDetailPageState extends State<IdiomDetailPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: HighlightedMarkupText(
-                  showIndex
-                      ? '$index. ${example.englishSentence}'
-                      : example.englishSentence,
-                  textDirection: TextDirection.ltr,
-                  style: textTheme.bodyLarge?.copyWith(
-                    color: colorScheme.onSurface,
-                  ),
-                ),
-              ),
-              Column(
-                children: [
-                  if (_ttsService != null)
-                    MyIconButton.ghost(
-                      icon: isSpeaking ? AppIcons.stop : AppIcons.volume,
-                      iconSize: context.iconS,
-                      buttonSize: context.setSize(24),
-                      iconColor: isSpeaking
-                          ? colorScheme.primary
-                          : colorScheme.onSurfaceVariant,
-                      tooltip: isSpeaking ? l10n.stopSpeaking : l10n.listen,
-                      autoLoading: false,
-                      onPressed: () => _speakText(
-                        example.englishSentence,
-                        utteranceId: utteranceId,
-                      ),
-                    ),
-                  MyIconButton.ghost(
-                    icon: AppIcons.copy,
-                    iconSize: context.iconS,
-                    buttonSize: context.setSize(24),
-                    tooltip: l10n.copy,
-                    onPressed: () => _copyText(
-                      HighlightedMarkupText.stripMarkers(
-                        hasArabicSentence
-                            ? '${example.englishSentence}\n${example.arabicSentence}'
-                            : example.englishSentence,
-                      ),
-                      l10n.copiedToClipboard,
-                    ),
-                  ),
-                ],
-              ),
-            ],
+          _buildEnglishActionRow(
+            context,
+            displayText: showIndex
+                ? '$index. ${example.englishSentence}'
+                : example.englishSentence,
+            speakText: example.englishSentence,
+            utteranceId: utteranceId,
+            isSpeaking: isSpeaking,
+            copyValue: hasArabicSentence
+                ? '${example.englishSentence}\n${example.arabicSentence}'
+                : example.englishSentence,
+            textTheme: textTheme,
+            colorScheme: colorScheme,
+            l10n: l10n,
           ),
           if (hasArabicSentence) ...[
             context.verticalSpace(8),
-            HighlightedMarkupText(
+            _buildArabicTranslationText(
               example.arabicSentence,
-              textDirection: TextDirection.rtl,
-              style: textTheme.bodyMedium?.copyWith(
-                color: colorScheme.onSurfaceVariant,
-              ),
+              textTheme,
+              colorScheme,
             ),
           ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildEnglishActionRow(
+    BuildContext context, {
+    required String displayText,
+    required String speakText,
+    required String utteranceId,
+    required bool isSpeaking,
+    required String copyValue,
+    required TextTheme textTheme,
+    required ColorScheme colorScheme,
+    required AppLocalizations l10n,
+  }) {
+    // Keep TTS/copy controls pinned to the LTR start next to English text in all locales.
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Column(
+            children: [
+              if (_ttsService != null)
+                MyIconButton.ghost(
+                  icon: isSpeaking ? AppIcons.stop : AppIcons.volume,
+                  iconSize: context.iconS,
+                  buttonSize: context.setSize(24),
+                  iconColor: isSpeaking
+                      ? colorScheme.primary
+                      : colorScheme.onSurfaceVariant,
+                  tooltip: isSpeaking ? l10n.stopSpeaking : l10n.listen,
+                  autoLoading: false,
+                  onPressed: () =>
+                      _speakText(speakText, utteranceId: utteranceId),
+                ),
+              MyIconButton.ghost(
+                icon: AppIcons.copy,
+                iconSize: context.iconS,
+                buttonSize: context.setSize(24),
+                tooltip: l10n.copy,
+                onPressed: () => _copyText(
+                  HighlightedMarkupText.stripMarkers(copyValue),
+                  l10n.copiedToClipboard,
+                ),
+              ),
+            ],
+          ),
+          context.horizontalSpace(5),
+          Expanded(
+            child: HighlightedMarkupText(
+              displayText,
+              textDirection: TextDirection.ltr,
+              style: textTheme.bodyLarge?.copyWith(
+                color: colorScheme.onSurface,
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -532,14 +514,27 @@ class _IdiomDetailPageState extends State<IdiomDetailPage> {
             ),
           if (hasEn && hasAr) context.verticalSpace(8),
           if (hasAr)
-            Text(
+            _buildArabicTranslationText(
               idiom.arabicNotes!,
-              textDirection: TextDirection.rtl,
-              style: textTheme.bodyMedium?.copyWith(
-                color: colorScheme.onSurfaceVariant,
-              ),
+              textTheme,
+              colorScheme,
             ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildArabicTranslationText(
+    String text,
+    TextTheme textTheme,
+    ColorScheme colorScheme,
+  ) {
+    return HighlightedMarkupText(
+      text,
+      textDirection: TextDirection.rtl,
+      style: textTheme.bodySmall?.copyWith(
+        color: colorScheme.onSurfaceVariant,
+        height: 1.4,
       ),
     );
   }
@@ -634,6 +629,7 @@ class _IdiomDetailPageState extends State<IdiomDetailPage> {
       context: context,
       title: l10n.chooseFlashcardGroup,
       groups: allGroups.isEmpty ? [currentGroup] : allGroups,
+      categories: cubit.state.categories,
       selectedGroup: currentGroup,
       onGroupSelected: (targetGroup) async {
         if (targetGroup.id == currentGroup.id) return;
@@ -646,18 +642,23 @@ class _IdiomDetailPageState extends State<IdiomDetailPage> {
           status: ToastStatus.success,
         );
       },
-      onCreateGroupAndSelect: (newGroupName) async {
-        final created = await cubit.createAndMoveToFlashcardGroup(
-          fromGroupId: currentGroup.id,
-          newGroupName: newGroupName,
-        );
-        if (created != null) {
-          ToastHelper.show(
-            msg: l10n.movedToGroup(created.name),
-            status: ToastStatus.success,
-          );
-        }
-      },
+      onCreateGroupAndSelect:
+          (newGroupName, {fillWithIdioms = false, categoryId}) async {
+            final created = await cubit.createAndMoveToFlashcardGroup(
+              fromGroupId: currentGroup.id,
+              newGroupName: newGroupName,
+              fillIdiomCount: fillWithIdioms
+                  ? AppConstants.quizQuestionCount
+                  : 0,
+              fillCategoryId: fillWithIdioms ? categoryId : null,
+            );
+            if (created != null) {
+              ToastHelper.show(
+                msg: l10n.movedToGroup(created.name),
+                status: ToastStatus.success,
+              );
+            }
+          },
       onRemoveFromGroup: () async {
         await cubit.removeFromFlashcardGroup(currentGroup.id);
         ToastHelper.show(msg: l10n.removedFromGroup, status: ToastStatus.info);

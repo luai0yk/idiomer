@@ -20,4 +20,8 @@ abstract class QuizRepository {
   });
 
   Future<QuizAttemptReviewEntity?> getQuizAttemptReview(int attemptId);
+
+  Future<void> deleteQuizAttempt(int attemptId);
+
+  Future<void> clearAllQuizAttempts();
 }

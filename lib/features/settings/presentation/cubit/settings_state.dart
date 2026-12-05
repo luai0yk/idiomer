@@ -16,6 +16,7 @@ class SettingsState extends Equatable {
   final String? ttsVoiceName;
   final String? ttsVoiceLocale;
   final double ttsSpeechRate;
+  final bool flashcardAutoplay;
 
   const SettingsState({
     this.themeMode = ThemeMode.system,
@@ -27,6 +28,7 @@ class SettingsState extends Equatable {
     this.ttsVoiceName,
     this.ttsVoiceLocale,
     this.ttsSpeechRate = 0.5,
+    this.flashcardAutoplay = false,
   });
 
   Locale? get locale =>
@@ -42,6 +44,7 @@ class SettingsState extends Equatable {
     Object? ttsVoiceName = _sentinel,
     Object? ttsVoiceLocale = _sentinel,
     double? ttsSpeechRate,
+    bool? flashcardAutoplay,
   }) {
     return SettingsState(
       themeMode: themeMode ?? this.themeMode,
@@ -57,6 +60,7 @@ class SettingsState extends Equatable {
           ? this.ttsVoiceLocale
           : ttsVoiceLocale as String?,
       ttsSpeechRate: ttsSpeechRate ?? this.ttsSpeechRate,
+      flashcardAutoplay: flashcardAutoplay ?? this.flashcardAutoplay,
     );
   }
 
@@ -71,5 +75,6 @@ class SettingsState extends Equatable {
     ttsVoiceName,
     ttsVoiceLocale,
     ttsSpeechRate,
+    flashcardAutoplay,
   ];
 }

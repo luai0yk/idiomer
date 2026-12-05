@@ -1,16 +1,19 @@
 import 'package:equatable/equatable.dart';
 import 'package:idiomer/features/flashcards/domain/entities/flashcard_group_entity.dart';
+import 'package:idiomer/features/idioms/domain/entities/category_entity.dart';
 
 enum FlashcardsStatus { initial, loading, loaded, error }
 
 class FlashcardsState extends Equatable {
   final FlashcardsStatus status;
   final List<FlashcardGroupEntity> groups;
+  final List<CategoryEntity> categories;
   final String? errorMessage;
 
   const FlashcardsState({
     this.status = FlashcardsStatus.initial,
     this.groups = const [],
+    this.categories = const [],
     this.errorMessage,
   });
 
@@ -19,11 +22,13 @@ class FlashcardsState extends Equatable {
   FlashcardsState copyWith({
     FlashcardsStatus? status,
     List<FlashcardGroupEntity>? groups,
+    List<CategoryEntity>? categories,
     Object? errorMessage = _unset,
   }) {
     return FlashcardsState(
       status: status ?? this.status,
       groups: groups ?? this.groups,
+      categories: categories ?? this.categories,
       errorMessage: errorMessage == _unset
           ? this.errorMessage
           : errorMessage as String?,
@@ -31,5 +36,5 @@ class FlashcardsState extends Equatable {
   }
 
   @override
-  List<Object?> get props => [status, groups, errorMessage];
+  List<Object?> get props => [status, groups, categories, errorMessage];
 }

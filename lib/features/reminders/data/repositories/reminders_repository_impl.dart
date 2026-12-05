@@ -194,20 +194,25 @@ class RemindersRepositoryImpl implements RemindersRepository {
   }) {
     final meaning = idiom.englishMeaning.trim();
     final arabic = idiom.arabicText.trim();
+
     final example = HighlightedMarkupText.stripMarkers(
       idiom.englishExample ?? '',
     ).trim();
 
     final detailText = meaning.isNotEmpty ? meaning : example;
+
     if (showTranslation && arabic.isNotEmpty && detailText.isNotEmpty) {
-      return '$arabic — $detailText';
+      return '$arabic\n$detailText';
     }
+
     if (showTranslation && arabic.isNotEmpty) {
       return arabic;
     }
+
     if (detailText.isNotEmpty) {
       return detailText;
     }
+
     return idiom.englishText.trim();
   }
 

@@ -336,7 +336,7 @@ class _MyButtonState extends State<MyButton> {
     switch (widget._type) {
       case _MyButtonType.primary:
         baseBg = widget.color ?? colors.primary;
-        baseFg = widget.foregroundColor ?? colors.onPrimary;
+        baseFg = widget.foregroundColor ?? colors.surface;
         break;
       case _MyButtonType.outlined:
         baseBg = Colors.transparent;

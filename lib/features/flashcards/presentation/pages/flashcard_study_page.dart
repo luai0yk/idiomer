@@ -125,6 +125,7 @@ class _FlashcardStudyPageState extends State<FlashcardStudyPage> {
       if (_pageController.hasClients) {
         _pageController.jumpToPage(0);
       }
+      _autoplayCurrentCard();
     } catch (_) {
       if (!mounted) return;
       setState(() {
@@ -132,6 +133,17 @@ class _FlashcardStudyPageState extends State<FlashcardStudyPage> {
         _hasError = true;
       });
     }
+  }
+
+  void _autoplayCurrentCard() {
+    if (!mounted || _isFlipped || _cards.isEmpty) return;
+    if (_ttsService == null) return;
+    if (!SettingsHelper.readFlashcardAutoplay(context)) return;
+    final card = _cards[_currentIndex];
+    _speakText(
+      card.englishText,
+      utteranceId: FlashcardBackCard.idiomUtteranceId(card.id),
+    );
   }
 
   void _shuffleCards() {
@@ -146,6 +158,7 @@ class _FlashcardStudyPageState extends State<FlashcardStudyPage> {
     if (_pageController.hasClients) {
       _pageController.jumpToPage(0);
     }
+    _autoplayCurrentCard();
   }
 
   void _goTo(int index) {
@@ -158,15 +171,19 @@ class _FlashcardStudyPageState extends State<FlashcardStudyPage> {
       _currentIndex = index;
       _isFlipped = false;
     });
-    if (!_pageController.hasClients) return;
-    if (jumpDistance > 1) {
-      _pageController.jumpToPage(index);
-    } else {
-      _pageController.animateToPage(
-        index,
-        duration: AppDurations.medium,
-        curve: Curves.easeOutCubic,
-      );
+    if (_pageController.hasClients) {
+      if (jumpDistance > 1) {
+        _pageController.jumpToPage(index);
+      } else {
+        _pageController.animateToPage(
+          index,
+          duration: AppDurations.medium,
+          curve: Curves.easeOutCubic,
+        );
+      }
+    }
+    if (jumpDistance > 0) {
+      _autoplayCurrentCard();
     }
   }
 
@@ -286,7 +303,7 @@ class _FlashcardStudyPageState extends State<FlashcardStudyPage> {
               padding: context.insetsHorizontalM,
               child: MyProgressBar(
                 value: progress,
-                label: l10n.questionProgress(_currentIndex + 1, _cards.length),
+                label: l10n.flashcardProgress(_currentIndex + 1, _cards.length),
                 showPercentage: true,
               ),
             ),
@@ -336,14 +353,18 @@ class _FlashcardStudyPageState extends State<FlashcardStudyPage> {
       clipBehavior: Clip.none,
       itemCount: _cards.length,
       onPageChanged: (index) {
-        if (_currentIndex != index) {
+        final pageChanged = _currentIndex != index;
+        if (pageChanged) {
           _stopTts();
         }
-        if (_currentIndex != index || _isFlipped) {
+        if (pageChanged || _isFlipped) {
           setState(() {
             _currentIndex = index;
             _isFlipped = false;
           });
+        }
+        if (pageChanged) {
+          _autoplayCurrentCard();
         }
       },
       itemBuilder: (context, index) {

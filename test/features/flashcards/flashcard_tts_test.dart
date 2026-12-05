@@ -151,4 +151,70 @@ void main() {
       await db.close();
     },
   );
+
+  testWidgets(
+    'FlashcardStudyPage autoplays unflipped idiom on load and card changes when flashcardAutoplay is enabled',
+    (tester) async {
+      final db = AppDatabase(NativeDatabase.memory());
+      await seedTestDatabase(db);
+
+      final idiomsDs = IdiomsLocalDataSourceImpl(database: db);
+      final flashcardsDs = FlashcardsLocalDataSourceImpl(
+        database: db,
+        idiomsLocalDataSource: idiomsDs,
+      );
+      final repository = FlashcardsRepositoryImpl(
+        localDataSource: flashcardsDs,
+      );
+
+      final group = await repository.createGroup(name: 'Autoplay Deck');
+      await repository.addIdiomToGroup(groupId: group.id, idiomId: 1);
+      await repository.addIdiomToGroup(groupId: group.id, idiomId: 2);
+
+      final settingsCubit = sl<SettingsCubit>();
+      addTearDown(settingsCubit.close);
+      await settingsCubit.changeFlashcardAutoplay(true);
+
+      await tester.pumpWidget(
+        BlocProvider<SettingsCubit>.value(
+          value: settingsCubit,
+          child: MaterialApp(
+            navigatorKey: AppNavigator.key,
+            theme: const MaterialTheme().light(),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: FlashcardStudyPage(
+              groupId: group.id,
+              getStudyCards: GetGroupStudyCardsUseCase(repository),
+              watchGroup: WatchFlashcardGroupUseCase(repository),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Autoplays first unflipped card on load.
+      verify(() => mockFlutterTts.speak('Break the ice')).called(1);
+
+      // Flipping to the back does not trigger another speak call.
+      await tester.tap(find.text('Break the ice'));
+      await tester.pumpAndSettle();
+      verifyNever(() => mockFlutterTts.speak(any()));
+
+      // Advancing to next card autoplays the new unflipped card.
+      await tester.tap(find.text('Next'));
+      await tester.pumpAndSettle();
+      verify(() => mockFlutterTts.speak('Call it a day')).called(1);
+
+      // Swiping back autoplays the previous card's idiom.
+      await tester.fling(find.byType(PageView), const Offset(400, 0), 1000);
+      await tester.pumpAndSettle();
+      verify(() => mockFlutterTts.speak('Break the ice')).called(1);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 50));
+      await db.close();
+    },
+  );
 }

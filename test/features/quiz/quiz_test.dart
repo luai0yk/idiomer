@@ -241,4 +241,30 @@ void main() {
       expect(smallQuestions, isEmpty);
     },
   );
+
+  test(
+    'deleteQuizAttempt and clearAllQuizAttempts remove attempts and stats',
+    () async {
+      final first = await dataSource.saveQuizAttempt(
+        totalQuestions: 8,
+        correctAnswers: 6,
+        durationSeconds: 45,
+      );
+      await dataSource.saveQuizAttempt(
+        totalQuestions: 8,
+        correctAnswers: 8,
+        durationSeconds: 30,
+      );
+
+      await repository.deleteQuizAttempt(first.id);
+      var stats = await dataSource.watchQuizStats().first;
+      expect(stats.totalQuizzes, 1);
+      expect(stats.attempts.single.correctAnswers, 8);
+
+      await repository.clearAllQuizAttempts();
+      stats = await dataSource.watchQuizStats().first;
+      expect(stats.hasCompletedQuiz, isFalse);
+      expect(stats.totalQuizzes, 0);
+    },
+  );
 }

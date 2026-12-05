@@ -5,6 +5,7 @@ import 'package:idiomer/features/flashcards/data/datasources/flashcards_local_da
 import 'package:idiomer/features/idioms/data/datasources/idioms_local_datasource.dart';
 
 import '../idioms/idioms_local_datasource_test.dart';
+import '../quiz/quiz_test.dart';
 
 void main() {
   late AppDatabase db;
@@ -154,4 +155,69 @@ void main() {
     expect(await flashcardsDataSource.watchGroups().first, isEmpty);
     expect(await flashcardsDataSource.watchGroupIdioms(g1.id).first, isEmpty);
   });
+
+  test(
+    'createGroup seeds up to 8 idioms optionally filtered by category without hijacking default category groups',
+    () async {
+      await db.close();
+      db = AppDatabase(NativeDatabase.memory());
+      await seedQuizIdioms(db, total: 12);
+      idiomsDataSource = IdiomsLocalDataSourceImpl(database: db);
+      flashcardsDataSource = FlashcardsLocalDataSourceImpl(
+        database: db,
+        idiomsLocalDataSource: idiomsDataSource,
+      );
+
+      // Seed category links for first 5 idioms into a dedicated 'travel' category
+      // ('daily_life' and 'business' are already seeded by seedQuizIdioms).
+      await db
+          .into(db.categories)
+          .insert(CategoriesCompanion.insert(id: 'travel', displayOrder: 3));
+      for (int id = 1; id <= 5; id++) {
+        await db
+            .into(db.idiomCategories)
+            .insert(
+              IdiomCategoriesCompanion.insert(
+                idiomId: id,
+                categoryId: 'travel',
+              ),
+            );
+      }
+
+      // Fill from all categories -> picks 8 idioms.
+      final allGroup = await flashcardsDataSource.createGroup(
+        name: 'Random 8',
+        fillIdiomCount: 8,
+      );
+      expect(allGroup.idiomCount, 8);
+      expect(allGroup.categoryId, isNull);
+      expect(
+        (await flashcardsDataSource.watchGroupIdioms(allGroup.id).first).length,
+        8,
+      );
+
+      // Fill from 'travel' (which has 5 idioms) -> picks all 5 without setting categoryId.
+      final catGroup = await flashcardsDataSource.createGroup(
+        name: 'Travel Sample',
+        fillIdiomCount: 8,
+        fillCategoryId: 'travel',
+      );
+      expect(catGroup.idiomCount, 5);
+      expect(catGroup.categoryId, isNull);
+      final catIdioms = await flashcardsDataSource
+          .watchGroupIdioms(catGroup.id)
+          .first;
+      expect(catIdioms.map((e) => e.id).toSet(), {1, 2, 3, 4, 5});
+
+      // Default category group lookup remains unaffected.
+      final defaultAssigned = await flashcardsDataSource
+          .addIdiomToDefaultCategoryGroup(
+            idiomId: 6,
+            groupName: 'Travel',
+            categoryId: 'travel',
+          );
+      expect(defaultAssigned.group.id, isNot(catGroup.id));
+      expect(defaultAssigned.group.categoryId, 'travel');
+    },
+  );
 }

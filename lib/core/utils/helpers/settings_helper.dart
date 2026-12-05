@@ -80,6 +80,9 @@ class SettingsHelper {
   static double get ttsSpeechRate =>
       (_cash.getDouble(CashKeys.ttsSpeechRate) ?? 0.5).clamp(0.25, 1.0);
 
+  static bool get flashcardAutoplay =>
+      _cash.getBool(CashKeys.flashcardAutoplay, defaultValue: false);
+
   static String getTtsAccentName(BuildContext context, TtsAccent accent) {
     final l10n = context.l10n;
     switch (accent) {
@@ -198,5 +201,13 @@ class SettingsHelper {
       voiceLocale: state.ttsVoiceLocale,
       speechRate: state.ttsSpeechRate,
     );
+  }
+
+  static bool readFlashcardAutoplay(BuildContext context) {
+    if (context.findAncestorWidgetOfExactType<BlocProvider<SettingsCubit>>() ==
+        null) {
+      return flashcardAutoplay;
+    }
+    return context.read<SettingsCubit>().state.flashcardAutoplay;
   }
 }

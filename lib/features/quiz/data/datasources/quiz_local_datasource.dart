@@ -25,6 +25,10 @@ abstract class QuizLocalDataSource {
   });
 
   Future<QuizAttemptReviewEntity?> getQuizAttemptReview(int attemptId);
+
+  Future<void> deleteQuizAttempt(int attemptId);
+
+  Future<void> clearAllQuizAttempts();
 }
 
 class QuizLocalDataSourceImpl implements QuizLocalDataSource {
@@ -257,6 +261,26 @@ class QuizLocalDataSourceImpl implements QuizLocalDataSource {
       attempt: _mapAttempt(attemptRow),
       items: items,
     );
+  }
+
+  @override
+  Future<void> deleteQuizAttempt(int attemptId) async {
+    await _db.transaction(() async {
+      await (_db.delete(
+        _db.quizAttemptAnswers,
+      )..where((t) => t.attemptId.equals(attemptId))).go();
+      await (_db.delete(
+        _db.quizAttempts,
+      )..where((t) => t.id.equals(attemptId))).go();
+    });
+  }
+
+  @override
+  Future<void> clearAllQuizAttempts() async {
+    await _db.transaction(() async {
+      await _db.delete(_db.quizAttemptAnswers).go();
+      await _db.delete(_db.quizAttempts).go();
+    });
   }
 
   Future<({List<QuizOptionEntity> pool, Map<int, String> idiomTexts})>

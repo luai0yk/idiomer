@@ -127,9 +127,7 @@ class TtsService {
 
       final targetPrefix = accent.localeCode.toLowerCase();
       final accentMatches = englishVoices
-          .where(
-            (v) => v.locale.replaceAll('_', '-').toLowerCase() == targetPrefix,
-          )
+          .where((v) => _matchesAccentLocale(v.locale, targetPrefix))
           .toList();
 
       return accentMatches.isNotEmpty ? accentMatches : englishVoices;
@@ -138,6 +136,27 @@ class TtsService {
     } catch (_) {
       return const [];
     }
+  }
+
+  /// Returns the preferred installed voice that strictly matches [accent],
+  /// preferring offline/local voices, or `null` if none match.
+  Future<TtsVoiceOption?> findDefaultVoiceForAccent(TtsAccent accent) async {
+    final voices = await getAvailableEnglishVoices(accent: accent);
+    final targetPrefix = accent.localeCode.toLowerCase();
+    final matching = voices.where(
+      (v) => _matchesAccentLocale(v.locale, targetPrefix),
+    );
+    if (matching.isEmpty) return null;
+    return matching
+            .where((v) => !v.name.toLowerCase().contains('network'))
+            .firstOrNull ??
+        matching.first;
+  }
+
+  bool _matchesAccentLocale(String locale, String targetPrefix) {
+    final normalized = locale.replaceAll('_', '-').toLowerCase();
+    return normalized == targetPrefix ||
+        normalized.startsWith('$targetPrefix-');
   }
 
   Future<bool> speak(

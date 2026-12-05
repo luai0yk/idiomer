@@ -226,8 +226,8 @@ class IdiomShareCard extends StatelessWidget {
     Color onPrimary,
     String? categoryName,
   ) {
-    // app_icon.png is 512x512 with the 384x128 pill centered inside transparent
-    // margins, so overflow-clipping at 4/3x width reveals the pill cleanly.
+    // app_icon.png has the wordmark centered inside transparent margins (~3/4 width),
+    // so overflow-clipping at 4/3x width reveals the wordmark cleanly.
     final pillHeight = context.setSize(26);
     final pillWidth = pillHeight * 3;
     final assetSize = pillHeight * 4;
@@ -245,6 +245,7 @@ class IdiomShareCard extends StatelessWidget {
               maxHeight: assetSize,
               child: MyImage.asset(
                 asset: AppAssets.appIcon,
+                color: onPrimary.withValues(alpha: .5),
                 width: assetSize,
                 height: assetSize,
                 fit: BoxFit.contain,

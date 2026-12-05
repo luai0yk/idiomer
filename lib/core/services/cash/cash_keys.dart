@@ -11,6 +11,7 @@ class CashKeys {
   static const String ttsVoiceName = 'tts_voice_name';
   static const String ttsVoiceLocale = 'tts_voice_locale';
   static const String ttsSpeechRate = 'tts_speech_rate';
+  static const String flashcardAutoplay = 'flashcard_autoplay';
   static const String recentColors = 'recent_colors';
   static const String idiomReminder = 'idiom_reminder';
 }

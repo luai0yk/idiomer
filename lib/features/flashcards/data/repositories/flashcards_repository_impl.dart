@@ -36,7 +36,14 @@ class FlashcardsRepositoryImpl implements FlashcardsRepository {
   Future<FlashcardGroupEntity> createGroup({
     required String name,
     String? categoryId,
-  }) => _localDataSource.createGroup(name: name, categoryId: categoryId);
+    int fillIdiomCount = 0,
+    String? fillCategoryId,
+  }) => _localDataSource.createGroup(
+    name: name,
+    categoryId: categoryId,
+    fillIdiomCount: fillIdiomCount,
+    fillCategoryId: fillCategoryId,
+  );
 
   @override
   Future<void> renameGroup({required int groupId, required String newName}) =>

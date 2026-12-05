@@ -1,39 +1,62 @@
 import 'package:flutter/material.dart';
 import 'package:idiomer/core/constants/app_constants.dart';
+import 'package:idiomer/core/constants/app_durations.dart';
 import 'package:idiomer/core/constants/app_icons.dart';
 import 'package:idiomer/core/utils/extensions/context_extension.dart';
 import 'package:idiomer/core/utils/extensions/responsive_values.dart';
 import 'package:idiomer/core/utils/helpers/ui/dialog_helper.dart';
 import 'package:idiomer/core/utils/helpers/ui/toast_helper.dart';
 import 'package:idiomer/features/flashcards/data/datasources/flashcards_local_datasource.dart';
+import 'package:idiomer/features/idioms/domain/entities/category_entity.dart';
+import 'package:idiomer/features/idioms/presentation/widgets/select_category_sheet.dart';
+import 'package:idiomer/shared/widgets/cards/my_card.dart';
 import 'package:idiomer/shared/widgets/dialogs/my_dialog.dart';
 import 'package:idiomer/shared/widgets/input/my_text_field.dart';
 import 'package:idiomer/shared/widgets/misc/my_toast.dart';
+import 'package:idiomer/shared/widgets/tiles/my_checkbox_tile.dart';
+import 'package:idiomer/shared/widgets/tiles/my_list_tile.dart';
+
+typedef CreateFlashcardGroupCallback =
+    Future<void> Function(
+      String name, {
+      bool fillWithIdioms,
+      String? categoryId,
+    });
 
 /// Reusable dialog for creating or renaming a flashcard group.
 class FlashcardGroupDialog extends StatefulWidget {
   final String title;
   final String submitLabel;
+  final IconData statusIcon;
   final String? initialName;
-  final Future<void> Function(String name) onSubmit;
+  final bool showFillOptions;
+  final List<CategoryEntity> categories;
+  final CreateFlashcardGroupCallback onSubmit;
 
   const FlashcardGroupDialog({
     super.key,
     required this.title,
     required this.submitLabel,
     required this.onSubmit,
+    this.statusIcon = AppIcons.flashcards,
     this.initialName,
+    this.showFillOptions = false,
+    this.categories = const [],
   });
 
   static Future<void> showCreate({
     required BuildContext context,
-    required Future<void> Function(String name) onCreate,
+    List<CategoryEntity> categories = const [],
+    required CreateFlashcardGroupCallback onCreate,
   }) {
     final l10n = context.l10n;
     return DialogHelper.show(
       child: FlashcardGroupDialog(
         title: l10n.createGroup,
         submitLabel: l10n.create,
+        statusIcon: AppIcons.flashcards,
+        showFillOptions: true,
+        categories: categories,
         onSubmit: onCreate,
       ),
     );
@@ -49,8 +72,10 @@ class FlashcardGroupDialog extends StatefulWidget {
       child: FlashcardGroupDialog(
         title: l10n.renameGroup,
         submitLabel: l10n.save,
+        statusIcon: AppIcons.edit,
         initialName: currentName,
-        onSubmit: onRename,
+        onSubmit: (name, {fillWithIdioms = false, categoryId}) =>
+            onRename(name),
       ),
     );
   }
@@ -62,6 +87,8 @@ class FlashcardGroupDialog extends StatefulWidget {
 class _FlashcardGroupDialogState extends State<FlashcardGroupDialog> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   late final TextEditingController _controller;
+  bool _fillWithIdioms = false;
+  String? _selectedCategoryId;
 
   @override
   void initState() {
@@ -80,7 +107,11 @@ class _FlashcardGroupDialogState extends State<FlashcardGroupDialog> {
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
     try {
-      await widget.onSubmit(_controller.text.trim());
+      await widget.onSubmit(
+        _controller.text.trim(),
+        fillWithIdioms: widget.showFillOptions && _fillWithIdioms,
+        categoryId: _fillWithIdioms ? _selectedCategoryId : null,
+      );
       if (mounted) {
         DialogHelper.dismiss();
       }
@@ -94,27 +125,107 @@ class _FlashcardGroupDialogState extends State<FlashcardGroupDialog> {
     }
   }
 
+  void _openCategoryPicker() {
+    FocusScope.of(context).unfocus();
+    SelectCategorySheet.show(
+      context,
+      categories: widget.categories,
+      selectedCategoryId: _selectedCategoryId,
+      includeAllOption: true,
+      onCategorySelected: (categoryId) {
+        if (!mounted) return;
+        setState(() => _selectedCategoryId = categoryId);
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final colorScheme = context.colorScheme;
+    final isArabic = Directionality.of(context) == TextDirection.rtl;
+    final selectedCategory = _selectedCategoryId == null
+        ? null
+        : widget.categories
+              .where((c) => c.id == _selectedCategoryId)
+              .firstOrNull;
+    final selectedCategoryLabel =
+        selectedCategory?.localizedName(isArabic: isArabic) ??
+        l10n.allCategories;
 
     return MyDialog(
       title: widget.title,
-      statusIcon: AppIcons.flashcards,
+      statusIcon: widget.statusIcon,
       buttonsCanPopAutomatically: false,
       customContent: Form(
         key: _formKey,
-        child: Padding(
-          padding: context.insetsAllXl,
-          child: MyTextField(
-            controller: _controller,
-            autofocus: true,
-            isRequired: true,
-            maxLength: AppConstants.maxNameLength,
-            labelText: l10n.groupName,
-            hintText: l10n.groupNameHint,
-            textInputAction: TextInputAction.done,
-            onFieldSubmitted: (_) => _handleSubmit(),
+        child: SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(
+            context.spaceXl,
+            context.spaceM,
+            context.spaceXl,
+            context.spaceS,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              MyTextField(
+                controller: _controller,
+                autofocus: true,
+                isRequired: true,
+                maxLength: AppConstants.maxNameLength,
+                labelText: l10n.groupName,
+                hintText: l10n.groupNameHint,
+                textInputAction: TextInputAction.done,
+                onFieldSubmitted: (_) => _handleSubmit(),
+              ),
+              if (widget.showFillOptions) ...[
+                context.verticalSpace(12),
+                MyCard.filled(
+                  color: colorScheme.surfaceContainer,
+                  borderRadius: context.brL,
+                  padding: EdgeInsets.zero,
+                  child: MyCheckboxTile(
+                    title: l10n.fillGroupWithIdioms(
+                      AppConstants.quizQuestionCount,
+                    ),
+                    subtitle: l10n.fillGroupWithIdiomsSubtitle,
+                    value: _fillWithIdioms,
+                    controlAffinity: ListTileControlAffinity.leading,
+                    onChanged: (value) {
+                      FocusScope.of(context).unfocus();
+                      setState(() => _fillWithIdioms = value);
+                    },
+                  ),
+                ),
+                AnimatedSize(
+                  duration: AppDurations.fast,
+                  curve: Curves.easeOutCubic,
+                  alignment: Alignment.topCenter,
+                  child: _fillWithIdioms
+                      ? Padding(
+                          padding: EdgeInsets.only(top: context.spaceS),
+                          child: MyCard.bordered(
+                            color: colorScheme.surfaceContainer,
+                            borderColor: colorScheme.outlineVariant,
+                            borderRadius: context.brL,
+                            padding: EdgeInsets.zero,
+                            child: MyListTile(
+                              leadingIcon: AppIcons.category,
+                              title: l10n.reminderCategoryTitle,
+                              subtitle: selectedCategoryLabel,
+                              subtitleColor: colorScheme.primary,
+                              trailingIcon: AppIcons.arrowForward(context),
+                              borderRadius: context.brL,
+                              onTap: _openCategoryPicker,
+                            ),
+                          ),
+                        )
+                      : const SizedBox.shrink(),
+                ),
+              ],
+            ],
           ),
         ),
       ),

@@ -139,6 +139,7 @@
   "secondsCount": "{count, plural, =0{0 ثانية} =1{ثانية واحدة} =2{ثانيتان} few{{count} ثوانٍ} many{{count} ثانية} other{{count} ثانية}}",
   "minutesCount": "{count, plural, =0{0 دقيقة} =1{دقيقة واحدة} =2{دقيقتان} few{{count} دقائق} many{{count} دقيقة} other{{count} دقيقة}}",
   "questionProgress": "السؤال {current} من {total}",
+  "flashcardProgress": "البطاقة {current} من {total}",
   "previous": "السابق",
   "next": "التالي",
   "submitQuiz": "تأكيد الإجابات",
@@ -269,5 +270,15 @@
   "reminderChannelDescription": "تذكيرات مجدولة لتعلّم التعابير الإنجليزية والعربية",
   "reminderDisabledSummary": "فعّل التذكير واختر تصنيفاً للبدء",
   "reminderDailySummary": "{countLabel} • {times} • {category}",
-  "reminderWeeklySummary": "{days} الساعة {time} • {category}"
+  "reminderWeeklySummary": "{days} الساعة {time} • {category}",
+  "flashcardAutoplay": "نطق التعبير تلقائياً في البطاقات",
+  "flashcardAutoplaySubtitle": "تشغيل النطق تلقائياً للتعبير عند عرض البطاقة غير المقلوبة",
+  "fillGroupWithIdioms": "تعبئة المجموعة بـ {count} تعابير",
+  "fillGroupWithIdiomsSubtitle": "إضافة تعابير عشوائية تلقائياً من التصنيف المختار",
+  "deleteQuizTitle": "حذف الاختبار؟",
+  "deleteQuizMessage": "هل أنت متأكد من حذف هذا الاختبار من السجل؟",
+  "quizDeleted": "تم حذف الاختبار",
+  "clearQuizHistoryTitle": "مسح سجل الاختبارات؟",
+  "clearQuizHistoryMessage": "هل أنت متأكد من حذف جميع الاختبارات المكتملة وإعادة تعيين إحصائياتك؟",
+  "quizHistoryCleared": "تم مسح سجل الاختبارات"
 }

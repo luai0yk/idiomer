@@ -74,32 +74,56 @@ class IdiomShareSheet extends StatefulWidget {
 class _IdiomShareSheetState extends State<IdiomShareSheet> {
   final GlobalKey _cardKey = GlobalKey();
 
+  // Must use readShowTranslation here because _formattedText is evaluated inside
+  // async button callbacks rather than build().
   String get _formattedText => IdiomShareFormatter.format(
     widget.idiom,
-    includeTranslation: SettingsHelper.watchShowTranslation(context),
+    includeTranslation: SettingsHelper.readShowTranslation(context),
   );
+
+  Rect? _sharePositionOrigin(BuildContext context) {
+    final box = context.findRenderObject() as RenderBox?;
+    if (box == null || !box.hasSize || box.size.isEmpty) return null;
+    return box.localToGlobal(Offset.zero) & box.size;
+  }
 
   Future<void> _handleWhatsApp(BuildContext context) async {
     final l10n = context.l10n;
-    final launched = widget.onShareWhatsApp != null
-        ? await widget.onShareWhatsApp!(_formattedText)
-        : await UrlHelper.shareToWhatsApp(_formattedText);
-    if (!launched && context.mounted) {
-      ToastHelper.show(
-        msg: l10n.whatsappUnavailable,
-        status: ToastStatus.warning,
-      );
+    try {
+      final text = _formattedText;
+      final launched = widget.onShareWhatsApp != null
+          ? await widget.onShareWhatsApp!(text)
+          : await UrlHelper.shareToWhatsApp(text);
+      if (!launched && context.mounted) {
+        ToastHelper.show(
+          msg: l10n.whatsappUnavailable,
+          status: ToastStatus.warning,
+        );
+      }
+    } catch (_) {
+      if (context.mounted) {
+        ToastHelper.show(
+          msg: l10n.whatsappUnavailable,
+          status: ToastStatus.warning,
+        );
+      }
     }
   }
 
   Future<void> _handleCopy(BuildContext context) async {
     final l10n = context.l10n;
-    await Clipboard.setData(ClipboardData(text: _formattedText));
-    if (context.mounted) {
-      ToastHelper.show(
-        msg: l10n.copiedToClipboard,
-        status: ToastStatus.success,
-      );
+    try {
+      await Clipboard.setData(ClipboardData(text: _formattedText));
+      if (context.mounted) {
+        ToastHelper.show(
+          msg: l10n.copiedToClipboard,
+          status: ToastStatus.success,
+        );
+      }
+    } catch (_) {
+      if (context.mounted) {
+        ToastHelper.show(msg: l10n.failedToShare, status: ToastStatus.danger);
+      }
     }
   }
 
@@ -145,6 +169,7 @@ class _IdiomShareSheetState extends State<IdiomShareSheet> {
 
   Future<void> _handleShareImage(BuildContext context) async {
     final l10n = context.l10n;
+    final shareOrigin = _sharePositionOrigin(context);
     try {
       final file = await WidgetCaptureHelper.captureToFile(
         boundaryKey: _cardKey,
@@ -159,7 +184,7 @@ class _IdiomShareSheetState extends State<IdiomShareSheet> {
       if (widget.onShareImage != null) {
         await widget.onShareImage!(file);
       } else {
-        await ShareHelper.shareFile(file);
+        await ShareHelper.shareFile(file, sharePositionOrigin: shareOrigin);
       }
     } catch (_) {
       if (context.mounted) {
@@ -173,13 +198,16 @@ class _IdiomShareSheetState extends State<IdiomShareSheet> {
     bool withSubject = false,
   }) async {
     final l10n = context.l10n;
+    final shareOrigin = _sharePositionOrigin(context);
     try {
+      final text = _formattedText;
       if (widget.onShareText != null) {
-        await widget.onShareText!(_formattedText);
+        await widget.onShareText!(text);
       } else {
         await ShareHelper.shareText(
-          _formattedText,
+          text,
           subject: withSubject ? widget.idiom.englishText : null,
+          sharePositionOrigin: shareOrigin,
         );
       }
     } catch (_) {

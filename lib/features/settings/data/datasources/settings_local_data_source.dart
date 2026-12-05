@@ -23,6 +23,8 @@ abstract interface class SettingsLocalDataSource {
   Future<void> saveTtsVoice(TtsVoiceOption? voice);
   double getTtsSpeechRate();
   Future<void> saveTtsSpeechRate(double speechRate);
+  bool getFlashcardAutoplay();
+  Future<void> saveFlashcardAutoplay(bool autoplay);
 }
 
 class SettingsLocalDataSourceImpl implements SettingsLocalDataSource {
@@ -151,5 +153,18 @@ class SettingsLocalDataSourceImpl implements SettingsLocalDataSource {
       CashKeys.ttsSpeechRate,
       speechRate.clamp(0.25, 1.0),
     );
+  }
+
+  @override
+  bool getFlashcardAutoplay() {
+    return _cashService.getBool(
+      CashKeys.flashcardAutoplay,
+      defaultValue: false,
+    );
+  }
+
+  @override
+  Future<void> saveFlashcardAutoplay(bool autoplay) async {
+    await _cashService.setBool(CashKeys.flashcardAutoplay, autoplay);
   }
 }

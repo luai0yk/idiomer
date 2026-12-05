@@ -86,6 +86,24 @@ void main() {
       final footerRect = tester.getRect(find.text('Shared via Idiomer app'));
       expect(categoryRect.bottom, lessThan(idiomRect.top));
       expect(footerRect.top, greaterThan(idiomRect.bottom));
+
+      TextStyle richBaseStyle(String text) {
+        final rootSpan = tester
+            .widget<RichText>(find.text(text, findRichText: true))
+            .text as TextSpan;
+        return rootSpan.children!.first.style!;
+      }
+
+      final enMeaningStyle = richBaseStyle('To make people feel more relaxed.');
+      final arMeaningStyle = richBaseStyle('جعل الناس يشعرون بالراحة.');
+      final enExampleStyle = richBaseStyle('"He told a joke to break the ice."');
+      final arExampleStyle = richBaseStyle('روى نكتة لكسر الجمود.');
+
+      expect(arMeaningStyle.fontSize, lessThan(enMeaningStyle.fontSize!));
+      expect(arExampleStyle.fontSize, lessThan(enExampleStyle.fontSize!));
+      expect(arMeaningStyle.fontSize, arExampleStyle.fontSize);
+      expect(arMeaningStyle.height, 1.4);
+      expect(arExampleStyle.height, 1.4);
     },
   );
 }
