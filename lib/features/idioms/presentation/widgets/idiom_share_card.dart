@@ -144,8 +144,7 @@ class IdiomShareCard extends StatelessWidget {
                   context.verticalSpace(18),
                   _buildFrostedPanel(
                     context: context,
-                    icon: AppIcons.info,
-                    label: l10n.meaningLabel,
+                    watermarkLabel: l10n.meaningLabel,
                     englishText: primaryDefinition.englishMeaning,
                     arabicText: showTranslation
                         ? primaryDefinition.arabicMeaning
@@ -160,8 +159,7 @@ class IdiomShareCard extends StatelessWidget {
                   context.verticalSpace(12),
                   _buildFrostedPanel(
                     context: context,
-                    icon: AppIcons.text,
-                    label: l10n.exampleLabel,
+                    watermarkLabel: l10n.exampleLabel,
                     englishText: '"${primaryExample.englishSentence}"',
                     arabicText: showTranslation
                         ? primaryExample.arabicSentence
@@ -279,8 +277,7 @@ class IdiomShareCard extends StatelessWidget {
 
   Widget _buildFrostedPanel({
     required BuildContext context,
-    required IconData icon,
-    required String label,
+    required String watermarkLabel,
     required String englishText,
     required String? arabicText,
     required bool italicEnglish,
@@ -296,67 +293,78 @@ class IdiomShareCard extends StatelessWidget {
       color: onPrimary.withValues(alpha: fillAlpha),
       borderColor: onPrimary.withValues(alpha: 0.2),
       borderRadius: context.brL,
-      padding: context.insetsAllM,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      padding: EdgeInsets.zero,
+      child: Stack(
         children: [
-          Row(
-            children: [
-              MyIcon(
-                icon: icon,
-                size: context.iconS,
-                color: onPrimary.withValues(alpha: 0.92),
-              ),
-              context.horizontalSpace(6),
-              Text(
-                label,
-                style: textTheme.labelSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: onPrimary.withValues(alpha: 0.92),
+          PositionedDirectional(
+            bottom: -context.setSize(6),
+            end: context.setSize(10),
+            child: IgnorePointer(
+              child: ExcludeSemantics(
+                child: SelectionContainer.disabled(
+                  child: Text(
+                    watermarkLabel,
+                    maxLines: 1,
+                    softWrap: false,
+                    overflow: TextOverflow.visible,
+                    style: textTheme.displayLarge?.copyWith(
+                      fontSize: context.setSize(42),
+                      fontWeight: FontWeight.w800,
+                      height: 1.0,
+                      color: onPrimary.withValues(alpha: 0.08),
+                    ),
+                  ),
                 ),
               ),
-            ],
-          ),
-          context.verticalSpace(6),
-          HighlightedMarkupText(
-            englishText,
-            textDirection: TextDirection.ltr,
-            maxLines: 3,
-            overflow: TextOverflow.ellipsis,
-            style: textTheme.bodyMedium?.copyWith(
-              fontStyle: fontStyle,
-              color: onPrimary.withValues(alpha: 0.9),
-              height: 1.4,
-            ),
-            highlightStyle: textTheme.bodyMedium?.copyWith(
-              fontStyle: fontStyle,
-              color: onPrimary,
-              fontWeight: FontWeight.w800,
-              decoration: TextDecoration.underline,
-              decorationColor: highlightColor,
-              height: 1.4,
             ),
           ),
-          if (hasArabic) ...[
-            context.verticalSpace(6),
-            HighlightedMarkupText(
-              arabicText,
-              textDirection: TextDirection.rtl,
-              maxLines: 3,
-              overflow: TextOverflow.ellipsis,
-              style: textTheme.bodySmall?.copyWith(
-                color: onPrimary.withValues(alpha: 0.84),
-                height: 1.4,
-              ),
-              highlightStyle: textTheme.bodySmall?.copyWith(
-                color: onPrimary,
-                fontWeight: FontWeight.w800,
-                decoration: TextDecoration.underline,
-                decorationColor: highlightColor,
-                height: 1.4,
-              ),
+          Padding(
+            padding: context.insetsAllM,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                HighlightedMarkupText(
+                  englishText,
+                  textDirection: TextDirection.ltr,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: textTheme.bodyMedium?.copyWith(
+                    fontStyle: fontStyle,
+                    color: onPrimary.withValues(alpha: 0.94),
+                    height: 1.4,
+                  ),
+                  highlightStyle: textTheme.bodyMedium?.copyWith(
+                    fontStyle: fontStyle,
+                    color: onPrimary,
+                    fontWeight: FontWeight.w800,
+                    decoration: TextDecoration.underline,
+                    decorationColor: highlightColor,
+                    height: 1.4,
+                  ),
+                ),
+                if (hasArabic) ...[
+                  context.verticalSpace(6),
+                  HighlightedMarkupText(
+                    arabicText,
+                    textDirection: TextDirection.rtl,
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: onPrimary.withValues(alpha: 0.86),
+                      height: 1.4,
+                    ),
+                    highlightStyle: textTheme.bodySmall?.copyWith(
+                      color: onPrimary,
+                      fontWeight: FontWeight.w800,
+                      decoration: TextDecoration.underline,
+                      decorationColor: highlightColor,
+                      height: 1.4,
+                    ),
+                  ),
+                ],
+              ],
             ),
-          ],
+          ),
         ],
       ),
     );

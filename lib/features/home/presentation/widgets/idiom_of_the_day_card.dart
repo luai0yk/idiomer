@@ -180,26 +180,23 @@ class IdiomOfTheDayCard extends StatelessWidget {
   ) {
     return Row(
       children: [
-        MyCard.filled(
-          color: onPrimary.withValues(alpha: 0.16),
-          borderColor: onPrimary.withValues(alpha: 0.22),
-          borderRadius: context.brCircular,
-          padding: EdgeInsets.symmetric(
-            horizontal: context.spaceM,
-            vertical: context.spaceXs,
-          ),
-          child: Text(
-            l10n.idiomOfTheDay,
-            style: textTheme.labelMedium?.copyWith(
-              fontWeight: FontWeight.w700,
-              color: onPrimary,
+        Expanded(
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: _buildBadgePill(
+              context,
+              l10n.idiomOfTheDay,
+              textTheme,
+              onPrimary,
             ),
           ),
         ),
-        const Spacer(),
+        context.horizontalSpace(8),
         MyFavoriteButton(
           initialIsFavorite: idiom.isFavorite,
           iconColor: onPrimary,
+          iconSize: context.iconS,
+          buttonSize: context.setSize(24),
           onChanged: (_) => onToggleFavorite(),
         ),
       ],
@@ -215,8 +212,7 @@ class IdiomOfTheDayCard extends StatelessWidget {
   ) {
     return _buildFrostedPanel(
       context: context,
-      icon: AppIcons.text,
-      label: l10n.exampleLabel,
+      watermarkLabel: l10n.exampleLabel,
       englishText: '"${example.englishSentence}"',
       italicEnglish: true,
       textTheme: textTheme,
@@ -233,8 +229,7 @@ class IdiomOfTheDayCard extends StatelessWidget {
   ) {
     return _buildFrostedPanel(
       context: context,
-      icon: AppIcons.info,
-      label: l10n.meaningLabel,
+      watermarkLabel: l10n.meaningLabel,
       englishText: definition.englishMeaning,
       italicEnglish: false,
       textTheme: textTheme,
@@ -244,8 +239,7 @@ class IdiomOfTheDayCard extends StatelessWidget {
 
   Widget _buildFrostedPanel({
     required BuildContext context,
-    required IconData icon,
-    required String label,
+    required String watermarkLabel,
     required String englishText,
     required bool italicEnglish,
     required TextTheme textTheme,
@@ -258,24 +252,78 @@ class IdiomOfTheDayCard extends StatelessWidget {
       color: onPrimary.withValues(alpha: 0.11),
       borderColor: onPrimary.withValues(alpha: 0.2),
       borderRadius: context.brL,
-      padding: context.insetsAllM,
-      child: HighlightedMarkupText(
-        englishText,
-        textDirection: TextDirection.ltr,
-        maxLines: 3,
+      padding: EdgeInsets.zero,
+      child: Stack(
+        children: [
+          PositionedDirectional(
+            bottom: -context.setSize(6),
+            end: context.setSize(10),
+            child: IgnorePointer(
+              child: ExcludeSemantics(
+                child: SelectionContainer.disabled(
+                  child: Text(
+                    watermarkLabel,
+                    maxLines: 1,
+                    softWrap: false,
+                    overflow: TextOverflow.visible,
+                    style: textTheme.displayLarge?.copyWith(
+                      fontSize: context.setSize(42),
+                      fontWeight: FontWeight.w800,
+                      height: 1.0,
+                      color: onPrimary.withValues(alpha: 0.08),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: context.insetsAllM,
+            child: HighlightedMarkupText(
+              englishText,
+              textDirection: TextDirection.ltr,
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+              style: textTheme.bodySmall?.copyWith(
+                fontStyle: fontStyle,
+                color: onPrimary.withValues(alpha: 0.92),
+                height: 1.4,
+              ),
+              highlightStyle: textTheme.bodyMedium?.copyWith(
+                fontStyle: fontStyle,
+                color: onPrimary,
+                fontWeight: FontWeight.w800,
+                decoration: TextDecoration.underline,
+                decorationColor: highlightColor,
+                height: 1.4,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBadgePill(
+    BuildContext context,
+    String label,
+    TextTheme textTheme,
+    Color onPrimary,
+  ) {
+    return MyCard.filled(
+      color: onPrimary.withValues(alpha: 0.14),
+      borderRadius: context.brCircular,
+      padding: EdgeInsets.symmetric(
+        horizontal: context.spaceS,
+        vertical: context.spaceXs,
+      ),
+      child: Text(
+        label,
+        maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: textTheme.bodySmall?.copyWith(
-          fontStyle: fontStyle,
-          color: onPrimary.withValues(alpha: 0.88),
-          height: 1.4,
-        ),
-        highlightStyle: textTheme.bodyMedium?.copyWith(
-          fontStyle: fontStyle,
-          color: onPrimary,
-          fontWeight: FontWeight.w800,
-          decoration: TextDecoration.underline,
-          decorationColor: highlightColor,
-          height: 1.4,
+        style: textTheme.labelSmall?.copyWith(
+          color: onPrimary.withValues(alpha: 0.95),
+          fontWeight: FontWeight.w600,
         ),
       ),
     );
@@ -296,23 +344,7 @@ class IdiomOfTheDayCard extends StatelessWidget {
           Expanded(
             child: Align(
               alignment: AlignmentDirectional.centerStart,
-              child: MyCard.filled(
-                color: onPrimary.withValues(alpha: 0.14),
-                borderRadius: context.brCircular,
-                padding: EdgeInsets.symmetric(
-                  horizontal: context.spaceS,
-                  vertical: context.spaceXs,
-                ),
-                child: Text(
-                  categoryName,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: textTheme.labelSmall?.copyWith(
-                    color: onPrimary.withValues(alpha: 0.95),
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
+              child: _buildBadgePill(context, categoryName, textTheme, onPrimary),
             ),
           )
         else

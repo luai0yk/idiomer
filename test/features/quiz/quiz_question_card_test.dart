@@ -40,7 +40,7 @@ void main() {
   );
 
   testWidgets(
-    'QuizOptionCard places check icon before text when selected and animates transition',
+    'QuizOptionCard places check icon after text when selected and animates transition',
     (tester) async {
       var selected = false;
 
@@ -75,7 +75,7 @@ void main() {
       expect(iconFinder, findsOneWidget);
       expect(
         tester.getCenter(iconFinder).dx,
-        lessThan(tester.getCenter(textFinder).dx),
+        greaterThan(tester.getCenter(textFinder).dx),
       );
     },
   );

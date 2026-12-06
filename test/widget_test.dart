@@ -1,9 +1,11 @@
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:idiomer/app/di/injection.dart';
 import 'package:idiomer/app/routes/app_router.dart';
 import 'package:idiomer/app/routes/app_routes.dart';
+import 'package:idiomer/core/constants/app_durations.dart';
 import 'package:idiomer/core/constants/app_icons.dart';
 import 'package:idiomer/core/database/app_database.dart';
 import 'package:idiomer/core/services/cash/cash_keys.dart';
@@ -29,6 +31,7 @@ import 'package:idiomer/features/quiz/presentation/pages/quiz_session_page.dart'
 import 'package:idiomer/features/quiz/presentation/widgets/quiz_option_card.dart';
 import 'package:idiomer/features/settings/presentation/pages/settings_page.dart';
 import 'package:idiomer/main.dart';
+import 'package:idiomer/shared/widgets/buttons/my_button.dart';
 import 'package:idiomer/shared/widgets/buttons/my_floating_button.dart';
 import 'package:idiomer/shared/widgets/input/my_text_field.dart';
 import 'package:idiomer/shared/widgets/misc/my_bottom_navigation_bar.dart';
@@ -52,14 +55,23 @@ class _FakeDbSetupRepository implements DbSetupRepository {
 void main() {
   late AppDatabase testDb;
 
+  const ttsChannel = MethodChannel('flutter_tts');
+
   setUp(() async {
     await sl.reset();
     SharedPreferences.setMockInitialValues({});
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(ttsChannel, (call) async {
+          if (call.method == 'getVoices') return <Object?>[];
+          return 1;
+        });
     testDb = AppDatabase(NativeDatabase.memory());
     await seedQuizIdioms(testDb, total: 10);
   });
 
   tearDown(() async {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(ttsChannel, null);
     await sl.reset();
   });
 
@@ -145,11 +157,11 @@ void main() {
 
       expect(find.byType(DbSetupPage), findsOneWidget);
       expect(find.text('No Internet Connection'), findsOneWidget);
-      expect(find.text('Retry'), findsOneWidget);
+      expect(find.text('Try Again'), findsOneWidget);
 
-      await tester.ensureVisible(find.text('Retry'));
+      await tester.ensureVisible(find.text('Try Again'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Retry'));
+      await tester.tap(find.text('Try Again'));
       await tester.pump();
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 50)),
@@ -174,7 +186,11 @@ void main() {
   testWidgets(
     '4-tab bottom nav, Home quiz first-time flow -> overview, Settings from Home, Explore bottom sheet filter, and Flashcards flow',
     (WidgetTester tester) async {
-      await initDependencies(database: testDb);
+      final fakeRepo = _FakeDbSetupRepository(
+        () => const Stream.empty(),
+        onCheckReady: () async => false,
+      );
+      await initDependencies(database: testDb, dbSetupRepository: fakeRepo);
 
       final router = AppRouter.createRouter(initialLocation: AppRoutes.home);
       addTearDown(router.dispose);
@@ -202,7 +218,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Dark'));
       await tester.pumpAndSettle();
-      expect(find.text('Dark'), findsOneWidget);
+      expect(find.text('Dark'), findsNWidgets(2));
 
       await tester.tap(
         find.byIcon(
@@ -217,34 +233,20 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(QuizSessionPage), findsOneWidget);
       expect(find.byType(LinearProgressIndicator), findsNothing);
-      expect(find.text('Question 1 of 8'), findsNothing);
+      expect(find.text('Question 1 of 8'), findsOneWidget);
       expect(find.text('Which idiom matches this definition?'), findsOneWidget);
-      expect(find.text('1'), findsOneWidget);
-      expect(find.text('8'), findsOneWidget);
 
-      // Answer all 8 questions; Next stays disabled on Q8 until answered, then submits.
+      // Answer all 8 questions (auto-advancing between slides), then submit.
       expect(find.text('Submit Quiz'), findsNothing);
       for (int i = 0; i < 8; i++) {
-        if (i == 7) {
-          final nextButton = tester.widget<TextButton>(
-            find.widgetWithText(TextButton, 'Next'),
-          );
-          expect(nextButton.onPressed, isNull);
-        }
-
-        // Pick the first QuizOptionCard.
-        final firstOption = find.byType(QuizOptionCard).first;
-        await tester.ensureVisible(firstOption);
-        await tester.tap(firstOption);
+        await tester.tap(find.byType(QuizOptionCard).first);
+        await tester.pump();
+        await tester.pump(AppDurations.fast + const Duration(milliseconds: 50));
         await tester.pumpAndSettle();
-
-        if (i < 7) {
-          await tester.tap(find.text('Next'));
-          await tester.pumpAndSettle();
-        }
       }
-      await tester.ensureVisible(find.text('Next'));
-      await tester.tap(find.text('Next'));
+      final submitButton = find.widgetWithText(MyButton, 'Submit Quiz');
+      await tester.ensureVisible(submitButton);
+      await tester.tap(submitButton);
       await tester.pump();
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 50)),
@@ -253,6 +255,10 @@ void main() {
 
       expect(find.text('Quiz Completed!'), findsOneWidget);
       await tester.tap(find.text('View Overview'));
+      await tester.pump();
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
       await tester.pumpAndSettle();
       expect(find.byType(QuizOverviewPage), findsOneWidget);
       expect(find.text('Total Quizzes'), findsOneWidget);

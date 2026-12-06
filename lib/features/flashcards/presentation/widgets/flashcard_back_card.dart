@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:idiomer/app/l10n/app_localizations.dart';
 import 'package:idiomer/core/constants/app_icons.dart';
 import 'package:idiomer/core/utils/extensions/context_extension.dart';
 import 'package:idiomer/core/utils/extensions/responsive_size.dart';
 import 'package:idiomer/core/utils/extensions/responsive_values.dart';
 import 'package:idiomer/core/utils/helpers/settings_helper.dart';
+import 'package:idiomer/core/utils/helpers/ui/toast_helper.dart';
 import 'package:idiomer/features/idioms/domain/entities/idiom_detail_entity.dart';
 import 'package:idiomer/shared/widgets/buttons/my_icon_button.dart';
 import 'package:idiomer/shared/widgets/cards/my_card.dart';
 import 'package:idiomer/shared/widgets/misc/my_icon.dart';
+import 'package:idiomer/shared/widgets/misc/my_toast.dart';
 import 'package:idiomer/shared/widgets/texts/highlighted_markup_text.dart';
 
 /// Back face of a study flashcard styled after the Idiom of the Day card.
@@ -16,12 +19,14 @@ class FlashcardBackCard extends StatelessWidget {
   final IdiomDetailEntity card;
   final String? activeUtteranceId;
   final void Function(String text, String utteranceId)? onSpeak;
+  final void Function(String text)? onCopy;
 
   const FlashcardBackCard({
     super.key,
     required this.card,
     this.activeUtteranceId,
     this.onSpeak,
+    this.onCopy,
   });
 
   static String idiomUtteranceId(int cardId) => 'flashcard_idiom_$cardId';
@@ -123,17 +128,30 @@ class FlashcardBackCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (onSpeak != null)
-                  Padding(
-                    padding: EdgeInsetsDirectional.fromSTEB(
-                      context.spaceL,
-                      context.spaceL,
-                      context.spaceL,
-                      0,
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
+                Padding(
+                  padding: EdgeInsetsDirectional.fromSTEB(
+                    context.spaceL,
+                    context.spaceL,
+                    context.spaceL,
+                    0,
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      MyIconButton.solid(
+                        icon: AppIcons.copy,
+                        backgroundColor: onPrimary.withValues(alpha: 0.14),
+                        iconColor: onPrimary,
+                        tooltip: l10n.copy,
+                        onPressed: () => _copyText(
+                          showTranslation && card.arabicText.trim().isNotEmpty
+                              ? '${card.englishText}\n${card.arabicText}'
+                              : card.englishText,
+                          l10n.copiedToClipboard,
+                        ),
+                      ),
+                      if (onSpeak != null) ...[
+                        context.horizontalSpace(8),
                         MyIconButton.solid(
                           icon: isSpeakingIdiom
                               ? AppIcons.stop
@@ -152,14 +170,15 @@ class FlashcardBackCard extends StatelessWidget {
                           ),
                         ),
                       ],
-                    ),
+                    ],
                   ),
+                ),
                 Expanded(
                   child: Center(
                     child: SingleChildScrollView(
                       padding: EdgeInsetsDirectional.fromSTEB(
                         context.spaceXl,
-                        onSpeak != null ? context.spaceS : context.spaceXl,
+                        context.spaceS,
                         context.spaceXl,
                         categoryName != null ? context.spaceM : context.spaceXl,
                       ),
@@ -194,12 +213,16 @@ class FlashcardBackCard extends StatelessWidget {
                             context.verticalSpace(18),
                             _buildFrostedPanel(
                               context: context,
-                              icon: AppIcons.info,
-                              label: l10n.meaningLabel,
+                              watermarkLabel: l10n.meaningLabel,
                               englishText: meaning.englishMeaning,
                               arabicText: showTranslation
                                   ? meaning.arabicMeaning
                                   : null,
+                              copyValue:
+                                  showTranslation &&
+                                      meaning.arabicMeaning.trim().isNotEmpty
+                                  ? '${meaning.englishMeaning}\n${meaning.arabicMeaning}'
+                                  : meaning.englishMeaning,
                               italicEnglish: false,
                               fillAlpha: 0.13,
                               textTheme: textTheme,
@@ -220,12 +243,16 @@ class FlashcardBackCard extends StatelessWidget {
                             context.verticalSpace(12),
                             _buildFrostedPanel(
                               context: context,
-                              icon: AppIcons.text,
-                              label: l10n.exampleLabel,
+                              watermarkLabel: l10n.exampleLabel,
                               englishText: '"${example.englishSentence}"',
                               arabicText: showTranslation
                                   ? example.arabicSentence
                                   : null,
+                              copyValue:
+                                  showTranslation &&
+                                      example.arabicSentence.trim().isNotEmpty
+                                  ? '${example.englishSentence}\n${example.arabicSentence}'
+                                  : example.englishSentence,
                               italicEnglish: true,
                               fillAlpha: 0.10,
                               textTheme: textTheme,
@@ -300,10 +327,10 @@ class FlashcardBackCard extends StatelessWidget {
 
   Widget _buildFrostedPanel({
     required BuildContext context,
-    required IconData icon,
-    required String label,
+    required String watermarkLabel,
     required String englishText,
     required String? arabicText,
+    required String copyValue,
     required bool italicEnglish,
     required double fillAlpha,
     required TextTheme textTheme,
@@ -320,77 +347,124 @@ class FlashcardBackCard extends StatelessWidget {
       color: onPrimary.withValues(alpha: fillAlpha),
       borderColor: onPrimary.withValues(alpha: 0.2),
       borderRadius: context.brL,
-      padding: context.insetsAllM,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      padding: EdgeInsets.zero,
+      child: Stack(
         children: [
-          Row(
-            children: [
-              MyIcon(
-                icon: icon,
-                size: context.iconS,
-                color: onPrimary.withValues(alpha: 0.92),
-              ),
-              context.horizontalSpace(6),
-              Expanded(
-                child: Text(
-                  label,
-                  style: textTheme.labelSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: onPrimary.withValues(alpha: 0.92),
+          PositionedDirectional(
+            bottom: -context.setSize(6),
+            end: context.setSize(10),
+            child: IgnorePointer(
+              child: ExcludeSemantics(
+                child: SelectionContainer.disabled(
+                  child: Text(
+                    watermarkLabel,
+                    maxLines: 1,
+                    softWrap: false,
+                    overflow: TextOverflow.visible,
+                    style: textTheme.displayLarge?.copyWith(
+                      fontSize: context.setSize(42),
+                      fontWeight: FontWeight.w800,
+                      height: 1.0,
+                      color: onPrimary.withValues(alpha: 0.08),
+                    ),
                   ),
                 ),
               ),
-              if (onSpeak != null)
-                MyIconButton.ghost(
-                  icon: isSpeaking ? AppIcons.stop : AppIcons.volume,
-                  iconSize: context.iconS,
-                  buttonSize: context.setSize(26),
-                  iconColor: onPrimary,
-                  tooltip: isSpeaking ? l10n.stopSpeaking : l10n.listen,
-                  autoLoading: false,
-                  onPressed: onSpeak,
+            ),
+          ),
+          Padding(
+            padding: context.insetsAllM,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Keep TTS/copy controls pinned to the LTR start next to English text in all locales.
+                Directionality(
+                  textDirection: TextDirection.ltr,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Column(
+                        children: [
+                          if (onSpeak != null)
+                            MyIconButton.ghost(
+                              icon: isSpeaking ? AppIcons.stop : AppIcons.volume,
+                              iconSize: context.iconS,
+                              buttonSize: context.setSize(24),
+                              iconColor: onPrimary,
+                              tooltip: isSpeaking
+                                  ? l10n.stopSpeaking
+                                  : l10n.listen,
+                              autoLoading: false,
+                              onPressed: onSpeak,
+                            ),
+                          MyIconButton.ghost(
+                            icon: AppIcons.copy,
+                            iconSize: context.iconS,
+                            buttonSize: context.setSize(24),
+                            iconColor: onPrimary,
+                            tooltip: l10n.copy,
+                            onPressed: () => _copyText(
+                              HighlightedMarkupText.stripMarkers(copyValue),
+                              l10n.copiedToClipboard,
+                            ),
+                          ),
+                        ],
+                      ),
+                      context.horizontalSpace(5),
+                      Expanded(
+                        child: HighlightedMarkupText(
+                          englishText,
+                          textDirection: TextDirection.ltr,
+                          style: textTheme.bodyMedium?.copyWith(
+                            fontStyle: fontStyle,
+                            color: onPrimary.withValues(alpha: 0.94),
+                            height: 1.4,
+                          ),
+                          highlightStyle: textTheme.bodyMedium?.copyWith(
+                            fontStyle: fontStyle,
+                            color: onPrimary,
+                            fontWeight: FontWeight.w800,
+                            decoration: TextDecoration.underline,
+                            decorationColor: highlightColor,
+                            height: 1.4,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-            ],
+                if (hasArabic) ...[
+                  context.verticalSpace(6),
+                  HighlightedMarkupText(
+                    arabicText,
+                    textDirection: TextDirection.rtl,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: onPrimary.withValues(alpha: 0.86),
+                      height: 1.4,
+                    ),
+                    highlightStyle: textTheme.bodySmall?.copyWith(
+                      color: onPrimary,
+                      fontWeight: FontWeight.w800,
+                      decoration: TextDecoration.underline,
+                      decorationColor: highlightColor,
+                      height: 1.4,
+                    ),
+                  ),
+                ],
+              ],
+            ),
           ),
-          context.verticalSpace(6),
-          HighlightedMarkupText(
-            englishText,
-            textDirection: TextDirection.ltr,
-            style: textTheme.bodyMedium?.copyWith(
-              fontStyle: fontStyle,
-              color: onPrimary.withValues(alpha: 0.9),
-              height: 1.4,
-            ),
-            highlightStyle: textTheme.bodyMedium?.copyWith(
-              fontStyle: fontStyle,
-              color: onPrimary,
-              fontWeight: FontWeight.w800,
-              decoration: TextDecoration.underline,
-              decorationColor: highlightColor,
-              height: 1.4,
-            ),
-          ),
-          if (hasArabic) ...[
-            context.verticalSpace(6),
-            HighlightedMarkupText(
-              arabicText,
-              textDirection: TextDirection.rtl,
-              style: textTheme.bodySmall?.copyWith(
-                color: onPrimary.withValues(alpha: 0.84),
-                height: 1.4,
-              ),
-              highlightStyle: textTheme.bodySmall?.copyWith(
-                color: onPrimary,
-                fontWeight: FontWeight.w800,
-                decoration: TextDecoration.underline,
-                decorationColor: highlightColor,
-                height: 1.4,
-              ),
-            ),
-          ],
         ],
       ),
     );
+  }
+
+  Future<void> _copyText(String text, String toastMessage) async {
+    if (onCopy != null) {
+      onCopy!(text);
+      return;
+    }
+    await Clipboard.setData(ClipboardData(text: text));
+    ToastHelper.show(msg: toastMessage, status: ToastStatus.success);
   }
 }

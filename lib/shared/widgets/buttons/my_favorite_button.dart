@@ -7,12 +7,16 @@ class MyFavoriteButton extends StatefulWidget {
   final bool initialIsFavorite;
   final ValueChanged<bool>? onChanged;
   final Color? iconColor;
+  final double? iconSize;
+  final double? buttonSize;
 
   const MyFavoriteButton({
     super.key,
     this.initialIsFavorite = false,
     this.onChanged,
     this.iconColor,
+    this.iconSize,
+    this.buttonSize,
   });
 
   @override
@@ -48,6 +52,8 @@ class _MyFavoriteButtonState extends State<MyFavoriteButton> {
     return MyIconButton.ghost(
       icon: _isFavorite ? AppIcons.favoriteFilled : AppIcons.favorite,
       iconColor: widget.iconColor ?? context.extendedColors.danger.color,
+      iconSize: widget.iconSize,
+      buttonSize: widget.buttonSize,
       tooltip: _isFavorite
           ? context.l10n.removeFavorite
           : context.l10n.setAsFavorite,

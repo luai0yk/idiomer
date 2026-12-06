@@ -2,13 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:idiomer/app/l10n/app_localizations.dart';
 import 'package:idiomer/app/theme/material_theme.dart';
+import 'package:idiomer/core/constants/app_icons.dart';
 import 'package:idiomer/features/flashcards/presentation/widgets/flashcard_back_card.dart';
 import 'package:idiomer/features/idioms/domain/entities/category_entity.dart';
 import 'package:idiomer/features/idioms/domain/entities/idiom_detail_entity.dart';
 import 'package:idiomer/shared/widgets/cards/my_card.dart';
 
-Widget _buildTestHarness(Widget child) {
+Widget _buildTestHarness(Widget child, {Locale locale = const Locale('en')}) {
   return MaterialApp(
+    locale: locale,
     theme: const MaterialTheme().light(),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
@@ -105,14 +107,27 @@ void main() {
       );
       expect(badgeCard.borderColor, isNull);
 
+      expect(find.byIcon(AppIcons.info), findsNothing);
+      expect(find.byIcon(AppIcons.text), findsNothing);
+
       final cardRect = tester.getRect(find.byType(FlashcardBackCard));
+      final scrollRect = tester.getRect(find.byType(SingleChildScrollView));
       final badgeRect = tester.getRect(find.text('Courage'));
-      final exampleRect = tester.getRect(find.text('Example'));
-      expect(badgeRect.top, greaterThan(exampleRect.bottom));
+      final meaningWatermarkRect = tester.getRect(find.text('Meaning'));
+      final exampleWatermarkRect = tester.getRect(find.text('Example'));
+      expect(exampleWatermarkRect.top, greaterThan(meaningWatermarkRect.bottom));
+      expect(badgeRect.top, greaterThanOrEqualTo(scrollRect.bottom));
       expect(
         badgeRect.left - cardRect.left,
         lessThan(cardRect.right - badgeRect.right),
       );
+
+      final meaningWatermark = tester.widget<Text>(find.text('Meaning'));
+      final exampleWatermark = tester.widget<Text>(find.text('Example'));
+      expect(meaningWatermark.style!.fontSize, greaterThan(30));
+      expect(meaningWatermark.style!.color!.a, lessThan(0.15));
+      expect(exampleWatermark.style!.fontSize, greaterThan(30));
+      expect(exampleWatermark.style!.color!.a, lessThan(0.15));
 
       TextStyle richBaseStyle(String text) {
         final rootSpan =
@@ -161,4 +176,136 @@ void main() {
     expect(find.text('Meaning'), findsNothing);
     expect(find.text('Example'), findsNothing);
   });
+
+  testWidgets(
+    'FlashcardBackCard places speak buttons at LTR start of English text and localizes watermarks in Arabic',
+    (tester) async {
+      const card = IdiomDetailEntity(
+        id: 3,
+        englishText: 'Break the ice',
+        arabicText: 'يكسر الجمود',
+        isFavorite: false,
+        categories: [],
+        definitions: [
+          IdiomDefinitionEntity(
+            id: 10,
+            displayOrder: 1,
+            englishMeaning: 'To ease tension in a **new** group.',
+            arabicMeaning: 'تخفيف التوتر في مجموعة **جديدة**.',
+          ),
+        ],
+        examples: [
+          IdiomExampleEntity(
+            id: 20,
+            displayOrder: 1,
+            englishSentence: 'She told a joke to **break the ice**.',
+            arabicSentence: 'روت نكتة **لكسر الجمود**.',
+          ),
+        ],
+      );
+
+      final spoken = <(String, String)>[];
+
+      await tester.pumpWidget(
+        _buildTestHarness(
+          FlashcardBackCard(
+            card: card,
+            onSpeak: (text, id) => spoken.add((text, id)),
+          ),
+          locale: const Locale('ar'),
+        ),
+      );
+
+      expect(find.text('المعنى'), findsOneWidget);
+      expect(find.text('مثال'), findsOneWidget);
+
+      final speakIcons = find.byIcon(AppIcons.volume);
+      expect(speakIcons, findsNWidgets(3));
+
+      final meaningSpeakRect = tester.getRect(speakIcons.at(1));
+      final meaningTextRect = tester.getRect(
+        find.text('To ease tension in a new group.', findRichText: true),
+      );
+      expect(meaningSpeakRect.right, lessThanOrEqualTo(meaningTextRect.left));
+
+      final exampleSpeakButton = speakIcons.at(2);
+      await tester.ensureVisible(exampleSpeakButton);
+      await tester.pumpAndSettle();
+
+      final exampleSpeakRect = tester.getRect(exampleSpeakButton);
+      final exampleTextRect = tester.getRect(
+        find.text('"She told a joke to break the ice."', findRichText: true),
+      );
+      expect(exampleSpeakRect.right, lessThanOrEqualTo(exampleTextRect.left));
+
+      await tester.tap(speakIcons.at(1));
+      await tester.tap(exampleSpeakButton);
+      expect(spoken, [
+        (
+          'To ease tension in a **new** group.',
+          FlashcardBackCard.meaningUtteranceId(3, 10),
+        ),
+        (
+          'She told a joke to **break the ice**.',
+          FlashcardBackCard.exampleUtteranceId(3, 20),
+        ),
+      ]);
+    },
+  );
+
+  testWidgets(
+    'FlashcardBackCard shows copy buttons for idiom, meaning, and example with markers stripped',
+    (tester) async {
+      const card = IdiomDetailEntity(
+        id: 4,
+        englishText: 'Break the ice',
+        arabicText: 'يكسر الجمود',
+        isFavorite: false,
+        categories: [],
+        definitions: [
+          IdiomDefinitionEntity(
+            id: 11,
+            displayOrder: 1,
+            englishMeaning: 'To ease tension in a **new** group.',
+            arabicMeaning: 'تخفيف التوتر في مجموعة **جديدة**.',
+          ),
+        ],
+        examples: [
+          IdiomExampleEntity(
+            id: 21,
+            displayOrder: 1,
+            englishSentence: 'She told a joke to **break the ice**.',
+            arabicSentence: 'روت نكتة **لكسر الجمود**.',
+          ),
+        ],
+      );
+
+      final copied = <String>[];
+
+      await tester.pumpWidget(
+        _buildTestHarness(
+          FlashcardBackCard(
+            card: card,
+            onCopy: copied.add,
+          ),
+        ),
+      );
+
+      final copyButtons = find.byIcon(AppIcons.copy);
+      expect(copyButtons, findsNWidgets(3));
+
+      await tester.tap(copyButtons.at(0));
+      await tester.tap(copyButtons.at(1));
+
+      await tester.ensureVisible(copyButtons.at(2));
+      await tester.pumpAndSettle();
+      await tester.tap(copyButtons.at(2));
+
+      expect(copied, [
+        'Break the ice\nيكسر الجمود',
+        'To ease tension in a new group.\nتخفيف التوتر في مجموعة جديدة.',
+        'She told a joke to break the ice.\nروت نكتة لكسر الجمود.',
+      ]);
+    },
+  );
 }

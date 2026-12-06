@@ -223,7 +223,7 @@ void main() {
           id: any(named: 'id'),
           title: 'Break the ice',
           body:
-              'يكسر الجليد — To start a friendly conversation and relieve tension.',
+              'يكسر الجليد\nTo start a friendly conversation and relieve tension.',
           scheduledAt: any(named: 'scheduledAt'),
           channelName: 'Idiom Reminders',
           channelDescription: 'Scheduled reminders',

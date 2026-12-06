@@ -91,12 +91,16 @@ void main() {
       bloc.add(const IdiomsStarted());
       await Future<void>.delayed(const Duration(milliseconds: 50));
       bloc.add(const IdiomsSearchChanged('no_match_query'));
-      await Future<void>.delayed(const Duration(milliseconds: 300));
+      await bloc.stream.firstWhere(
+        (s) => s.hasActiveFilters && !s.isApplyingFilter && s.idioms.isEmpty,
+      );
       expect(bloc.state.idioms, isEmpty);
       expect(bloc.state.hasActiveFilters, isTrue);
 
       bloc.add(const IdiomsFiltersCleared());
-      await Future<void>.delayed(const Duration(milliseconds: 50));
+      await bloc.stream.firstWhere(
+        (s) => !s.hasActiveFilters && !s.isApplyingFilter && s.idioms.length == 1,
+      );
     },
     verify: (bloc) {
       expect(bloc.state.hasActiveFilters, isFalse);

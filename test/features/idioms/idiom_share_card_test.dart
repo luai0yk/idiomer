@@ -4,6 +4,7 @@ import 'package:idiomer/app/l10n/app_localizations.dart';
 import 'package:idiomer/app/theme/material_theme.dart';
 import 'package:idiomer/core/constants/app_assets.dart';
 import 'package:idiomer/core/constants/app_constants.dart';
+import 'package:idiomer/core/constants/app_icons.dart';
 import 'package:idiomer/features/idioms/domain/entities/category_entity.dart';
 import 'package:idiomer/features/idioms/domain/entities/idiom_detail_entity.dart';
 import 'package:idiomer/features/idioms/presentation/widgets/idiom_share_card.dart';
@@ -99,6 +100,18 @@ void main() {
       final enExampleStyle = richBaseStyle('"He told a joke to break the ice."');
       final arExampleStyle = richBaseStyle('روى نكتة لكسر الجمود.');
 
+      expect(find.byIcon(AppIcons.info), findsNothing);
+      expect(find.byIcon(AppIcons.text), findsNothing);
+      expect(find.text('Meaning'), findsOneWidget);
+      expect(find.text('Example'), findsOneWidget);
+
+      final meaningWatermark = tester.widget<Text>(find.text('Meaning'));
+      final exampleWatermark = tester.widget<Text>(find.text('Example'));
+      expect(meaningWatermark.style!.fontSize, greaterThan(30));
+      expect(meaningWatermark.style!.color!.a, lessThan(0.15));
+      expect(exampleWatermark.style!.fontSize, greaterThan(30));
+      expect(exampleWatermark.style!.color!.a, lessThan(0.15));
+
       expect(arMeaningStyle.fontSize, lessThan(enMeaningStyle.fontSize!));
       expect(arExampleStyle.fontSize, lessThan(enExampleStyle.fontSize!));
       expect(arMeaningStyle.fontSize, arExampleStyle.fontSize);
@@ -106,4 +119,49 @@ void main() {
       expect(arExampleStyle.height, 1.4);
     },
   );
+
+  testWidgets('IdiomShareCard renders localized Arabic watermarks', (
+    tester,
+  ) async {
+    const idiom = IdiomDetailEntity(
+      id: 2,
+      englishText: 'Break the ice',
+      arabicText: 'يكسر الجمود',
+      categories: [],
+      definitions: [
+        IdiomDefinitionEntity(
+          id: 1,
+          displayOrder: 1,
+          englishMeaning: 'To make people feel relaxed.',
+          arabicMeaning: 'جعل الناس يشعرون بالراحة.',
+        ),
+      ],
+      examples: [
+        IdiomExampleEntity(
+          id: 1,
+          displayOrder: 1,
+          englishSentence: 'He told a joke to break the ice.',
+          arabicSentence: 'روى نكتة لكسر الجمود.',
+        ),
+      ],
+      isFavorite: false,
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('ar'),
+        theme: const MaterialTheme().light(),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const Scaffold(
+          body: Center(child: IdiomShareCard(idiom: idiom)),
+        ),
+      ),
+    );
+
+    expect(find.text('المعنى'), findsOneWidget);
+    expect(find.text('مثال'), findsOneWidget);
+    expect(find.byIcon(AppIcons.info), findsNothing);
+    expect(find.byIcon(AppIcons.text), findsNothing);
+  });
 }
