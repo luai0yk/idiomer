@@ -3,6 +3,7 @@ import 'package:idiomer/core/database/app_database.dart';
 import 'package:idiomer/features/idioms/domain/entities/category_entity.dart';
 import 'package:idiomer/features/idioms/domain/entities/idiom_detail_entity.dart';
 import 'package:idiomer/features/idioms/domain/entities/idiom_entity.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_sort_option.dart';
 
 abstract class IdiomsLocalDataSource {
   Stream<List<CategoryEntity>> watchCategories();
@@ -12,6 +13,7 @@ abstract class IdiomsLocalDataSource {
     String? categoryId,
     int limit = 50,
     bool favoritesOnly = false,
+    IdiomSortOption sortOption = IdiomSortOption.mostPopular,
   });
 
   Stream<IdiomDetailEntity?> watchIdiomDetail(int idiomId);
@@ -72,6 +74,7 @@ class IdiomsLocalDataSourceImpl implements IdiomsLocalDataSource {
     String? categoryId,
     int limit = 50,
     bool favoritesOnly = false,
+    IdiomSortOption sortOption = IdiomSortOption.mostPopular,
   }) {
     final itEn = _db.alias(_db.idiomTranslations, 'it_en');
     final itAr = _db.alias(_db.idiomTranslations, 'it_ar');
@@ -124,18 +127,23 @@ class IdiomsLocalDataSourceImpl implements IdiomsLocalDataSource {
 
     final trimmed = query.trim();
     if (trimmed.isNotEmpty) {
+      final variantMatch = _db.selectOnly(_db.idiomVariants)
+        ..addColumns([_db.idiomVariants.id])
+        ..where(
+          _db.idiomVariants.idiomId.equalsExp(_db.idioms.id) &
+              _db.idiomVariants.variantText.contains(trimmed),
+        );
+
       statement.where(
         itEn.textValue.contains(trimmed) |
             itAr.textValue.contains(trimmed) |
             etEn.sentence.contains(trimmed) |
-            etAr.sentence.contains(trimmed),
+            etAr.sentence.contains(trimmed) |
+            existsQuery(variantMatch),
       );
     }
 
-    statement.orderBy([
-      if (favoritesOnly) OrderingTerm.desc(_db.favoriteIdioms.createdAt),
-      OrderingTerm.asc(itEn.textValue),
-    ]);
+    statement.orderBy(_orderTermsFor(sortOption, itEn));
     statement.limit(limit);
 
     return statement.watch().map((rows) {
@@ -149,7 +157,6 @@ class IdiomsLocalDataSourceImpl implements IdiomsLocalDataSource {
 
         return IdiomEntity(
           id: idiom.id,
-          slug: idiom.slug,
           englishText: en?.textValue ?? '',
           arabicText: ar?.textValue ?? '',
           englishExample: exEn?.sentence,
@@ -158,6 +165,36 @@ class IdiomsLocalDataSourceImpl implements IdiomsLocalDataSource {
         );
       }).toList();
     });
+  }
+
+  List<OrderingTerm> _orderTermsFor(
+    IdiomSortOption sortOption,
+    $IdiomTranslationsTable itEn,
+  ) {
+    final alphabeticalAsc = OrderingTerm.asc(
+      itEn.textValue.collate(Collate.noCase),
+    );
+
+    return switch (sortOption) {
+      IdiomSortOption.aToZ => [
+        alphabeticalAsc,
+        OrderingTerm.asc(_db.idioms.id),
+      ],
+      IdiomSortOption.zToA => [
+        OrderingTerm.desc(itEn.textValue.collate(Collate.noCase)),
+        OrderingTerm.asc(_db.idioms.id),
+      ],
+      IdiomSortOption.mostPopular => [
+        OrderingTerm.asc(_db.idioms.popularityScore, nulls: NullsOrder.last),
+        alphabeticalAsc,
+        OrderingTerm.asc(_db.idioms.id),
+      ],
+      IdiomSortOption.leastPopular => [
+        OrderingTerm.desc(_db.idioms.popularityScore, nulls: NullsOrder.last),
+        alphabeticalAsc,
+        OrderingTerm.asc(_db.idioms.id),
+      ],
+    };
   }
 
   @override
@@ -194,7 +231,6 @@ class IdiomsLocalDataSourceImpl implements IdiomsLocalDataSource {
 
       return IdiomDetailEntity(
         id: idiom.id,
-        slug: idiom.slug,
         englishText: en?.textValue ?? '',
         arabicText: ar?.textValue ?? '',
         englishNotes: en?.notes,

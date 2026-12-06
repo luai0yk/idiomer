@@ -954,4 +954,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quizHistoryCleared => 'Quiz history cleared';
+
+  @override
+  String get sortBy => 'Sort by';
+
+  @override
+  String get sortAZ => 'A–Z';
+
+  @override
+  String get sortZA => 'Z–A';
+
+  @override
+  String get sortMostPopular => 'Most popular';
+
+  @override
+  String get sortLeastPopular => 'Least popular';
 }

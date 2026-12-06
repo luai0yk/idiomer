@@ -16,9 +16,7 @@ import '../idioms/idioms_local_datasource_test.dart';
 Future<void> seedQuizIdioms(AppDatabase db, {int total = 10}) async {
   await seedTestDatabase(db);
   for (int i = 3; i <= total; i++) {
-    await db
-        .into(db.idioms)
-        .insert(IdiomsCompanion.insert(id: Value(i), slug: Value('idiom-$i')));
+    await db.into(db.idioms).insert(IdiomsCompanion.insert(id: Value(i)));
     await db
         .into(db.idiomTranslations)
         .insert(

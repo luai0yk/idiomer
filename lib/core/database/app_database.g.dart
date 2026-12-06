@@ -874,18 +874,19 @@ class $IdiomsTable extends Idioms with TableInfo<$IdiomsTable, Idiom> {
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _slugMeta = const VerificationMeta('slug');
-  @override
-  late final GeneratedColumn<String> slug = GeneratedColumn<String>(
-    'slug',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+  static const VerificationMeta _popularityScoreMeta = const VerificationMeta(
+    'popularityScore',
   );
   @override
-  List<GeneratedColumn> get $columns => [id, slug];
+  late final GeneratedColumn<int> popularityScore = GeneratedColumn<int>(
+    'popularity_score',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, popularityScore];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -901,10 +902,13 @@ class $IdiomsTable extends Idioms with TableInfo<$IdiomsTable, Idiom> {
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
-    if (data.containsKey('slug')) {
+    if (data.containsKey('popularity_score')) {
       context.handle(
-        _slugMeta,
-        slug.isAcceptableOrUnknown(data['slug']!, _slugMeta),
+        _popularityScoreMeta,
+        popularityScore.isAcceptableOrUnknown(
+          data['popularity_score']!,
+          _popularityScoreMeta,
+        ),
       );
     }
     return context;
@@ -920,9 +924,9 @@ class $IdiomsTable extends Idioms with TableInfo<$IdiomsTable, Idiom> {
         DriftSqlType.int,
         data['${effectivePrefix}id'],
       )!,
-      slug: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}slug'],
+      popularityScore: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}popularity_score'],
       ),
     );
   }
@@ -935,14 +939,14 @@ class $IdiomsTable extends Idioms with TableInfo<$IdiomsTable, Idiom> {
 
 class Idiom extends DataClass implements Insertable<Idiom> {
   final int id;
-  final String? slug;
-  const Idiom({required this.id, this.slug});
+  final int? popularityScore;
+  const Idiom({required this.id, this.popularityScore});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
-    if (!nullToAbsent || slug != null) {
-      map['slug'] = Variable<String>(slug);
+    if (!nullToAbsent || popularityScore != null) {
+      map['popularity_score'] = Variable<int>(popularityScore);
     }
     return map;
   }
@@ -950,7 +954,9 @@ class Idiom extends DataClass implements Insertable<Idiom> {
   IdiomsCompanion toCompanion(bool nullToAbsent) {
     return IdiomsCompanion(
       id: Value(id),
-      slug: slug == null && nullToAbsent ? const Value.absent() : Value(slug),
+      popularityScore: popularityScore == null && nullToAbsent
+          ? const Value.absent()
+          : Value(popularityScore),
     );
   }
 
@@ -961,7 +967,7 @@ class Idiom extends DataClass implements Insertable<Idiom> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Idiom(
       id: serializer.fromJson<int>(json['id']),
-      slug: serializer.fromJson<String?>(json['slug']),
+      popularityScore: serializer.fromJson<int?>(json['popularityScore']),
     );
   }
   @override
@@ -969,16 +975,25 @@ class Idiom extends DataClass implements Insertable<Idiom> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
-      'slug': serializer.toJson<String?>(slug),
+      'popularityScore': serializer.toJson<int?>(popularityScore),
     };
   }
 
-  Idiom copyWith({int? id, Value<String?> slug = const Value.absent()}) =>
-      Idiom(id: id ?? this.id, slug: slug.present ? slug.value : this.slug);
+  Idiom copyWith({
+    int? id,
+    Value<int?> popularityScore = const Value.absent(),
+  }) => Idiom(
+    id: id ?? this.id,
+    popularityScore: popularityScore.present
+        ? popularityScore.value
+        : this.popularityScore,
+  );
   Idiom copyWithCompanion(IdiomsCompanion data) {
     return Idiom(
       id: data.id.present ? data.id.value : this.id,
-      slug: data.slug.present ? data.slug.value : this.slug,
+      popularityScore: data.popularityScore.present
+          ? data.popularityScore.value
+          : this.popularityScore,
     );
   }
 
@@ -986,42 +1001,47 @@ class Idiom extends DataClass implements Insertable<Idiom> {
   String toString() {
     return (StringBuffer('Idiom(')
           ..write('id: $id, ')
-          ..write('slug: $slug')
+          ..write('popularityScore: $popularityScore')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, slug);
+  int get hashCode => Object.hash(id, popularityScore);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is Idiom && other.id == this.id && other.slug == this.slug);
+      (other is Idiom &&
+          other.id == this.id &&
+          other.popularityScore == this.popularityScore);
 }
 
 class IdiomsCompanion extends UpdateCompanion<Idiom> {
   final Value<int> id;
-  final Value<String?> slug;
+  final Value<int?> popularityScore;
   const IdiomsCompanion({
     this.id = const Value.absent(),
-    this.slug = const Value.absent(),
+    this.popularityScore = const Value.absent(),
   });
   IdiomsCompanion.insert({
     this.id = const Value.absent(),
-    this.slug = const Value.absent(),
+    this.popularityScore = const Value.absent(),
   });
   static Insertable<Idiom> custom({
     Expression<int>? id,
-    Expression<String>? slug,
+    Expression<int>? popularityScore,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
-      if (slug != null) 'slug': slug,
+      if (popularityScore != null) 'popularity_score': popularityScore,
     });
   }
 
-  IdiomsCompanion copyWith({Value<int>? id, Value<String?>? slug}) {
-    return IdiomsCompanion(id: id ?? this.id, slug: slug ?? this.slug);
+  IdiomsCompanion copyWith({Value<int>? id, Value<int?>? popularityScore}) {
+    return IdiomsCompanion(
+      id: id ?? this.id,
+      popularityScore: popularityScore ?? this.popularityScore,
+    );
   }
 
   @override
@@ -1030,8 +1050,8 @@ class IdiomsCompanion extends UpdateCompanion<Idiom> {
     if (id.present) {
       map['id'] = Variable<int>(id.value);
     }
-    if (slug.present) {
-      map['slug'] = Variable<String>(slug.value);
+    if (popularityScore.present) {
+      map['popularity_score'] = Variable<int>(popularityScore.value);
     }
     return map;
   }
@@ -1040,7 +1060,7 @@ class IdiomsCompanion extends UpdateCompanion<Idiom> {
   String toString() {
     return (StringBuffer('IdiomsCompanion(')
           ..write('id: $id, ')
-          ..write('slug: $slug')
+          ..write('popularityScore: $popularityScore')
           ..write(')'))
         .toString();
   }
@@ -1408,6 +1428,329 @@ class IdiomTranslationsCompanion extends UpdateCompanion<IdiomTranslation> {
           ..write('languageCode: $languageCode, ')
           ..write('textValue: $textValue, ')
           ..write('notes: $notes')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $IdiomVariantsTable extends IdiomVariants
+    with TableInfo<$IdiomVariantsTable, IdiomVariant> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $IdiomVariantsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _idiomIdMeta = const VerificationMeta(
+    'idiomId',
+  );
+  @override
+  late final GeneratedColumn<int> idiomId = GeneratedColumn<int>(
+    'idiom_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES idioms (id) ON UPDATE CASCADE ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _languageCodeMeta = const VerificationMeta(
+    'languageCode',
+  );
+  @override
+  late final GeneratedColumn<String> languageCode = GeneratedColumn<String>(
+    'language_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES languages (code) ON UPDATE CASCADE ON DELETE RESTRICT',
+    ),
+    defaultValue: const Constant('en'),
+  );
+  static const VerificationMeta _variantTextMeta = const VerificationMeta(
+    'variantText',
+  );
+  @override
+  late final GeneratedColumn<String> variantText = GeneratedColumn<String>(
+    'variant_text',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    idiomId,
+    languageCode,
+    variantText,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'idiom_variants';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<IdiomVariant> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('idiom_id')) {
+      context.handle(
+        _idiomIdMeta,
+        idiomId.isAcceptableOrUnknown(data['idiom_id']!, _idiomIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_idiomIdMeta);
+    }
+    if (data.containsKey('language_code')) {
+      context.handle(
+        _languageCodeMeta,
+        languageCode.isAcceptableOrUnknown(
+          data['language_code']!,
+          _languageCodeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('variant_text')) {
+      context.handle(
+        _variantTextMeta,
+        variantText.isAcceptableOrUnknown(
+          data['variant_text']!,
+          _variantTextMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_variantTextMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {idiomId, languageCode, variantText},
+  ];
+  @override
+  IdiomVariant map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return IdiomVariant(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      idiomId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}idiom_id'],
+      )!,
+      languageCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}language_code'],
+      )!,
+      variantText: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}variant_text'],
+      )!,
+    );
+  }
+
+  @override
+  $IdiomVariantsTable createAlias(String alias) {
+    return $IdiomVariantsTable(attachedDatabase, alias);
+  }
+}
+
+class IdiomVariant extends DataClass implements Insertable<IdiomVariant> {
+  final int id;
+  final int idiomId;
+  final String languageCode;
+  final String variantText;
+  const IdiomVariant({
+    required this.id,
+    required this.idiomId,
+    required this.languageCode,
+    required this.variantText,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['idiom_id'] = Variable<int>(idiomId);
+    map['language_code'] = Variable<String>(languageCode);
+    map['variant_text'] = Variable<String>(variantText);
+    return map;
+  }
+
+  IdiomVariantsCompanion toCompanion(bool nullToAbsent) {
+    return IdiomVariantsCompanion(
+      id: Value(id),
+      idiomId: Value(idiomId),
+      languageCode: Value(languageCode),
+      variantText: Value(variantText),
+    );
+  }
+
+  factory IdiomVariant.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return IdiomVariant(
+      id: serializer.fromJson<int>(json['id']),
+      idiomId: serializer.fromJson<int>(json['idiomId']),
+      languageCode: serializer.fromJson<String>(json['languageCode']),
+      variantText: serializer.fromJson<String>(json['variantText']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'idiomId': serializer.toJson<int>(idiomId),
+      'languageCode': serializer.toJson<String>(languageCode),
+      'variantText': serializer.toJson<String>(variantText),
+    };
+  }
+
+  IdiomVariant copyWith({
+    int? id,
+    int? idiomId,
+    String? languageCode,
+    String? variantText,
+  }) => IdiomVariant(
+    id: id ?? this.id,
+    idiomId: idiomId ?? this.idiomId,
+    languageCode: languageCode ?? this.languageCode,
+    variantText: variantText ?? this.variantText,
+  );
+  IdiomVariant copyWithCompanion(IdiomVariantsCompanion data) {
+    return IdiomVariant(
+      id: data.id.present ? data.id.value : this.id,
+      idiomId: data.idiomId.present ? data.idiomId.value : this.idiomId,
+      languageCode: data.languageCode.present
+          ? data.languageCode.value
+          : this.languageCode,
+      variantText: data.variantText.present
+          ? data.variantText.value
+          : this.variantText,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('IdiomVariant(')
+          ..write('id: $id, ')
+          ..write('idiomId: $idiomId, ')
+          ..write('languageCode: $languageCode, ')
+          ..write('variantText: $variantText')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, idiomId, languageCode, variantText);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is IdiomVariant &&
+          other.id == this.id &&
+          other.idiomId == this.idiomId &&
+          other.languageCode == this.languageCode &&
+          other.variantText == this.variantText);
+}
+
+class IdiomVariantsCompanion extends UpdateCompanion<IdiomVariant> {
+  final Value<int> id;
+  final Value<int> idiomId;
+  final Value<String> languageCode;
+  final Value<String> variantText;
+  const IdiomVariantsCompanion({
+    this.id = const Value.absent(),
+    this.idiomId = const Value.absent(),
+    this.languageCode = const Value.absent(),
+    this.variantText = const Value.absent(),
+  });
+  IdiomVariantsCompanion.insert({
+    this.id = const Value.absent(),
+    required int idiomId,
+    this.languageCode = const Value.absent(),
+    required String variantText,
+  }) : idiomId = Value(idiomId),
+       variantText = Value(variantText);
+  static Insertable<IdiomVariant> custom({
+    Expression<int>? id,
+    Expression<int>? idiomId,
+    Expression<String>? languageCode,
+    Expression<String>? variantText,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (idiomId != null) 'idiom_id': idiomId,
+      if (languageCode != null) 'language_code': languageCode,
+      if (variantText != null) 'variant_text': variantText,
+    });
+  }
+
+  IdiomVariantsCompanion copyWith({
+    Value<int>? id,
+    Value<int>? idiomId,
+    Value<String>? languageCode,
+    Value<String>? variantText,
+  }) {
+    return IdiomVariantsCompanion(
+      id: id ?? this.id,
+      idiomId: idiomId ?? this.idiomId,
+      languageCode: languageCode ?? this.languageCode,
+      variantText: variantText ?? this.variantText,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (idiomId.present) {
+      map['idiom_id'] = Variable<int>(idiomId.value);
+    }
+    if (languageCode.present) {
+      map['language_code'] = Variable<String>(languageCode.value);
+    }
+    if (variantText.present) {
+      map['variant_text'] = Variable<String>(variantText.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('IdiomVariantsCompanion(')
+          ..write('id: $id, ')
+          ..write('idiomId: $idiomId, ')
+          ..write('languageCode: $languageCode, ')
+          ..write('variantText: $variantText')
           ..write(')'))
         .toString();
   }
@@ -4621,6 +4964,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $IdiomsTable idioms = $IdiomsTable(this);
   late final $IdiomTranslationsTable idiomTranslations =
       $IdiomTranslationsTable(this);
+  late final $IdiomVariantsTable idiomVariants = $IdiomVariantsTable(this);
   late final $DefinitionsTable definitions = $DefinitionsTable(this);
   late final $DefinitionTranslationsTable definitionTranslations =
       $DefinitionTranslationsTable(this);
@@ -4665,6 +5009,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     categoryTranslations,
     idioms,
     idiomTranslations,
+    idiomVariants,
     definitions,
     definitionTranslations,
     examples,
@@ -4723,6 +5068,27 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.update,
       ),
       result: [TableUpdate('idiom_translations', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'idioms',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('idiom_variants', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'idioms',
+        limitUpdateKind: UpdateKind.update,
+      ),
+      result: [TableUpdate('idiom_variants', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'languages',
+        limitUpdateKind: UpdateKind.update,
+      ),
+      result: [TableUpdate('idiom_variants', kind: UpdateKind.update)],
     ),
     WritePropagation(
       on: TableUpdateQuery.onTableName(
@@ -5022,6 +5388,24 @@ final class $$LanguagesTableReferences
     );
   }
 
+  static MultiTypedResultKey<$IdiomVariantsTable, List<IdiomVariant>>
+  _idiomVariantsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.idiomVariants,
+    aliasName: 'languages__code__idiom_variants__language_code',
+  );
+
+  $$IdiomVariantsTableProcessedTableManager get idiomVariantsRefs {
+    final manager = $$IdiomVariantsTableTableManager($_db, $_db.idiomVariants)
+        .filter(
+          (f) => f.languageCode.code.sqlEquals($_itemColumn<String>('code')!),
+        );
+
+    final cache = $_typedResult.readTableOrNull(_idiomVariantsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
   static MultiTypedResultKey<
     $DefinitionTranslationsTable,
     List<DefinitionTranslation>
@@ -5143,6 +5527,31 @@ class $$LanguagesTableFilterComposer
           }) => $$IdiomTranslationsTableFilterComposer(
             $db: $db,
             $table: $db.idiomTranslations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> idiomVariantsRefs(
+    Expression<bool> Function($$IdiomVariantsTableFilterComposer f) f,
+  ) {
+    final $$IdiomVariantsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.code,
+      referencedTable: $db.idiomVariants,
+      getReferencedColumn: (t) => t.languageCode,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$IdiomVariantsTableFilterComposer(
+            $db: $db,
+            $table: $db.idiomVariants,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -5299,6 +5708,31 @@ class $$LanguagesTableAnnotationComposer
     return f(composer);
   }
 
+  Expression<T> idiomVariantsRefs<T extends Object>(
+    Expression<T> Function($$IdiomVariantsTableAnnotationComposer a) f,
+  ) {
+    final $$IdiomVariantsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.code,
+      referencedTable: $db.idiomVariants,
+      getReferencedColumn: (t) => t.languageCode,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$IdiomVariantsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.idiomVariants,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
   Expression<T> definitionTranslationsRefs<T extends Object>(
     Expression<T> Function($$DefinitionTranslationsTableAnnotationComposer a) f,
   ) {
@@ -5368,6 +5802,7 @@ class $$LanguagesTableTableManager
           PrefetchHooks Function({
             bool categoryTranslationsRefs,
             bool idiomTranslationsRefs,
+            bool idiomVariantsRefs,
             bool definitionTranslationsRefs,
             bool exampleTranslationsRefs,
           })
@@ -5419,6 +5854,7 @@ class $$LanguagesTableTableManager
               ({
                 categoryTranslationsRefs = false,
                 idiomTranslationsRefs = false,
+                idiomVariantsRefs = false,
                 definitionTranslationsRefs = false,
                 exampleTranslationsRefs = false,
               }) {
@@ -5427,6 +5863,7 @@ class $$LanguagesTableTableManager
                   explicitlyWatchedTables: [
                     if (categoryTranslationsRefs) db.categoryTranslations,
                     if (idiomTranslationsRefs) db.idiomTranslations,
+                    if (idiomVariantsRefs) db.idiomVariants,
                     if (definitionTranslationsRefs) db.definitionTranslations,
                     if (exampleTranslationsRefs) db.exampleTranslations,
                   ],
@@ -5469,6 +5906,27 @@ class $$LanguagesTableTableManager
                                 table,
                                 p0,
                               ).idiomTranslationsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.languageCode == item.code,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (idiomVariantsRefs)
+                        await $_getPrefetchedData<
+                          Language,
+                          $LanguagesTable,
+                          IdiomVariant
+                        >(
+                          currentTable: table,
+                          referencedTable: $$LanguagesTableReferences
+                              ._idiomVariantsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$LanguagesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).idiomVariantsRefs,
                           referencedItemsForCurrentItem:
                               (item, referencedItems) => referencedItems.where(
                                 (e) => e.languageCode == item.code,
@@ -5540,6 +5998,7 @@ typedef $$LanguagesTableProcessedTableManager =
       PrefetchHooks Function({
         bool categoryTranslationsRefs,
         bool idiomTranslationsRefs,
+        bool idiomVariantsRefs,
         bool definitionTranslationsRefs,
         bool exampleTranslationsRefs,
       })
@@ -6420,9 +6879,9 @@ typedef $$CategoryTranslationsTableProcessedTableManager =
       PrefetchHooks Function({bool categoryId, bool languageCode})
     >;
 typedef $$IdiomsTableCreateCompanionBuilder =
-    IdiomsCompanion Function({Value<int> id, Value<String?> slug});
+    IdiomsCompanion Function({Value<int> id, Value<int?> popularityScore});
 typedef $$IdiomsTableUpdateCompanionBuilder =
-    IdiomsCompanion Function({Value<int> id, Value<String?> slug});
+    IdiomsCompanion Function({Value<int> id, Value<int?> popularityScore});
 
 final class $$IdiomsTableReferences
     extends BaseReferences<_$AppDatabase, $IdiomsTable, Idiom> {
@@ -6444,6 +6903,24 @@ final class $$IdiomsTableReferences
     final cache = $_typedResult.readTableOrNull(
       _idiomTranslationsRefsTable($_db),
     );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$IdiomVariantsTable, List<IdiomVariant>>
+  _idiomVariantsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.idiomVariants,
+    aliasName: 'idioms__id__idiom_variants__idiom_id',
+  );
+
+  $$IdiomVariantsTableProcessedTableManager get idiomVariantsRefs {
+    final manager = $$IdiomVariantsTableTableManager(
+      $_db,
+      $_db.idiomVariants,
+    ).filter((f) => f.idiomId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_idiomVariantsRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -6563,8 +7040,8 @@ class $$IdiomsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get slug => $composableBuilder(
-    column: $table.slug,
+  ColumnFilters<int> get popularityScore => $composableBuilder(
+    column: $table.popularityScore,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -6584,6 +7061,31 @@ class $$IdiomsTableFilterComposer
           }) => $$IdiomTranslationsTableFilterComposer(
             $db: $db,
             $table: $db.idiomTranslations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> idiomVariantsRefs(
+    Expression<bool> Function($$IdiomVariantsTableFilterComposer f) f,
+  ) {
+    final $$IdiomVariantsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.idiomVariants,
+      getReferencedColumn: (t) => t.idiomId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$IdiomVariantsTableFilterComposer(
+            $db: $db,
+            $table: $db.idiomVariants,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -6733,8 +7235,8 @@ class $$IdiomsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get slug => $composableBuilder(
-    column: $table.slug,
+  ColumnOrderings<int> get popularityScore => $composableBuilder(
+    column: $table.popularityScore,
     builder: (column) => ColumnOrderings(column),
   );
 }
@@ -6751,8 +7253,10 @@ class $$IdiomsTableAnnotationComposer
   GeneratedColumn<int> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<String> get slug =>
-      $composableBuilder(column: $table.slug, builder: (column) => column);
+  GeneratedColumn<int> get popularityScore => $composableBuilder(
+    column: $table.popularityScore,
+    builder: (column) => column,
+  );
 
   Expression<T> idiomTranslationsRefs<T extends Object>(
     Expression<T> Function($$IdiomTranslationsTableAnnotationComposer a) f,
@@ -6777,6 +7281,31 @@ class $$IdiomsTableAnnotationComposer
                     $removeJoinBuilderFromRootComposer,
               ),
         );
+    return f(composer);
+  }
+
+  Expression<T> idiomVariantsRefs<T extends Object>(
+    Expression<T> Function($$IdiomVariantsTableAnnotationComposer a) f,
+  ) {
+    final $$IdiomVariantsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.idiomVariants,
+      getReferencedColumn: (t) => t.idiomId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$IdiomVariantsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.idiomVariants,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
     return f(composer);
   }
 
@@ -6922,6 +7451,7 @@ class $$IdiomsTableTableManager
           Idiom,
           PrefetchHooks Function({
             bool idiomTranslationsRefs,
+            bool idiomVariantsRefs,
             bool definitionsRefs,
             bool examplesRefs,
             bool idiomCategoriesRefs,
@@ -6943,13 +7473,16 @@ class $$IdiomsTableTableManager
           updateCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
-                Value<String?> slug = const Value.absent(),
-              }) => IdiomsCompanion(id: id, slug: slug),
+                Value<int?> popularityScore = const Value.absent(),
+              }) => IdiomsCompanion(id: id, popularityScore: popularityScore),
           createCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
-                Value<String?> slug = const Value.absent(),
-              }) => IdiomsCompanion.insert(id: id, slug: slug),
+                Value<int?> popularityScore = const Value.absent(),
+              }) => IdiomsCompanion.insert(
+                id: id,
+                popularityScore: popularityScore,
+              ),
           withReferenceMapper: (p0) => p0
               .map(
                 (e) =>
@@ -6959,6 +7492,7 @@ class $$IdiomsTableTableManager
           prefetchHooksCallback:
               ({
                 idiomTranslationsRefs = false,
+                idiomVariantsRefs = false,
                 definitionsRefs = false,
                 examplesRefs = false,
                 idiomCategoriesRefs = false,
@@ -6969,6 +7503,7 @@ class $$IdiomsTableTableManager
                   db: db,
                   explicitlyWatchedTables: [
                     if (idiomTranslationsRefs) db.idiomTranslations,
+                    if (idiomVariantsRefs) db.idiomVariants,
                     if (definitionsRefs) db.definitions,
                     if (examplesRefs) db.examples,
                     if (idiomCategoriesRefs) db.idiomCategories,
@@ -6993,6 +7528,27 @@ class $$IdiomsTableTableManager
                                 table,
                                 p0,
                               ).idiomTranslationsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.idiomId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (idiomVariantsRefs)
+                        await $_getPrefetchedData<
+                          Idiom,
+                          $IdiomsTable,
+                          IdiomVariant
+                        >(
+                          currentTable: table,
+                          referencedTable: $$IdiomsTableReferences
+                              ._idiomVariantsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$IdiomsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).idiomVariantsRefs,
                           referencedItemsForCurrentItem:
                               (item, referencedItems) => referencedItems.where(
                                 (e) => e.idiomId == item.id,
@@ -7122,6 +7678,7 @@ typedef $$IdiomsTableProcessedTableManager =
       Idiom,
       PrefetchHooks Function({
         bool idiomTranslationsRefs,
+        bool idiomVariantsRefs,
         bool definitionsRefs,
         bool examplesRefs,
         bool idiomCategoriesRefs,
@@ -7542,6 +8099,390 @@ typedef $$IdiomTranslationsTableProcessedTableManager =
       $$IdiomTranslationsTableUpdateCompanionBuilder,
       (IdiomTranslation, $$IdiomTranslationsTableReferences),
       IdiomTranslation,
+      PrefetchHooks Function({bool idiomId, bool languageCode})
+    >;
+typedef $$IdiomVariantsTableCreateCompanionBuilder =
+    IdiomVariantsCompanion Function({
+      Value<int> id,
+      required int idiomId,
+      Value<String> languageCode,
+      required String variantText,
+    });
+typedef $$IdiomVariantsTableUpdateCompanionBuilder =
+    IdiomVariantsCompanion Function({
+      Value<int> id,
+      Value<int> idiomId,
+      Value<String> languageCode,
+      Value<String> variantText,
+    });
+
+final class $$IdiomVariantsTableReferences
+    extends BaseReferences<_$AppDatabase, $IdiomVariantsTable, IdiomVariant> {
+  $$IdiomVariantsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $IdiomsTable _idiomIdTable(_$AppDatabase db) =>
+      db.idioms.createAlias('idiom_variants__idiom_id__idioms__id');
+
+  $$IdiomsTableProcessedTableManager get idiomId {
+    final $_column = $_itemColumn<int>('idiom_id')!;
+
+    final manager = $$IdiomsTableTableManager(
+      $_db,
+      $_db.idioms,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_idiomIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $LanguagesTable _languageCodeTable(_$AppDatabase db) => db.languages
+      .createAlias('idiom_variants__language_code__languages__code');
+
+  $$LanguagesTableProcessedTableManager get languageCode {
+    final $_column = $_itemColumn<String>('language_code')!;
+
+    final manager = $$LanguagesTableTableManager(
+      $_db,
+      $_db.languages,
+    ).filter((f) => f.code.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_languageCodeTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$IdiomVariantsTableFilterComposer
+    extends Composer<_$AppDatabase, $IdiomVariantsTable> {
+  $$IdiomVariantsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get variantText => $composableBuilder(
+    column: $table.variantText,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$IdiomsTableFilterComposer get idiomId {
+    final $$IdiomsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.idiomId,
+      referencedTable: $db.idioms,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$IdiomsTableFilterComposer(
+            $db: $db,
+            $table: $db.idioms,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$LanguagesTableFilterComposer get languageCode {
+    final $$LanguagesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.languageCode,
+      referencedTable: $db.languages,
+      getReferencedColumn: (t) => t.code,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LanguagesTableFilterComposer(
+            $db: $db,
+            $table: $db.languages,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$IdiomVariantsTableOrderingComposer
+    extends Composer<_$AppDatabase, $IdiomVariantsTable> {
+  $$IdiomVariantsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get variantText => $composableBuilder(
+    column: $table.variantText,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$IdiomsTableOrderingComposer get idiomId {
+    final $$IdiomsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.idiomId,
+      referencedTable: $db.idioms,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$IdiomsTableOrderingComposer(
+            $db: $db,
+            $table: $db.idioms,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$LanguagesTableOrderingComposer get languageCode {
+    final $$LanguagesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.languageCode,
+      referencedTable: $db.languages,
+      getReferencedColumn: (t) => t.code,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LanguagesTableOrderingComposer(
+            $db: $db,
+            $table: $db.languages,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$IdiomVariantsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $IdiomVariantsTable> {
+  $$IdiomVariantsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get variantText => $composableBuilder(
+    column: $table.variantText,
+    builder: (column) => column,
+  );
+
+  $$IdiomsTableAnnotationComposer get idiomId {
+    final $$IdiomsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.idiomId,
+      referencedTable: $db.idioms,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$IdiomsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.idioms,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$LanguagesTableAnnotationComposer get languageCode {
+    final $$LanguagesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.languageCode,
+      referencedTable: $db.languages,
+      getReferencedColumn: (t) => t.code,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LanguagesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.languages,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$IdiomVariantsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $IdiomVariantsTable,
+          IdiomVariant,
+          $$IdiomVariantsTableFilterComposer,
+          $$IdiomVariantsTableOrderingComposer,
+          $$IdiomVariantsTableAnnotationComposer,
+          $$IdiomVariantsTableCreateCompanionBuilder,
+          $$IdiomVariantsTableUpdateCompanionBuilder,
+          (IdiomVariant, $$IdiomVariantsTableReferences),
+          IdiomVariant,
+          PrefetchHooks Function({bool idiomId, bool languageCode})
+        > {
+  $$IdiomVariantsTableTableManager(_$AppDatabase db, $IdiomVariantsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$IdiomVariantsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$IdiomVariantsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$IdiomVariantsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> idiomId = const Value.absent(),
+                Value<String> languageCode = const Value.absent(),
+                Value<String> variantText = const Value.absent(),
+              }) => IdiomVariantsCompanion(
+                id: id,
+                idiomId: idiomId,
+                languageCode: languageCode,
+                variantText: variantText,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int idiomId,
+                Value<String> languageCode = const Value.absent(),
+                required String variantText,
+              }) => IdiomVariantsCompanion.insert(
+                id: id,
+                idiomId: idiomId,
+                languageCode: languageCode,
+                variantText: variantText,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$IdiomVariantsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({idiomId = false, languageCode = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (idiomId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.idiomId,
+                                referencedTable: $$IdiomVariantsTableReferences
+                                    ._idiomIdTable(db),
+                                referencedColumn: $$IdiomVariantsTableReferences
+                                    ._idiomIdTable(db)
+                                    .id,
+                              )
+                              as T;
+                    }
+                    if (languageCode) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.languageCode,
+                                referencedTable: $$IdiomVariantsTableReferences
+                                    ._languageCodeTable(db),
+                                referencedColumn: $$IdiomVariantsTableReferences
+                                    ._languageCodeTable(db)
+                                    .code,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$IdiomVariantsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $IdiomVariantsTable,
+      IdiomVariant,
+      $$IdiomVariantsTableFilterComposer,
+      $$IdiomVariantsTableOrderingComposer,
+      $$IdiomVariantsTableAnnotationComposer,
+      $$IdiomVariantsTableCreateCompanionBuilder,
+      $$IdiomVariantsTableUpdateCompanionBuilder,
+      (IdiomVariant, $$IdiomVariantsTableReferences),
+      IdiomVariant,
       PrefetchHooks Function({bool idiomId, bool languageCode})
     >;
 typedef $$DefinitionsTableCreateCompanionBuilder =
@@ -11734,6 +12675,8 @@ class $AppDatabaseManager {
       $$IdiomsTableTableManager(_db, _db.idioms);
   $$IdiomTranslationsTableTableManager get idiomTranslations =>
       $$IdiomTranslationsTableTableManager(_db, _db.idiomTranslations);
+  $$IdiomVariantsTableTableManager get idiomVariants =>
+      $$IdiomVariantsTableTableManager(_db, _db.idiomVariants);
   $$DefinitionsTableTableManager get definitions =>
       $$DefinitionsTableTableManager(_db, _db.definitions);
   $$DefinitionTranslationsTableTableManager get definitionTranslations =>

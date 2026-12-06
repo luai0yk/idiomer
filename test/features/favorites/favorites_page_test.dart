@@ -13,6 +13,7 @@ import 'package:idiomer/features/favorites/presentation/bloc/favorites_bloc.dart
 import 'package:idiomer/features/favorites/presentation/pages/favorites_page.dart';
 import 'package:idiomer/features/idioms/domain/entities/category_entity.dart';
 import 'package:idiomer/features/idioms/domain/entities/idiom_entity.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_sort_option.dart';
 import 'package:idiomer/features/idioms/domain/repositories/idioms_repository.dart';
 import 'package:idiomer/features/idioms/domain/usecases/clear_all_favorites_usecase.dart';
 import 'package:idiomer/features/idioms/domain/usecases/toggle_favorite_usecase.dart';
@@ -35,6 +36,7 @@ class _StubIdiomsRepository implements IdiomsRepository {
     String? categoryId,
     int limit = 50,
     bool favoritesOnly = false,
+    IdiomSortOption sortOption = IdiomSortOption.mostPopular,
   }) => Stream.value(favorites);
 
   @override

@@ -10,11 +10,13 @@ import 'package:idiomer/core/utils/helpers/ui/dialog_helper.dart';
 import 'package:idiomer/core/utils/helpers/ui/toast_helper.dart';
 import 'package:idiomer/features/favorites/presentation/bloc/favorites_bloc.dart';
 import 'package:idiomer/features/idioms/domain/entities/category_entity.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_sort_option.dart';
 import 'package:idiomer/features/idioms/presentation/bloc/idioms_event.dart';
 import 'package:idiomer/features/idioms/presentation/bloc/idioms_state.dart';
 import 'package:idiomer/features/idioms/presentation/utils/idiom_tap_helper.dart';
 import 'package:idiomer/features/idioms/presentation/widgets/explore_header.dart';
 import 'package:idiomer/features/idioms/presentation/widgets/idiom_card.dart';
+import 'package:idiomer/features/idioms/presentation/widgets/idiom_sort_menu.dart';
 import 'package:idiomer/features/idioms/presentation/widgets/select_category_sheet.dart';
 import 'package:idiomer/shared/widgets/appbars/my_gradient_header.dart';
 import 'package:idiomer/shared/widgets/buttons/my_icon_button.dart';
@@ -148,6 +150,33 @@ class _FavoritesPageState extends State<FavoritesPage> {
                       },
                     );
                   },
+                );
+              },
+            ),
+            BlocSelector<
+              FavoritesBloc,
+              IdiomsState,
+              ({bool enabled, IdiomSortOption sortOption})
+            >(
+              selector: (state) => (
+                enabled:
+                    state.status == IdiomsStatus.loaded &&
+                    (state.idioms.isNotEmpty ||
+                        state.hasActiveFilters ||
+                        state.isApplyingFilter),
+                sortOption: state.sortOption,
+              ),
+              builder: (context, sortState) {
+                return SliverToBoxAdapter(
+                  child: IdiomSortMenu(
+                    sortOption: sortState.sortOption,
+                    enabled: sortState.enabled,
+                    onSelected: (nextSort) {
+                      context.read<FavoritesBloc>().add(
+                        IdiomsSortChanged(nextSort),
+                      );
+                    },
+                  ),
                 );
               },
             ),

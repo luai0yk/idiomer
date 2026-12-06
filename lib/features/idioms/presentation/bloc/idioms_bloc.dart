@@ -43,6 +43,7 @@ class IdiomsBloc extends Bloc<IdiomsEvent, IdiomsState> {
       transformer: _debounce(const Duration(milliseconds: 250)),
     );
     on<IdiomsCategorySelected>(_onCategorySelected);
+    on<IdiomsSortChanged>(_onSortChanged);
     on<IdiomsLoadMoreRequested>(_onLoadMoreRequested);
     on<IdiomsFavoriteToggled>(_onFavoriteToggled);
     on<IdiomsRetryRequested>(_onRetryRequested);
@@ -99,6 +100,23 @@ class IdiomsBloc extends Bloc<IdiomsEvent, IdiomsState> {
     emit(
       state.copyWith(
         selectedCategoryId: nextCategory,
+        isLoadingMore: false,
+        isApplyingFilter: true,
+        errorMessage: null,
+      ),
+    );
+    await _subscribeIdioms();
+  }
+
+  Future<void> _onSortChanged(
+    IdiomsSortChanged event,
+    Emitter<IdiomsState> emit,
+  ) async {
+    if (event.sortOption == state.sortOption) return;
+    _currentLimit = pageSize;
+    emit(
+      state.copyWith(
+        sortOption: event.sortOption,
         isLoadingMore: false,
         isApplyingFilter: true,
         errorMessage: null,
@@ -215,6 +233,7 @@ class IdiomsBloc extends Bloc<IdiomsEvent, IdiomsState> {
           categoryId: state.selectedCategoryId,
           limit: _currentLimit + 1,
           favoritesOnly: _favoritesOnly,
+          sortOption: state.sortOption,
         ).listen(
           (idioms) {
             if (!isClosed) add(IdiomsListUpdated(idioms));

@@ -961,4 +961,19 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get quizHistoryCleared => 'تم مسح سجل الاختبارات';
+
+  @override
+  String get sortBy => 'ترتيب حسب';
+
+  @override
+  String get sortAZ => 'أبجدياً (A–Z)';
+
+  @override
+  String get sortZA => 'عكسياً (Z–A)';
+
+  @override
+  String get sortMostPopular => 'الأكثر شيوعاً';
+
+  @override
+  String get sortLeastPopular => 'الأقل شيوعاً';
 }

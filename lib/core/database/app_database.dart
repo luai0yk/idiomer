@@ -17,6 +17,7 @@ part 'app_database.g.dart';
     CategoryTranslations,
     Idioms,
     IdiomTranslations,
+    IdiomVariants,
     Definitions,
     DefinitionTranslations,
     Examples,
@@ -47,7 +48,7 @@ class AppDatabase extends _$AppDatabase {
   }
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -64,10 +65,14 @@ class AppDatabase extends _$AppDatabase {
       }
 
       await _ensureLocalTablesCreated(m);
+      await _ensureCoreSchemaUpgrades(m);
     },
     onUpgrade: (Migrator m, int from, int to) async {
       if (from < 3) {
         await _ensureLocalTablesCreated(m);
+      }
+      if (from < 4) {
+        await _ensureCoreSchemaUpgrades(m);
       }
     },
     beforeOpen: (details) async {
@@ -105,19 +110,36 @@ class AppDatabase extends _$AppDatabase {
     }
   }
 
+  Future<void> _ensureCoreSchemaUpgrades(Migrator m) async {
+    final idiomColumns = await customSelect("PRAGMA table_info('idioms')").get();
+    final hasPopularityScore = idiomColumns.any(
+      (row) => row.read<String>('name') == 'popularity_score',
+    );
+    if (!hasPopularityScore) {
+      await m.addColumn(idioms, idioms.popularityScore);
+    }
+
+    final variantTable = await customSelect(
+      "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'idiom_variants'",
+    ).get();
+    if (variantTable.isEmpty) {
+      await m.createTable(idiomVariants);
+    }
+  }
+
   /// Verifies that the database is readable, contains the core schema,
   /// and has at least one idiom record.
   Future<bool> verifyReady() async {
     try {
       final tables = await customSelect(
         "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN "
-        "('idioms', 'idiom_translations', 'categories', 'category_translations', "
+        "('idioms', 'idiom_translations', 'idiom_variants', 'categories', 'category_translations', "
         "'definitions', 'definition_translations', 'examples', 'example_translations', "
         "'idiom_categories', 'favorite_idioms', 'flashcard_groups', "
         "'flashcard_group_items', 'quiz_attempts', 'quiz_attempt_answers')",
       ).get();
 
-      if (tables.length < 14) return false;
+      if (tables.length < 15) return false;
 
       final countExpr = idioms.id.count();
       final count = await (selectOnly(idioms)..addColumns([countExpr]))

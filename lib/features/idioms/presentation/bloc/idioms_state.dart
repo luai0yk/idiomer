@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:idiomer/features/idioms/domain/entities/category_entity.dart';
 import 'package:idiomer/features/idioms/domain/entities/idiom_entity.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_sort_option.dart';
 
 enum IdiomsStatus { initial, loading, loaded, error }
 
@@ -10,6 +11,7 @@ class IdiomsState extends Equatable {
   final List<CategoryEntity> categories;
   final String query;
   final String? selectedCategoryId;
+  final IdiomSortOption sortOption;
   final bool hasMore;
   final bool isLoadingMore;
   final bool isApplyingFilter;
@@ -21,6 +23,7 @@ class IdiomsState extends Equatable {
     this.categories = const [],
     this.query = '',
     this.selectedCategoryId,
+    this.sortOption = IdiomSortOption.mostPopular,
     this.hasMore = false,
     this.isLoadingMore = false,
     this.isApplyingFilter = false,
@@ -38,6 +41,7 @@ class IdiomsState extends Equatable {
     List<CategoryEntity>? categories,
     String? query,
     Object? selectedCategoryId = _unset,
+    IdiomSortOption? sortOption,
     bool? hasMore,
     bool? isLoadingMore,
     bool? isApplyingFilter,
@@ -51,6 +55,7 @@ class IdiomsState extends Equatable {
       selectedCategoryId: selectedCategoryId == _unset
           ? this.selectedCategoryId
           : selectedCategoryId as String?,
+      sortOption: sortOption ?? this.sortOption,
       hasMore: hasMore ?? this.hasMore,
       isLoadingMore: isLoadingMore ?? this.isLoadingMore,
       isApplyingFilter: isApplyingFilter ?? this.isApplyingFilter,
@@ -67,6 +72,7 @@ class IdiomsState extends Equatable {
     categories,
     query,
     selectedCategoryId,
+    sortOption,
     hasMore,
     isLoadingMore,
     isApplyingFilter,

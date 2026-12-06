@@ -314,7 +314,7 @@ void main() {
       expect(find.byType(FavoritesPage), findsOneWidget);
       final emptyFavSearchFinder = find.descendant(
         of: find.byType(FavoritesPage),
-        matching: find.byType(MyTextField),
+        matching: find.byWidgetPredicate((w) => w is MyTextField && w.isSearch),
       );
       expect(emptyFavSearchFinder, findsOneWidget);
       expect(tester.widget<MyTextField>(emptyFavSearchFinder).enabled, isFalse);
@@ -443,7 +443,7 @@ void main() {
       expect(find.text('Break the ice'), findsOneWidget);
       final favSearchFinder = find.descendant(
         of: find.byType(FavoritesPage),
-        matching: find.byType(MyTextField),
+        matching: find.byWidgetPredicate((w) => w is MyTextField && w.isSearch),
       );
       expect(favSearchFinder, findsOneWidget);
       expect(tester.widget<MyTextField>(favSearchFinder).enabled, isTrue);

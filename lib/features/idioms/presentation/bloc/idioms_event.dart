@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:idiomer/features/idioms/domain/entities/category_entity.dart';
 import 'package:idiomer/features/idioms/domain/entities/idiom_entity.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_sort_option.dart';
 
 abstract class IdiomsEvent extends Equatable {
   const IdiomsEvent();
@@ -35,6 +36,15 @@ final class IdiomsCategorySelected extends IdiomsEvent {
 
   @override
   List<Object?> get props => [categoryId, toggle];
+}
+
+final class IdiomsSortChanged extends IdiomsEvent {
+  final IdiomSortOption sortOption;
+
+  const IdiomsSortChanged(this.sortOption);
+
+  @override
+  List<Object?> get props => [sortOption];
 }
 
 final class IdiomsLoadMoreRequested extends IdiomsEvent {

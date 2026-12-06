@@ -439,5 +439,10 @@
   "quizDeleted": "Quiz deleted",
   "clearQuizHistoryTitle": "Clear Quiz History?",
   "clearQuizHistoryMessage": "Are you sure you want to delete all completed quizzes and reset your stats?",
-  "quizHistoryCleared": "Quiz history cleared"
+  "quizHistoryCleared": "Quiz history cleared",
+  "sortBy": "Sort by",
+  "sortAZ": "A–Z",
+  "sortZA": "Z–A",
+  "sortMostPopular": "Most popular",
+  "sortLeastPopular": "Least popular"
 }

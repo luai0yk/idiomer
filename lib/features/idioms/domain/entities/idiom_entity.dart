@@ -2,7 +2,6 @@ import 'package:equatable/equatable.dart';
 
 class IdiomEntity extends Equatable {
   final int id;
-  final String? slug;
   final String englishText;
   final String arabicText;
   final String? englishExample;
@@ -11,7 +10,6 @@ class IdiomEntity extends Equatable {
 
   const IdiomEntity({
     required this.id,
-    this.slug,
     required this.englishText,
     required this.arabicText,
     this.englishExample,
@@ -22,7 +20,6 @@ class IdiomEntity extends Equatable {
   @override
   List<Object?> get props => [
     id,
-    slug,
     englishText,
     arabicText,
     englishExample,

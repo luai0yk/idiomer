@@ -2,6 +2,7 @@ import 'package:idiomer/features/idioms/data/datasources/idioms_local_datasource
 import 'package:idiomer/features/idioms/domain/entities/category_entity.dart';
 import 'package:idiomer/features/idioms/domain/entities/idiom_detail_entity.dart';
 import 'package:idiomer/features/idioms/domain/entities/idiom_entity.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_sort_option.dart';
 import 'package:idiomer/features/idioms/domain/repositories/idioms_repository.dart';
 
 class IdiomsRepositoryImpl implements IdiomsRepository {
@@ -20,12 +21,14 @@ class IdiomsRepositoryImpl implements IdiomsRepository {
     String? categoryId,
     int limit = 50,
     bool favoritesOnly = false,
+    IdiomSortOption sortOption = IdiomSortOption.mostPopular,
   }) {
     return _localDataSource.watchIdioms(
       query: query,
       categoryId: categoryId,
       limit: limit,
       favoritesOnly: favoritesOnly,
+      sortOption: sortOption,
     );
   }
 

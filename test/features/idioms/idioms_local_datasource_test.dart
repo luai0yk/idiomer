@@ -3,6 +3,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:idiomer/core/database/app_database.dart';
 import 'package:idiomer/features/idioms/data/datasources/idioms_local_datasource.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_sort_option.dart';
 
 Future<void> seedTestDatabase(AppDatabase db) async {
   await db
@@ -69,7 +70,7 @@ Future<void> seedTestDatabase(AppDatabase db) async {
       .insert(
         IdiomsCompanion.insert(
           id: const Value(1),
-          slug: const Value('break-the-ice'),
+          popularityScore: const Value(1),
         ),
       );
   await db
@@ -77,7 +78,7 @@ Future<void> seedTestDatabase(AppDatabase db) async {
       .insert(
         IdiomsCompanion.insert(
           id: const Value(2),
-          slug: const Value('call-it-a-day'),
+          popularityScore: const Value(90),
         ),
       );
 
@@ -305,6 +306,88 @@ void main() {
       await dataSource.toggleFavorite(first.id);
       final updated = await dataSource.watchIdiomOfTheDay(date: day1).first;
       expect(updated?.isFavorite, isTrue);
+    },
+  );
+
+  test(
+    'watchIdioms sorts by aToZ, zToA, mostPopular, and leastPopular',
+    () async {
+      await db
+          .into(db.idioms)
+          .insert(
+            IdiomsCompanion.insert(
+              id: const Value(3),
+              popularityScore: const Value(null),
+            ),
+          );
+      await db
+          .into(db.idiomTranslations)
+          .insert(
+            IdiomTranslationsCompanion.insert(
+              idiomId: 3,
+              languageCode: 'en',
+              textValue: 'apple of my eye',
+            ),
+          );
+
+      final mostPopular = await dataSource
+          .watchIdioms(sortOption: IdiomSortOption.mostPopular)
+          .first;
+      expect(mostPopular.map((e) => e.id).toList(), [1, 2, 3]);
+
+      final leastPopular = await dataSource
+          .watchIdioms(sortOption: IdiomSortOption.leastPopular)
+          .first;
+      expect(leastPopular.map((e) => e.id).toList(), [2, 1, 3]);
+
+      final aToZ = await dataSource
+          .watchIdioms(sortOption: IdiomSortOption.aToZ)
+          .first;
+      expect(aToZ.map((e) => e.id).toList(), [3, 1, 2]);
+
+      final zToA = await dataSource
+          .watchIdioms(sortOption: IdiomSortOption.zToA)
+          .first;
+      expect(zToA.map((e) => e.id).toList(), [2, 1, 3]);
+    },
+  );
+
+  test(
+    'watchIdioms searches by idiom variants without duplicating multi-variant idioms',
+    () async {
+      await db
+          .into(db.idiomVariants)
+          .insert(
+            IdiomVariantsCompanion.insert(
+              idiomId: 1,
+              variantText: 'crack the ice',
+            ),
+          );
+      await db
+          .into(db.idiomVariants)
+          .insert(
+            IdiomVariantsCompanion.insert(
+              idiomId: 1,
+              variantText: 'melt the ice',
+            ),
+          );
+
+      final byVariant = await dataSource.watchIdioms(query: 'the ice').first;
+      expect(byVariant.length, 1);
+      expect(byVariant.first.id, 1);
+
+      final byVariantCaseInsensitive = await dataSource
+          .watchIdioms(query: 'CRACK')
+          .first;
+      expect(byVariantCaseInsensitive.length, 1);
+      expect(byVariantCaseInsensitive.first.id, 1);
+
+      await dataSource.setFavorite(1, isFavorite: true);
+      final favoriteByVariant = await dataSource
+          .watchIdioms(query: 'melt', favoritesOnly: true)
+          .first;
+      expect(favoriteByVariant.length, 1);
+      expect(favoriteByVariant.first.id, 1);
     },
   );
 }

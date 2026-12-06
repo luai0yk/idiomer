@@ -9,6 +9,7 @@ import 'package:idiomer/core/utils/helpers/ui/app_navigator.dart';
 import 'package:idiomer/features/idioms/domain/entities/category_entity.dart';
 import 'package:idiomer/features/idioms/domain/entities/idiom_detail_entity.dart';
 import 'package:idiomer/features/idioms/domain/entities/idiom_entity.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_sort_option.dart';
 import 'package:idiomer/features/idioms/domain/repositories/idioms_repository.dart';
 import 'package:idiomer/features/idioms/domain/usecases/watch_categories_usecase.dart';
 import 'package:idiomer/features/idioms/presentation/widgets/select_category_sheet.dart';
@@ -55,6 +56,7 @@ class _FakeIdiomsRepository implements IdiomsRepository {
     String? categoryId,
     int limit = 50,
     bool favoritesOnly = false,
+    IdiomSortOption sortOption = IdiomSortOption.mostPopular,
   }) => const Stream.empty();
 }
 
@@ -143,55 +145,61 @@ void main() {
 
     tearDown(() => cubit.close());
 
-    test('requires choosing a category before saving enabled reminder', () async {
-      cubit.setEnabled(true);
-      await cubit.save(
-        showTranslation: true,
-        channelName: 'Idiom Reminders',
-        channelDescription: 'Desc',
-      );
+    test(
+      'requires choosing a category before saving enabled reminder',
+      () async {
+        cubit.setEnabled(true);
+        await cubit.save(
+          showTranslation: true,
+          channelName: 'Idiom Reminders',
+          channelDescription: 'Desc',
+        );
 
-      expect(cubit.state.categoryError, isTrue);
-      expect(cubit.state.feedback, IdiomReminderFeedback.categoryRequired);
-      expect(remindersRepo.applyCount, 0);
-    });
+        expect(cubit.state.categoryError, isTrue);
+        expect(cubit.state.feedback, IdiomReminderFeedback.categoryRequired);
+        expect(remindersRepo.applyCount, 0);
+      },
+    );
 
-    test('supports daily once/twice and weekly once/twice/three times', () async {
-      cubit.selectCategory('business');
-      cubit.setEnabled(true);
+    test(
+      'supports daily once/twice and weekly once/twice/three times',
+      () async {
+        cubit.selectCategory('business');
+        cubit.setEnabled(true);
 
-      // Daily twice -> 2 time slots
-      cubit.changeTimesPerPeriod(2);
-      expect(cubit.state.cadence, ReminderCadence.dailyTwice);
-      expect(cubit.state.times.length, 2);
+        // Daily twice -> 2 time slots
+        cubit.changeTimesPerPeriod(2);
+        expect(cubit.state.cadence, ReminderCadence.dailyTwice);
+        expect(cubit.state.times.length, 2);
 
-      // Weekly -> weeklyOnce -> weeklyThreeTimes -> 3 weekdays
-      cubit.changeFrequency(ReminderFrequency.weekly);
-      expect(cubit.state.cadence, ReminderCadence.weeklyOnce);
-      expect(cubit.state.weekdays.length, 1);
+        // Weekly -> weeklyOnce -> weeklyThreeTimes -> 3 weekdays
+        cubit.changeFrequency(ReminderFrequency.weekly);
+        expect(cubit.state.cadence, ReminderCadence.weeklyOnce);
+        expect(cubit.state.weekdays.length, 1);
 
-      cubit.changeTimesPerPeriod(2);
-      expect(cubit.state.cadence, ReminderCadence.weeklyTwice);
-      expect(cubit.state.weekdays.length, 2);
+        cubit.changeTimesPerPeriod(2);
+        expect(cubit.state.cadence, ReminderCadence.weeklyTwice);
+        expect(cubit.state.weekdays.length, 2);
 
-      cubit.changeTimesPerPeriod(3);
-      expect(cubit.state.cadence, ReminderCadence.weeklyThreeTimes);
-      expect(cubit.state.weekdays.length, 3);
+        cubit.changeTimesPerPeriod(3);
+        expect(cubit.state.cadence, ReminderCadence.weeklyThreeTimes);
+        expect(cubit.state.weekdays.length, 3);
 
-      await cubit.save(
-        showTranslation: true,
-        channelName: 'Idiom Reminders',
-        channelDescription: 'Desc',
-      );
+        await cubit.save(
+          showTranslation: true,
+          channelName: 'Idiom Reminders',
+          channelDescription: 'Desc',
+        );
 
-      expect(cubit.state.feedback, IdiomReminderFeedback.saved);
-      expect(remindersRepo.applyCount, 1);
-      expect(remindersRepo.savedSettings.categoryId, 'business');
-      expect(
-        remindersRepo.savedSettings.cadence,
-        ReminderCadence.weeklyThreeTimes,
-      );
-    });
+        expect(cubit.state.feedback, IdiomReminderFeedback.saved);
+        expect(remindersRepo.applyCount, 1);
+        expect(remindersRepo.savedSettings.categoryId, 'business');
+        expect(
+          remindersRepo.savedSettings.cadence,
+          ReminderCadence.weeklyThreeTimes,
+        );
+      },
+    );
 
     test('rejects identical times when dailyTwice is selected', () async {
       cubit.selectCategory('business');

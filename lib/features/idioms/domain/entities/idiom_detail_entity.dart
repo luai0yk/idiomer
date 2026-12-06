@@ -45,7 +45,6 @@ class IdiomExampleEntity extends Equatable {
 
 class IdiomDetailEntity extends Equatable {
   final int id;
-  final String? slug;
   final String englishText;
   final String arabicText;
   final String? englishNotes;
@@ -57,7 +56,6 @@ class IdiomDetailEntity extends Equatable {
 
   const IdiomDetailEntity({
     required this.id,
-    this.slug,
     required this.englishText,
     required this.arabicText,
     this.englishNotes,
@@ -71,7 +69,6 @@ class IdiomDetailEntity extends Equatable {
   @override
   List<Object?> get props => [
     id,
-    slug,
     englishText,
     arabicText,
     englishNotes,

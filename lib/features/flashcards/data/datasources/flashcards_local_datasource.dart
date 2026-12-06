@@ -189,7 +189,6 @@ class FlashcardsLocalDataSourceImpl implements FlashcardsLocalDataSource {
 
         return IdiomEntity(
           id: idiom.id,
-          slug: idiom.slug,
           englishText: en?.textValue ?? '',
           arabicText: ar?.textValue ?? '',
           englishExample: exEn?.sentence,

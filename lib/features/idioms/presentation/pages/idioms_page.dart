@@ -7,12 +7,14 @@ import 'package:idiomer/core/constants/app_icons.dart';
 import 'package:idiomer/core/utils/extensions/context_extension.dart';
 import 'package:idiomer/core/utils/extensions/responsive_values.dart';
 import 'package:idiomer/features/idioms/domain/entities/category_entity.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_sort_option.dart';
 import 'package:idiomer/features/idioms/presentation/bloc/idioms_bloc.dart';
 import 'package:idiomer/features/idioms/presentation/bloc/idioms_event.dart';
 import 'package:idiomer/features/idioms/presentation/bloc/idioms_state.dart';
 import 'package:idiomer/features/idioms/presentation/utils/idiom_tap_helper.dart';
 import 'package:idiomer/features/idioms/presentation/widgets/explore_header.dart';
 import 'package:idiomer/features/idioms/presentation/widgets/idiom_card.dart';
+import 'package:idiomer/features/idioms/presentation/widgets/idiom_sort_menu.dart';
 import 'package:idiomer/features/idioms/presentation/widgets/select_category_sheet.dart';
 import 'package:idiomer/shared/widgets/appbars/my_gradient_header.dart';
 import 'package:idiomer/shared/widgets/buttons/my_icon_button.dart';
@@ -131,6 +133,21 @@ class _IdiomsPageState extends State<IdiomsPage> {
                       },
                     );
                   },
+                );
+              },
+            ),
+            BlocSelector<IdiomsBloc, IdiomsState, IdiomSortOption>(
+              selector: (state) => state.sortOption,
+              builder: (context, sortOption) {
+                return SliverToBoxAdapter(
+                  child: IdiomSortMenu(
+                    sortOption: sortOption,
+                    onSelected: (nextSort) {
+                      context.read<IdiomsBloc>().add(
+                        IdiomsSortChanged(nextSort),
+                      );
+                    },
+                  ),
                 );
               },
             ),

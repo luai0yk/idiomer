@@ -47,10 +47,35 @@ class CategoryTranslations extends Table {
 /// Root idiom records.
 class Idioms extends Table {
   IntColumn get id => integer()();
-  TextColumn get slug => text().nullable().unique()();
+  IntColumn get popularityScore => integer().nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Alternative surface phrasings for an idiom in a specific language.
+class IdiomVariants extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get idiomId => integer().references(
+    Idioms,
+    #id,
+    onDelete: KeyAction.cascade,
+    onUpdate: KeyAction.cascade,
+  )();
+  TextColumn get languageCode => text()
+      .withDefault(const Constant('en'))
+      .references(
+        Languages,
+        #code,
+        onDelete: KeyAction.restrict,
+        onUpdate: KeyAction.cascade,
+      )();
+  TextColumn get variantText => text()();
+
+  @override
+  List<Set<Column<Object>>> get uniqueKeys => [
+    {idiomId, languageCode, variantText},
+  ];
 }
 
 /// Localized idiom text and optional usage notes.

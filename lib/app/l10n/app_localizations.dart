@@ -1783,6 +1783,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Quiz history cleared'**
   String get quizHistoryCleared;
+
+  /// No description provided for @sortBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort by'**
+  String get sortBy;
+
+  /// No description provided for @sortAZ.
+  ///
+  /// In en, this message translates to:
+  /// **'A–Z'**
+  String get sortAZ;
+
+  /// No description provided for @sortZA.
+  ///
+  /// In en, this message translates to:
+  /// **'Z–A'**
+  String get sortZA;
+
+  /// No description provided for @sortMostPopular.
+  ///
+  /// In en, this message translates to:
+  /// **'Most popular'**
+  String get sortMostPopular;
+
+  /// No description provided for @sortLeastPopular.
+  ///
+  /// In en, this message translates to:
+  /// **'Least popular'**
+  String get sortLeastPopular;
 }
 
 class _AppLocalizationsDelegate

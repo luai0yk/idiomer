@@ -54,4 +54,49 @@ void main() {
       expect(menuMaterial.clipBehavior, Clip.antiAlias);
     },
   );
+
+  testWidgets(
+    'MyPopupMenu supports custom child and highlights selected items',
+    (tester) async {
+      String? selected;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: const MaterialTheme().light(),
+          home: Scaffold(
+            body: Center(
+              child: MyPopupMenu<String>(
+                initialValue: 'second',
+                onSelected: (value) => selected = value,
+                items: const [
+                  MyPopupMenuItem(
+                    value: 'first',
+                    label: 'First',
+                    isSelected: false,
+                  ),
+                  MyPopupMenuItem(
+                    value: 'second',
+                    label: 'Second',
+                    isSelected: true,
+                  ),
+                ],
+                child: const Text('Sort Trigger'),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      expect(find.byIcon(AppIcons.more), findsNothing);
+      await tester.tap(find.text('Sort Trigger'));
+      await tester.pumpAndSettle();
+
+      expect(find.byIcon(AppIcons.check), findsOneWidget);
+
+      await tester.tap(find.text('First'));
+      await tester.pumpAndSettle();
+
+      expect(selected, 'first');
+    },
+  );
 }

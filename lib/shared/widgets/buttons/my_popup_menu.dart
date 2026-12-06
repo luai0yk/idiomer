@@ -12,6 +12,7 @@ class MyPopupMenuItem<T> {
   final Color? color;
   final VoidCallback? onTap;
   final bool enabled;
+  final bool isSelected;
 
   const MyPopupMenuItem({
     this.value,
@@ -20,12 +21,17 @@ class MyPopupMenuItem<T> {
     this.color,
     this.onTap,
     this.enabled = true,
+    this.isSelected = false,
   });
 }
 
 class MyPopupMenu<T> extends StatelessWidget {
   final List<MyPopupMenuItem<T>> items;
   final void Function(T)? onSelected;
+  final Widget? child;
+  final T? initialValue;
+  final bool enabled;
+  final BorderRadius? borderRadius;
   final IconData? icon;
   final Color? iconColor;
   final String? tooltip;
@@ -40,6 +46,10 @@ class MyPopupMenu<T> extends StatelessWidget {
     super.key,
     required this.items,
     this.onSelected,
+    this.child,
+    this.initialValue,
+    this.enabled = true,
+    this.borderRadius,
     this.icon,
     this.iconColor,
     this.tooltip,
@@ -57,17 +67,21 @@ class MyPopupMenu<T> extends StatelessWidget {
     final textTheme = context.textTheme;
 
     return PopupMenuButton<T>(
-      icon: MyIcon(icon: icon ?? AppIcons.more, color: iconColor),
-      style: ButtonStyle(
-        // backgroundColor: WidgetStatePropertyAll(
-        //   colorScheme.surfaceContainer,
-        // ),
-        splashFactory: InkRipple.splashFactory,
-        shape: WidgetStatePropertyAll(
-          RoundedRectangleBorder(borderRadius: context.brCircular),
-        ),
-        padding: const WidgetStatePropertyAll(EdgeInsets.zero),
-      ),
+      initialValue: initialValue,
+      enabled: enabled,
+      borderRadius: borderRadius,
+      icon: child != null
+          ? null
+          : MyIcon(icon: icon ?? AppIcons.more, color: iconColor),
+      style: child != null
+          ? null
+          : ButtonStyle(
+              splashFactory: InkRipple.splashFactory,
+              shape: WidgetStatePropertyAll(
+                RoundedRectangleBorder(borderRadius: context.brCircular),
+              ),
+              padding: const WidgetStatePropertyAll(EdgeInsets.zero),
+            ),
       tooltip: tooltip,
       offset: offset,
       clipBehavior: clipBehavior,
@@ -89,9 +103,12 @@ class MyPopupMenu<T> extends StatelessWidget {
       },
       itemBuilder: (BuildContext context) {
         return items.map((MyPopupMenuItem<T> item) {
-          final itemColor = item.enabled
-              ? (item.color ?? colorScheme.onSurface)
-              : colorScheme.onSurface.withValues(alpha: 0.38);
+          final itemColor = !item.enabled
+              ? colorScheme.onSurface.withValues(alpha: 0.38)
+              : (item.color ??
+                    (item.isSelected
+                        ? colorScheme.primary
+                        : colorScheme.onSurface));
           return PopupMenuItem<T>(
             value: item.value,
             enabled: item.enabled,
@@ -109,14 +126,26 @@ class MyPopupMenu<T> extends StatelessWidget {
                 Expanded(
                   child: Text(
                     item.label,
-                    style: textTheme.bodyMedium?.copyWith(color: itemColor),
+                    style: textTheme.bodyMedium?.copyWith(
+                      color: itemColor,
+                      fontWeight: item.isSelected ? FontWeight.w600 : null,
+                    ),
                   ),
                 ),
+                if (item.isSelected) ...[
+                  SizedBox(width: context.spaceS),
+                  MyIcon(
+                    icon: AppIcons.check,
+                    color: itemColor,
+                    size: context.iconS,
+                  ),
+                ],
               ],
             ),
           );
         }).toList();
       },
+      child: child,
     );
   }
 }

@@ -325,7 +325,6 @@ void main() {
 
       const detail = IdiomDetailEntity(
         id: 1,
-        slug: 'break-the-ice',
         englishText: 'Break the ice',
         arabicText: 'يكسر الجليد',
         definitions: [

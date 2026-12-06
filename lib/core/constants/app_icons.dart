@@ -66,6 +66,7 @@ class AppIcons {
   static const searchFilled = Iconsax.search_normal_1;
   static const searchOff = Iconsax.search_status_copy;
   static const filter = Iconsax.filter_copy;
+  static const sort = Iconsax.sort_copy;
 
   // Communication
   static const message = Iconsax.messages_1_copy;

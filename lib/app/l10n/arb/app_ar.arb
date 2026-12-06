@@ -280,5 +280,10 @@
   "quizDeleted": "تم حذف الاختبار",
   "clearQuizHistoryTitle": "مسح سجل الاختبارات؟",
   "clearQuizHistoryMessage": "هل أنت متأكد من حذف جميع الاختبارات المكتملة وإعادة تعيين إحصائياتك؟",
-  "quizHistoryCleared": "تم مسح سجل الاختبارات"
+  "quizHistoryCleared": "تم مسح سجل الاختبارات",
+  "sortBy": "ترتيب حسب",
+  "sortAZ": "أبجدياً (A–Z)",
+  "sortZA": "عكسياً (Z–A)",
+  "sortMostPopular": "الأكثر شيوعاً",
+  "sortLeastPopular": "الأقل شيوعاً"
 }
