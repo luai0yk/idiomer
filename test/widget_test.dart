@@ -253,21 +253,12 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Quiz Completed!'), findsOneWidget);
-      await tester.tap(find.text('View Overview'));
-      await tester.pump();
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 50)),
-      );
-      await tester.pumpAndSettle();
-      expect(find.byType(QuizOverviewPage), findsOneWidget);
-      expect(find.text('Total Quizzes'), findsOneWidget);
-      expect(find.text('Average Score'), findsOneWidget);
-      expect(find.textContaining('out of 8 in'), findsOneWidget);
-
+      expect(find.byType(QuizReviewPage), findsOneWidget);
+      expect(find.text('Your Score'), findsOneWidget);
+      expect(find.text('Try Again'), findsOneWidget);
       await tester.tap(
         find.byIcon(
-          AppIcons.arrowBack(tester.element(find.byType(QuizOverviewPage))),
+          AppIcons.arrowBack(tester.element(find.byType(QuizReviewPage))),
         ),
       );
       await tester.pumpAndSettle();
@@ -281,6 +272,9 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.byType(QuizOverviewPage), findsOneWidget);
+      expect(find.text('Total Quizzes'), findsOneWidget);
+      expect(find.text('Average Score'), findsOneWidget);
+      expect(find.textContaining('out of 8 in'), findsOneWidget);
 
       // Tapping a taken exam opens read-only QuizReviewPage.
       await tester.tap(find.textContaining('out of 8 in').first);
@@ -290,7 +284,8 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.byType(QuizReviewPage), findsOneWidget);
-      expect(find.text('Review Only'), findsOneWidget);
+      expect(find.text('Your Score'), findsOneWidget);
+      expect(find.text('Try Again'), findsOneWidget);
       expect(find.text('Submit Quiz'), findsNothing);
 
       await tester.tap(
@@ -307,6 +302,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      expect(find.byType(HomePage), findsOneWidget);
 
       // Verify Favorites tab disables search & hides clear button when empty.
       await tester.tap(find.text('Favorites'));

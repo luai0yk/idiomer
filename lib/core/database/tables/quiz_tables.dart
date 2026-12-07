@@ -18,11 +18,16 @@ class QuizAttempts extends Table {
   DateTimeColumn get completedAt =>
       dateTime().withDefault(currentDateAndTime)();
 
+  TextColumn get status => text().withDefault(const Constant('unknown'))();
+
+  IntColumn get repeatCount => integer().withDefault(const Constant(0))();
+
   @override
   List<String> get customConstraints => [
     'CHECK (total_questions > 0)',
     'CHECK (correct_answers >= 0 AND correct_answers <= total_questions)',
     'CHECK (duration_seconds >= 0)',
+    'CHECK (repeat_count >= 0)',
   ];
 }
 
@@ -68,5 +73,40 @@ class QuizAttemptAnswers extends Table {
   @override
   List<Set<Column<Object>>> get uniqueKeys => [
     {attemptId, questionOrder},
+  ];
+}
+
+/// Stores each completed take (initial and every repetition) for a
+/// [QuizAttempts] record so users can inspect all attempts over time.
+@TableIndex(name: 'quiz_attempt_logs_attempt_idx', columns: {#attemptId})
+class QuizAttemptLogs extends Table {
+  IntColumn get id => integer().autoIncrement()();
+
+  IntColumn get attemptId => integer().references(
+    QuizAttempts,
+    #id,
+    onDelete: KeyAction.cascade,
+    onUpdate: KeyAction.cascade,
+  )();
+
+  IntColumn get attemptNumber => integer()();
+
+  IntColumn get totalQuestions => integer()();
+
+  IntColumn get correctAnswers => integer()();
+
+  IntColumn get durationSeconds => integer()();
+
+  TextColumn get status => text().withDefault(const Constant('unknown'))();
+
+  DateTimeColumn get completedAt =>
+      dateTime().withDefault(currentDateAndTime)();
+
+  @override
+  List<String> get customConstraints => [
+    'CHECK (attempt_number > 0)',
+    'CHECK (total_questions > 0)',
+    'CHECK (correct_answers >= 0 AND correct_answers <= total_questions)',
+    'CHECK (duration_seconds >= 0)',
   ];
 }

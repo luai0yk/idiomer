@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:idiomer/core/database/app_database.dart';
 import 'package:idiomer/features/quiz/data/datasources/quiz_local_datasource.dart';
 import 'package:idiomer/features/quiz/data/repositories/quiz_repository_impl.dart';
+import 'package:idiomer/features/quiz/domain/entities/quiz_answer_submission.dart';
+import 'package:idiomer/features/quiz/domain/entities/quiz_attempt_entity.dart';
 import 'package:idiomer/features/quiz/domain/usecases/generate_quiz_usecase.dart';
 import 'package:idiomer/features/quiz/domain/usecases/save_quiz_attempt_usecase.dart';
 import 'package:idiomer/features/quiz/presentation/cubit/quiz_session_cubit.dart';
@@ -263,6 +265,121 @@ void main() {
       stats = await dataSource.watchQuizStats().first;
       expect(stats.hasCompletedQuiz, isFalse);
       expect(stats.totalQuizzes, 0);
+    },
+  );
+
+  test(
+    'QuizSessionCubit repeats the exact same questions in a different order',
+    () async {
+      final originalQuestions = await dataSource.generateQuiz(questionCount: 8);
+      final originalIds = [for (final q in originalQuestions) q.idiomId];
+
+      final cubit = QuizSessionCubit(
+        generateQuiz: GenerateQuizUseCase(repository),
+        saveQuizAttempt: SaveQuizAttemptUseCase(repository),
+        random: Random(123),
+      );
+      addTearDown(cubit.close);
+
+      await cubit.startQuiz(repeatQuestions: originalQuestions);
+
+      expect(cubit.state.status, QuizSessionStatus.inProgress);
+      expect(cubit.state.questions.length, originalQuestions.length);
+
+      final repeatedIds = [for (final q in cubit.state.questions) q.idiomId];
+      expect(repeatedIds.toSet(), originalIds.toSet());
+      expect(repeatedIds, isNot(equals(originalIds)));
+
+      for (final repeated in cubit.state.questions) {
+        final original = originalQuestions.firstWhere(
+          (q) => q.idiomId == repeated.idiomId,
+        );
+        expect(repeated.correctIdiomId, original.correctIdiomId);
+        expect(repeated.englishMeaning, original.englishMeaning);
+        expect(
+          repeated.options.map((o) => o.idiomId).toSet(),
+          original.options.map((o) => o.idiomId).toSet(),
+        );
+      }
+    },
+  );
+
+  test(
+    'repeating a quiz with retryAttemptId updates existing attempt without creating a new record',
+    () async {
+      final questions = await dataSource.generateQuiz(questionCount: 8);
+      final firstSubmissions = [
+        for (final q in questions)
+          QuizAnswerSubmission(
+            idiomId: q.idiomId,
+            selectedIdiomId: q.options
+                .firstWhere((o) => o.idiomId != q.correctIdiomId)
+                .idiomId,
+            correctIdiomId: q.correctIdiomId,
+            optionIdiomIds: [for (final o in q.options) o.idiomId],
+          ),
+      ];
+
+      final initialAttempt = await dataSource.saveQuizAttempt(
+        totalQuestions: 8,
+        correctAnswers: 0,
+        durationSeconds: 120,
+        status: QuizAttemptStatus.timedOut,
+        answers: firstSubmissions,
+      );
+      expect(initialAttempt.repeatCount, 0);
+      expect(initialAttempt.status, QuizAttemptStatus.timedOut);
+
+      final reversedQuestions = questions.reversed.toList();
+      final retrySubmissions = [
+        for (final q in reversedQuestions)
+          QuizAnswerSubmission(
+            idiomId: q.idiomId,
+            selectedIdiomId: q.correctIdiomId,
+            correctIdiomId: q.correctIdiomId,
+            optionIdiomIds: [for (final o in q.options) o.idiomId],
+          ),
+      ];
+
+      final updatedAttempt = await dataSource.saveQuizAttempt(
+        totalQuestions: 8,
+        correctAnswers: 8,
+        durationSeconds: 32,
+        status: QuizAttemptStatus.submitted,
+        retryAttemptId: initialAttempt.id,
+        answers: retrySubmissions,
+      );
+
+      expect(updatedAttempt.id, initialAttempt.id);
+      expect(updatedAttempt.repeatCount, 1);
+      expect(updatedAttempt.correctAnswers, 8);
+      expect(updatedAttempt.durationSeconds, 32);
+      expect(updatedAttempt.status, QuizAttemptStatus.submitted);
+      expect(
+        updatedAttempt.completedAt.isBefore(initialAttempt.completedAt),
+        isFalse,
+      );
+
+      final stats = await dataSource.watchQuizStats().first;
+      expect(stats.totalQuizzes, 1);
+      expect(stats.attempts.single.id, initialAttempt.id);
+      expect(stats.attempts.single.repeatCount, 1);
+
+      final review = await dataSource.getQuizAttemptReview(initialAttempt.id);
+      expect(review, isNotNull);
+      expect(review!.items.length, 8);
+      expect(
+        [for (final item in review.items) item.question.idiomId],
+        [for (final q in reversedQuestions) q.idiomId],
+      );
+      expect(review.items.every((item) => item.isCorrect), isTrue);
+      expect(review.attemptLogs.length, 2);
+      expect(review.attemptLogs.first.attemptNumber, 2);
+      expect(review.attemptLogs.first.correctAnswers, 8);
+      expect(review.attemptLogs.first.status, QuizAttemptStatus.submitted);
+      expect(review.attemptLogs.last.attemptNumber, 1);
+      expect(review.attemptLogs.last.correctAnswers, 0);
+      expect(review.attemptLogs.last.status, QuizAttemptStatus.timedOut);
     },
   );
 }

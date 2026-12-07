@@ -28,6 +28,7 @@ part 'app_database.g.dart';
     FlashcardGroupItems,
     QuizAttempts,
     QuizAttemptAnswers,
+    QuizAttemptLogs,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -48,7 +49,7 @@ class AppDatabase extends _$AppDatabase {
   }
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -66,6 +67,8 @@ class AppDatabase extends _$AppDatabase {
 
       await _ensureLocalTablesCreated(m);
       await _ensureCoreSchemaUpgrades(m);
+      await _ensureQuizAttemptTrackingColumns(m);
+      await _ensureQuizAttemptLogsTable(m);
     },
     onUpgrade: (Migrator m, int from, int to) async {
       if (from < 3) {
@@ -73,6 +76,12 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 4) {
         await _ensureCoreSchemaUpgrades(m);
+      }
+      if (from < 5) {
+        await _ensureQuizAttemptTrackingColumns(m);
+      }
+      if (from < 6) {
+        await _ensureQuizAttemptLogsTable(m);
       }
     },
     beforeOpen: (details) async {
@@ -108,6 +117,7 @@ class AppDatabase extends _$AppDatabase {
       await m.createTable(quizAttemptAnswers);
       await m.createIndex(quizAttemptAnswersAttemptIdx);
     }
+    await _ensureQuizAttemptLogsTable(m);
   }
 
   Future<void> _ensureCoreSchemaUpgrades(Migrator m) async {
@@ -127,6 +137,29 @@ class AppDatabase extends _$AppDatabase {
     }
   }
 
+  Future<void> _ensureQuizAttemptTrackingColumns(Migrator m) async {
+    final columns = await customSelect(
+      "PRAGMA table_info('quiz_attempts')",
+    ).get();
+    final columnNames = columns.map((row) => row.read<String>('name')).toSet();
+    if (!columnNames.contains('status')) {
+      await m.addColumn(quizAttempts, quizAttempts.status);
+    }
+    if (!columnNames.contains('repeat_count')) {
+      await m.addColumn(quizAttempts, quizAttempts.repeatCount);
+    }
+  }
+
+  Future<void> _ensureQuizAttemptLogsTable(Migrator m) async {
+    final table = await customSelect(
+      "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'quiz_attempt_logs'",
+    ).get();
+    if (table.isEmpty) {
+      await m.createTable(quizAttemptLogs);
+      await m.createIndex(quizAttemptLogsAttemptIdx);
+    }
+  }
+
   /// Verifies that the database is readable, contains the core schema,
   /// and has at least one idiom record.
   Future<bool> verifyReady() async {
@@ -136,10 +169,10 @@ class AppDatabase extends _$AppDatabase {
         "('idioms', 'idiom_translations', 'idiom_variants', 'categories', 'category_translations', "
         "'definitions', 'definition_translations', 'examples', 'example_translations', "
         "'idiom_categories', 'favorite_idioms', 'flashcard_groups', "
-        "'flashcard_group_items', 'quiz_attempts', 'quiz_attempt_answers')",
+        "'flashcard_group_items', 'quiz_attempts', 'quiz_attempt_answers', 'quiz_attempt_logs')",
       ).get();
 
-      if (tables.length < 15) return false;
+      if (tables.length < 16) return false;
 
       final countExpr = idioms.id.count();
       final count = await (selectOnly(idioms)..addColumns([countExpr]))

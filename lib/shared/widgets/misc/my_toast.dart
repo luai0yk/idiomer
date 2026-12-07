@@ -8,11 +8,14 @@ import 'package:idiomer/shared/widgets/misc/my_icon.dart';
 
 enum ToastStatus { standard, success, warning, danger, info }
 
+enum ToastPosition { top, bottom }
+
 class MyToast extends StatefulWidget {
   final String message;
   final Duration duration;
   final VoidCallback onDismiss;
   final ToastStatus status;
+  final ToastPosition position;
   final IconData? icon;
   final String? actionText;
   final VoidCallback? onAction;
@@ -23,6 +26,7 @@ class MyToast extends StatefulWidget {
     required this.duration,
     required this.onDismiss,
     this.status = ToastStatus.standard,
+    this.position = ToastPosition.bottom,
     this.icon,
     this.actionText,
     this.onAction,
@@ -116,10 +120,12 @@ class MyToastState extends State<MyToast> with SingleTickerProviderStateMixin {
     }
 
     final displayIcon = widget.icon ?? defaultIcon;
-    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+    final mediaQuery = MediaQuery.of(context);
+    final isTop = widget.position == ToastPosition.top;
 
     return Positioned(
-      bottom: context.setSize(20) + bottomInset,
+      top: isTop ? mediaQuery.padding.top + context.setSize(20) : null,
+      bottom: isTop ? null : context.setSize(20) + mediaQuery.viewInsets.bottom,
       left: 0,
       right: 0,
       child: FadeTransition(
@@ -127,7 +133,7 @@ class MyToastState extends State<MyToast> with SingleTickerProviderStateMixin {
         child: ScaleTransition(
           scale: _scale,
           child: Align(
-            alignment: Alignment.bottomCenter,
+            alignment: isTop ? Alignment.topCenter : Alignment.bottomCenter,
             child: Material(
               color: Colors.transparent,
               child: Container(

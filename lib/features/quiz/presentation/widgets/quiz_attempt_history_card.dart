@@ -9,17 +9,21 @@ import 'package:idiomer/features/quiz/domain/entities/quiz_attempt_entity.dart';
 import 'package:idiomer/shared/widgets/buttons/my_popup_menu.dart';
 import 'package:idiomer/shared/widgets/cards/my_card.dart';
 
-enum _AttemptMenuAction { delete }
+enum _AttemptMenuAction { tryAgain, attempts, delete }
 
 class QuizAttemptHistoryCard extends StatelessWidget {
   final QuizAttemptEntity attempt;
   final VoidCallback onTap;
+  final VoidCallback? onTryAgain;
+  final VoidCallback? onShowAttempts;
   final VoidCallback? onDelete;
 
   const QuizAttemptHistoryCard({
     super.key,
     required this.attempt,
     required this.onTap,
+    this.onTryAgain,
+    this.onShowAttempts,
     this.onDelete,
   });
 
@@ -94,21 +98,52 @@ class QuizAttemptHistoryCard extends StatelessWidget {
                     color: colorScheme.onSurfaceVariant,
                   ),
                 ),
+                if (attempt.repeatCount > 0) ...[
+                  context.verticalSpace(4),
+                  Text(
+                    l10n.repeatedCount(attempt.repeatCount),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: textTheme.labelSmall?.copyWith(
+                      color: colorScheme.primary,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
-          if (onDelete != null)
+          if (onTryAgain != null ||
+              (onShowAttempts != null && attempt.repeatCount > 0) ||
+              onDelete != null)
             MyPopupMenu<_AttemptMenuAction>(
               items: [
-                MyPopupMenuItem(
-                  value: _AttemptMenuAction.delete,
-                  label: l10n.delete,
-                  icon: AppIcons.delete,
-                  color: extendedColors.danger.color,
-                ),
+                if (onTryAgain != null)
+                  MyPopupMenuItem(
+                    value: _AttemptMenuAction.tryAgain,
+                    label: l10n.tryAgain,
+                    icon: AppIcons.tryAgain,
+                  ),
+                if (onShowAttempts != null && attempt.repeatCount > 0)
+                  MyPopupMenuItem(
+                    value: _AttemptMenuAction.attempts,
+                    label: l10n.quizAttemptsHistory,
+                    icon: AppIcons.repeat,
+                  ),
+                if (onDelete != null)
+                  MyPopupMenuItem(
+                    value: _AttemptMenuAction.delete,
+                    label: l10n.delete,
+                    icon: AppIcons.delete,
+                    color: extendedColors.danger.color,
+                  ),
               ],
               onSelected: (action) {
                 switch (action) {
+                  case _AttemptMenuAction.tryAgain:
+                    onTryAgain?.call();
+                  case _AttemptMenuAction.attempts:
+                    onShowAttempts?.call();
                   case _AttemptMenuAction.delete:
                     onDelete?.call();
                 }

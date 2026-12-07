@@ -159,13 +159,21 @@ class AppRouter {
           path: AppRoutes.quizSession,
           name: AppRoutes.quizSession,
           builder: (context, state) {
-            final groupId = int.tryParse(
-              state.uri.queryParameters['groupId'] ?? '',
-            );
-            final groupName = state.uri.queryParameters['groupName'];
+            final args = state.extra is QuizSessionArgs
+                ? state.extra as QuizSessionArgs
+                : null;
+            final groupId =
+                args?.flashcardGroupId ??
+                int.tryParse(state.uri.queryParameters['groupId'] ?? '');
+            final groupName =
+                args?.title ?? state.uri.queryParameters['groupName'];
             return BlocProvider(
-              create: (_) =>
-                  sl<QuizSessionCubit>()..startQuiz(flashcardGroupId: groupId),
+              create: (_) => sl<QuizSessionCubit>()
+                ..startQuiz(
+                  flashcardGroupId: groupId,
+                  repeatQuestions: args?.repeatQuestions,
+                  retryAttemptId: args?.retryAttemptId,
+                ),
               child: QuizSessionPage(title: groupName),
             );
           },
@@ -176,9 +184,10 @@ class AppRouter {
           builder: (context, state) {
             final attemptId =
                 int.tryParse(state.pathParameters['id'] ?? '') ?? 0;
+            final title = state.uri.queryParameters['title'];
             return BlocProvider(
               create: (_) => sl<QuizReviewCubit>(),
-              child: QuizReviewPage(attemptId: attemptId),
+              child: QuizReviewPage(attemptId: attemptId, title: title),
             );
           },
         ),

@@ -32,7 +32,7 @@ class QuizOptionCard extends StatelessWidget {
     final colorScheme = context.colorScheme;
 
     return MyCard.filled(
-      borderRadius: context.brL,
+      borderRadius: context.brXl * 0.90,
       padding: EdgeInsets.zero,
 
       onTap: onTap,
@@ -44,7 +44,7 @@ class QuizOptionCard extends StatelessWidget {
           color: isSelected
               ? colorScheme.primary.withValues(alpha: 0.14)
               : colorScheme.primary.withValues(alpha: 0.0),
-          borderRadius: context.brL,
+          borderRadius: context.brXl * 0.90,
           border: isSelected
               ? Border.all(
                   color: colorScheme.primary.withValues(alpha: 0.4),

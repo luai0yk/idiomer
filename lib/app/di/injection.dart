@@ -49,6 +49,7 @@ import 'package:idiomer/features/quiz/domain/repositories/quiz_repository.dart';
 import 'package:idiomer/features/quiz/domain/usecases/clear_all_quiz_attempts_usecase.dart';
 import 'package:idiomer/features/quiz/domain/usecases/delete_quiz_attempt_usecase.dart';
 import 'package:idiomer/features/quiz/domain/usecases/generate_quiz_usecase.dart';
+import 'package:idiomer/features/quiz/domain/usecases/get_quiz_attempt_logs_usecase.dart';
 import 'package:idiomer/features/quiz/domain/usecases/get_quiz_attempt_review_usecase.dart';
 import 'package:idiomer/features/quiz/domain/usecases/save_quiz_attempt_usecase.dart';
 import 'package:idiomer/features/quiz/domain/usecases/watch_quiz_stats_usecase.dart';
@@ -349,6 +350,9 @@ void _initQuiz() {
     ..registerLazySingleton<GetQuizAttemptReviewUseCase>(
       () => GetQuizAttemptReviewUseCase(sl()),
     )
+    ..registerLazySingleton<GetQuizAttemptLogsUseCase>(
+      () => GetQuizAttemptLogsUseCase(sl()),
+    )
     ..registerLazySingleton<DeleteQuizAttemptUseCase>(
       () => DeleteQuizAttemptUseCase(sl()),
     )
@@ -360,6 +364,8 @@ void _initQuiz() {
         watchQuizStats: sl(),
         deleteQuizAttempt: sl(),
         clearAllQuizAttempts: sl(),
+        getQuizAttemptReview: sl(),
+        getQuizAttemptLogs: sl(),
       ),
     )
     ..registerFactory<QuizSessionCubit>(

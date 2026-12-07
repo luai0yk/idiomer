@@ -1610,6 +1610,12 @@ abstract class AppLocalizations {
   /// **'Please choose a category for your reminder notifications'**
   String get reminderCategoryRequiredError;
 
+  /// No description provided for @reminderScheduleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule'**
+  String get reminderScheduleTitle;
+
   /// No description provided for @reminderFrequencyTitle.
   ///
   /// In en, this message translates to:
@@ -1819,6 +1825,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Quiz history cleared'**
   String get quizHistoryCleared;
+
+  /// No description provided for @repeatedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeated {count, plural, =1{1 time} other{{count} times}}'**
+  String repeatedCount(int count);
+
+  /// No description provided for @quizAttemptsHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Attempts'**
+  String get quizAttemptsHistory;
+
+  /// No description provided for @attemptNumberLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Attempt #{number}'**
+  String attemptNumberLabel(int number);
+
+  /// No description provided for @latestBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest'**
+  String get latestBadge;
 
   /// No description provided for @sortBy.
   ///

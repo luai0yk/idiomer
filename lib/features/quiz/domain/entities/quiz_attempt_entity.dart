@@ -1,11 +1,29 @@
 import 'package:equatable/equatable.dart';
 
+enum QuizAttemptStatus {
+  unknown,
+  submitted,
+  timedOut;
+
+  static QuizAttemptStatus fromStorage(String? value) {
+    return switch (value) {
+      'submitted' => QuizAttemptStatus.submitted,
+      'timedOut' => QuizAttemptStatus.timedOut,
+      _ => QuizAttemptStatus.unknown,
+    };
+  }
+
+  String get storageValue => name;
+}
+
 class QuizAttemptEntity extends Equatable {
   final int id;
   final int totalQuestions;
   final int correctAnswers;
   final int durationSeconds;
   final DateTime completedAt;
+  final QuizAttemptStatus status;
+  final int repeatCount;
 
   const QuizAttemptEntity({
     required this.id,
@@ -13,6 +31,8 @@ class QuizAttemptEntity extends Equatable {
     required this.correctAnswers,
     required this.durationSeconds,
     required this.completedAt,
+    this.status = QuizAttemptStatus.unknown,
+    this.repeatCount = 0,
   });
 
   double get percentage =>
@@ -25,5 +45,7 @@ class QuizAttemptEntity extends Equatable {
     correctAnswers,
     durationSeconds,
     completedAt,
+    status,
+    repeatCount,
   ];
 }

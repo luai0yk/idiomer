@@ -5,6 +5,7 @@ import 'package:drift/drift.dart';
 import 'package:idiomer/core/database/app_database.dart';
 import 'package:idiomer/features/quiz/domain/entities/quiz_answer_submission.dart';
 import 'package:idiomer/features/quiz/domain/entities/quiz_attempt_entity.dart';
+import 'package:idiomer/features/quiz/domain/entities/quiz_attempt_log_entity.dart';
 import 'package:idiomer/features/quiz/domain/entities/quiz_attempt_review_entity.dart';
 import 'package:idiomer/features/quiz/domain/entities/quiz_question_entity.dart';
 import 'package:idiomer/features/quiz/domain/entities/quiz_stats_entity.dart';
@@ -21,10 +22,14 @@ abstract class QuizLocalDataSource {
     required int totalQuestions,
     required int correctAnswers,
     required int durationSeconds,
+    QuizAttemptStatus status = QuizAttemptStatus.unknown,
+    int? retryAttemptId,
     List<QuizAnswerSubmission> answers = const [],
   });
 
   Future<QuizAttemptReviewEntity?> getQuizAttemptReview(int attemptId);
+
+  Future<List<QuizAttemptLogEntity>> getQuizAttemptLogs(int attemptId);
 
   Future<void> deleteQuizAttempt(int attemptId);
 
@@ -153,20 +158,100 @@ class QuizLocalDataSourceImpl implements QuizLocalDataSource {
     required int totalQuestions,
     required int correctAnswers,
     required int durationSeconds,
+    QuizAttemptStatus status = QuizAttemptStatus.unknown,
+    int? retryAttemptId,
     List<QuizAnswerSubmission> answers = const [],
   }) async {
     return _db.transaction(() async {
       final now = DateTime.now();
-      final id = await _db
-          .into(_db.quizAttempts)
-          .insert(
-            QuizAttemptsCompanion.insert(
-              totalQuestions: totalQuestions,
-              correctAnswers: correctAnswers,
-              durationSeconds: durationSeconds,
-              completedAt: Value(now),
-            ),
-          );
+      late final int id;
+
+      final existing = retryAttemptId == null
+          ? null
+          : await (_db.select(
+              _db.quizAttempts,
+            )..where((t) => t.id.equals(retryAttemptId))).getSingleOrNull();
+
+      if (existing != null) {
+        id = existing.id;
+        final existingLogs = await (_db.select(
+          _db.quizAttemptLogs,
+        )..where((t) => t.attemptId.equals(id))).get();
+
+        // Seed log #1 from the pre-migration attempt if no log entries existed yet.
+        var nextAttemptNumber = existingLogs.length + 1;
+        if (existingLogs.isEmpty) {
+          await _db
+              .into(_db.quizAttemptLogs)
+              .insert(
+                QuizAttemptLogsCompanion.insert(
+                  attemptId: id,
+                  attemptNumber: 1,
+                  totalQuestions: existing.totalQuestions,
+                  correctAnswers: existing.correctAnswers,
+                  durationSeconds: existing.durationSeconds,
+                  status: Value(existing.status),
+                  completedAt: Value(existing.completedAt),
+                ),
+              );
+          nextAttemptNumber = 2;
+        }
+
+        await (_db.update(
+          _db.quizAttempts,
+        )..where((t) => t.id.equals(id))).write(
+          QuizAttemptsCompanion(
+            totalQuestions: Value(totalQuestions),
+            correctAnswers: Value(correctAnswers),
+            durationSeconds: Value(durationSeconds),
+            completedAt: Value(now),
+            status: Value(status.storageValue),
+            repeatCount: Value(existing.repeatCount + 1),
+          ),
+        );
+        await (_db.delete(
+          _db.quizAttemptAnswers,
+        )..where((t) => t.attemptId.equals(id))).go();
+
+        await _db
+            .into(_db.quizAttemptLogs)
+            .insert(
+              QuizAttemptLogsCompanion.insert(
+                attemptId: id,
+                attemptNumber: nextAttemptNumber,
+                totalQuestions: totalQuestions,
+                correctAnswers: correctAnswers,
+                durationSeconds: durationSeconds,
+                status: Value(status.storageValue),
+                completedAt: Value(now),
+              ),
+            );
+      } else {
+        id = await _db
+            .into(_db.quizAttempts)
+            .insert(
+              QuizAttemptsCompanion.insert(
+                totalQuestions: totalQuestions,
+                correctAnswers: correctAnswers,
+                durationSeconds: durationSeconds,
+                completedAt: Value(now),
+                status: Value(status.storageValue),
+              ),
+            );
+        await _db
+            .into(_db.quizAttemptLogs)
+            .insert(
+              QuizAttemptLogsCompanion.insert(
+                attemptId: id,
+                attemptNumber: 1,
+                totalQuestions: totalQuestions,
+                correctAnswers: correctAnswers,
+                durationSeconds: durationSeconds,
+                status: Value(status.storageValue),
+                completedAt: Value(now),
+              ),
+            );
+      }
 
       for (var i = 0; i < answers.length; i++) {
         final answer = answers[i];
@@ -204,10 +289,14 @@ class QuizLocalDataSourceImpl implements QuizLocalDataSource {
               ..orderBy([(t) => OrderingTerm.asc(t.questionOrder)]))
             .get();
 
+    final attempt = _mapAttempt(attemptRow);
+    final attemptLogs = await getQuizAttemptLogs(attemptId);
+
     if (answerRows.isEmpty) {
       return QuizAttemptReviewEntity(
-        attempt: _mapAttempt(attemptRow),
+        attempt: attempt,
         items: const [],
+        attemptLogs: attemptLogs,
       );
     }
 
@@ -258,14 +347,37 @@ class QuizLocalDataSourceImpl implements QuizLocalDataSource {
     }
 
     return QuizAttemptReviewEntity(
-      attempt: _mapAttempt(attemptRow),
+      attempt: attempt,
       items: items,
+      attemptLogs: attemptLogs,
     );
+  }
+
+  @override
+  Future<List<QuizAttemptLogEntity>> getQuizAttemptLogs(int attemptId) async {
+    final logRows =
+        await (_db.select(_db.quizAttemptLogs)
+              ..where((t) => t.attemptId.equals(attemptId))
+              ..orderBy([(t) => OrderingTerm.desc(t.attemptNumber)]))
+            .get();
+
+    if (logRows.isNotEmpty) {
+      return logRows.map(_mapAttemptLog).toList();
+    }
+
+    final attemptRow = await (_db.select(
+      _db.quizAttempts,
+    )..where((t) => t.id.equals(attemptId))).getSingleOrNull();
+    if (attemptRow == null) return const [];
+    return [QuizAttemptLogEntity.fromAttempt(_mapAttempt(attemptRow))];
   }
 
   @override
   Future<void> deleteQuizAttempt(int attemptId) async {
     await _db.transaction(() async {
+      await (_db.delete(
+        _db.quizAttemptLogs,
+      )..where((t) => t.attemptId.equals(attemptId))).go();
       await (_db.delete(
         _db.quizAttemptAnswers,
       )..where((t) => t.attemptId.equals(attemptId))).go();
@@ -278,6 +390,7 @@ class QuizLocalDataSourceImpl implements QuizLocalDataSource {
   @override
   Future<void> clearAllQuizAttempts() async {
     await _db.transaction(() async {
+      await _db.delete(_db.quizAttemptLogs).go();
       await _db.delete(_db.quizAttemptAnswers).go();
       await _db.delete(_db.quizAttempts).go();
     });
@@ -360,6 +473,21 @@ class QuizLocalDataSourceImpl implements QuizLocalDataSource {
       totalQuestions: row.totalQuestions,
       correctAnswers: row.correctAnswers,
       durationSeconds: row.durationSeconds,
+      completedAt: row.completedAt,
+      status: QuizAttemptStatus.fromStorage(row.status),
+      repeatCount: row.repeatCount,
+    );
+  }
+
+  QuizAttemptLogEntity _mapAttemptLog(QuizAttemptLog row) {
+    return QuizAttemptLogEntity(
+      id: row.id,
+      attemptId: row.attemptId,
+      attemptNumber: row.attemptNumber,
+      totalQuestions: row.totalQuestions,
+      correctAnswers: row.correctAnswers,
+      durationSeconds: row.durationSeconds,
+      status: QuizAttemptStatus.fromStorage(row.status),
       completedAt: row.completedAt,
     );
   }

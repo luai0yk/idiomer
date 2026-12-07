@@ -834,6 +834,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Please choose a category for your reminder notifications';
 
   @override
+  String get reminderScheduleTitle => 'Schedule';
+
+  @override
   String get reminderFrequencyTitle => 'Repeat';
 
   @override
@@ -972,6 +975,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quizHistoryCleared => 'Quiz history cleared';
+
+  @override
+  String repeatedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count times',
+      one: '1 time',
+    );
+    return 'Repeated $_temp0';
+  }
+
+  @override
+  String get quizAttemptsHistory => 'Attempts';
+
+  @override
+  String attemptNumberLabel(int number) {
+    return 'Attempt #$number';
+  }
+
+  @override
+  String get latestBadge => 'Latest';
 
   @override
   String get sortBy => 'Sort by';

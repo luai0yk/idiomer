@@ -51,7 +51,8 @@ class AppIcons {
   static const delete = Iconsax.trash_copy;
   static const favRemove = Iconsax.heart_remove_copy;
   static const copy = Iconsax.copy_copy;
-  static const refresh = Iconsax.refresh_copy;
+  static const tryAgain = Iconsax.refresh_copy;
+  static const repeat = Iconsax.repeat_copy;
   static const share = Iconsax.share_copy;
   static const more = Iconsax.more_copy;
   static const close = Icons.close_rounded;
@@ -131,6 +132,7 @@ class AppIcons {
   static const notifications = Iconsax.notification_copy;
   static const chart = Iconsax.chart_square_copy;
   static const chartFilled = Iconsax.chart_square;
+  static const history = Icons.history_rounded;
   static const oneTwoThree = Icons.onetwothree_rounded;
   static const store = Iconsax.shop_copy;
   static const color = Iconsax.brush_2_copy;

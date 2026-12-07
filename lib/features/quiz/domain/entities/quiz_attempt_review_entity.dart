@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:idiomer/features/quiz/domain/entities/quiz_attempt_entity.dart';
+import 'package:idiomer/features/quiz/domain/entities/quiz_attempt_log_entity.dart';
 import 'package:idiomer/features/quiz/domain/entities/quiz_question_entity.dart';
 
 class QuizReviewItemEntity extends Equatable {
@@ -21,9 +22,14 @@ class QuizReviewItemEntity extends Equatable {
 class QuizAttemptReviewEntity extends Equatable {
   final QuizAttemptEntity attempt;
   final List<QuizReviewItemEntity> items;
+  final List<QuizAttemptLogEntity> attemptLogs;
 
-  const QuizAttemptReviewEntity({required this.attempt, required this.items});
+  const QuizAttemptReviewEntity({
+    required this.attempt,
+    required this.items,
+    this.attemptLogs = const [],
+  });
 
   @override
-  List<Object?> get props => [attempt, items];
+  List<Object?> get props => [attempt, items, attemptLogs];
 }

@@ -12,7 +12,9 @@ import 'package:idiomer/core/utils/helpers/ui/toast_helper.dart';
 import 'package:idiomer/features/quiz/domain/entities/quiz_attempt_entity.dart';
 import 'package:idiomer/features/quiz/presentation/cubit/quiz_overview_cubit.dart';
 import 'package:idiomer/features/quiz/presentation/cubit/quiz_overview_state.dart';
+import 'package:idiomer/features/quiz/presentation/pages/quiz_session_page.dart';
 import 'package:idiomer/features/quiz/presentation/widgets/quiz_attempt_history_card.dart';
+import 'package:idiomer/features/quiz/presentation/widgets/quiz_attempts_bottom_sheet.dart';
 import 'package:idiomer/features/quiz/presentation/widgets/quiz_header.dart';
 import 'package:idiomer/features/quiz/presentation/widgets/quiz_stat_card.dart';
 import 'package:idiomer/shared/widgets/appbars/my_gradient_header.dart';
@@ -144,6 +146,15 @@ class QuizOverviewPage extends StatelessWidget {
                     onTap: () => context.push(
                       AppRoutes.quizReviewPath(stats.attempts[i].id),
                     ),
+                    onTryAgain: () =>
+                        _retryAttempt(context, stats.attempts[i], l10n),
+                    onShowAttempts: stats.attempts[i].repeatCount > 0
+                        ? () => _showAttemptsSheet(
+                            context,
+                            stats.attempts[i],
+                            l10n,
+                          )
+                        : null,
                     onDelete: () =>
                         _confirmDeleteAttempt(context, stats.attempts[i], l10n),
                   ),
@@ -154,6 +165,51 @@ class QuizOverviewPage extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Future<void> _retryAttempt(
+    BuildContext context,
+    QuizAttemptEntity attempt,
+    AppLocalizations l10n,
+  ) async {
+    final cubit = context.read<QuizOverviewCubit>();
+    try {
+      final questions = await cubit.getAttemptQuestions(attempt.id);
+      if (!context.mounted) return;
+      if (questions.isEmpty) {
+        ToastHelper.show(
+          msg: l10n.notEnoughIdiomsForQuiz,
+          status: ToastStatus.warning,
+        );
+        return;
+      }
+      context.push(
+        AppRoutes.quizSession,
+        extra: QuizSessionArgs(
+          repeatQuestions: questions,
+          retryAttemptId: attempt.id,
+        ),
+      );
+    } catch (_) {
+      if (!context.mounted) return;
+      ToastHelper.show(msg: l10n.loadErrorTitle, status: ToastStatus.danger);
+    }
+  }
+
+  Future<void> _showAttemptsSheet(
+    BuildContext context,
+    QuizAttemptEntity attempt,
+    AppLocalizations l10n,
+  ) async {
+    final cubit = context.read<QuizOverviewCubit>();
+    try {
+      final logs = await cubit.getAttemptLogs(attempt.id);
+      if (!context.mounted) return;
+      await QuizAttemptsBottomSheet.show(context, logs: logs);
+    } catch (_) {
+      if (!context.mounted) return;
+      ToastHelper.show(msg: l10n.loadErrorTitle, status: ToastStatus.danger);
+    }
   }
 
   void _confirmDeleteAttempt(

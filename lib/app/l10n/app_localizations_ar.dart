@@ -840,6 +840,9 @@ class AppLocalizationsAr extends AppLocalizations {
       'يرجى اختيار تصنيف لإشعارات التذكير';
 
   @override
+  String get reminderScheduleTitle => 'الجدول';
+
+  @override
   String get reminderFrequencyTitle => 'التكرار';
 
   @override
@@ -979,6 +982,32 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get quizHistoryCleared => 'تم مسح سجل الاختبارات';
+
+  @override
+  String repeatedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مرة',
+      many: '$count مرة',
+      few: '$count مرات',
+      two: 'مرتين',
+      one: 'مرة واحدة',
+      zero: '0 مرة',
+    );
+    return 'تكرر $_temp0';
+  }
+
+  @override
+  String get quizAttemptsHistory => 'المحاولات';
+
+  @override
+  String attemptNumberLabel(int number) {
+    return 'المحاولة #$number';
+  }
+
+  @override
+  String get latestBadge => 'الأحدث';
 
   @override
   String get sortBy => 'ترتيب حسب';

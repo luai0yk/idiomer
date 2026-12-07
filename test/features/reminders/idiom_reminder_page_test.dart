@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:idiomer/app/di/injection.dart';
 import 'package:idiomer/app/l10n/app_localizations.dart';
 import 'package:idiomer/app/theme/material_theme.dart';
+import 'package:idiomer/core/constants/app_icons.dart';
 import 'package:idiomer/core/services/cash/cash_service.dart';
 import 'package:idiomer/core/utils/helpers/ui/app_navigator.dart';
 import 'package:idiomer/features/idioms/domain/entities/category_entity.dart';
@@ -23,6 +24,11 @@ import 'package:idiomer/features/reminders/presentation/cubit/idiom_reminder_sta
 import 'package:idiomer/features/reminders/presentation/pages/idiom_reminder_page.dart';
 import 'package:idiomer/features/reminders/presentation/widgets/reminder_category_card.dart';
 import 'package:idiomer/features/settings/presentation/cubit/settings_cubit.dart';
+import 'package:idiomer/shared/widgets/buttons/my_button.dart';
+import 'package:idiomer/shared/widgets/buttons/my_segment_button.dart';
+import 'package:idiomer/shared/widgets/misc/my_toast.dart';
+import 'package:idiomer/shared/widgets/tiles/my_expansion_tile.dart';
+import 'package:idiomer/shared/widgets/tiles/my_list_tile.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _FakeIdiomsRepository implements IdiomsRepository {
@@ -263,6 +269,28 @@ void main() {
 
         expect(find.text('Idiom Reminder'), findsOneWidget);
         expect(find.text('Choose a category (Required)'), findsOneWidget);
+        expect(find.byType(MySegmentButton<ReminderFrequency>), findsNothing);
+        expect(find.byType(MySegmentButton<int>), findsNothing);
+        expect(find.byType(MyExpansionTile), findsNWidgets(2));
+
+        // Save button has only text (no check icon).
+        expect(
+          find.descendant(
+            of: find.byType(MyButton),
+            matching: find.byIcon(AppIcons.check),
+          ),
+          findsNothing,
+        );
+
+        // Reminder time is rendered as MyListTile subtitle instead of a trailing chip.
+        final timeTile = tester.widget<MyListTile>(
+          find.ancestor(
+            of: find.text('Reminder Time'),
+            matching: find.byType(MyListTile),
+          ),
+        );
+        expect(timeTile.subtitle, isNotNull);
+        expect(timeTile.trailing, isNull);
 
         // Enable switch opens category picker automatically when no category is chosen.
         await tester.tap(find.text('Enable Reminder'));
@@ -285,23 +313,35 @@ void main() {
           findsOneWidget,
         );
 
-        // Switch to Daily Twice -> shows First Reminder & Second Reminder
+        // Expand Times per Day and switch to Daily Twice -> shows First Reminder & Second Reminder
+        await tester.ensureVisible(find.text('Times per Day'));
+        await tester.tap(find.text('Times per Day'));
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(find.text('Twice'));
         await tester.tap(find.text('Twice'));
         await tester.pumpAndSettle();
         expect(find.text('First Reminder'), findsOneWidget);
         expect(find.text('Second Reminder'), findsOneWidget);
 
-        // Switch to Weekly -> shows 3 Times option and weekday selector
+        // Expand Repeat and switch to Weekly -> Times per Week stays expanded and shows 3 Times
+        await tester.ensureVisible(find.text('Repeat'));
+        await tester.tap(find.text('Repeat'));
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(find.text('Weekly'));
         await tester.tap(find.text('Weekly'));
         await tester.pumpAndSettle();
+
+        expect(find.text('Times per Week'), findsOneWidget);
         expect(find.text('3 Times'), findsOneWidget);
+        await tester.ensureVisible(find.text('3 Times'));
         await tester.tap(find.text('3 Times'));
         await tester.pumpAndSettle();
         expect(find.text('Select 3 days (3/3)'), findsOneWidget);
 
-        // Save reminder
+        // Save reminder and verify top toast appears.
         await tester.tap(find.text('Save Reminder'));
-        await tester.pumpAndSettle();
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 250));
 
         expect(remindersRepo.applyCount, 1);
         expect(remindersRepo.savedSettings.categoryId, 'emotions');
@@ -310,6 +350,17 @@ void main() {
           ReminderCadence.weeklyThreeTimes,
         );
         expect(remindersRepo.savedSettings.isEnabled, isTrue);
+
+        final toast = tester.widget<MyToast>(find.byType(MyToast));
+        expect(toast.position, ToastPosition.top);
+        final toastPositioned = tester.widget<Positioned>(
+          find.descendant(
+            of: find.byType(MyToast),
+            matching: find.byType(Positioned),
+          ),
+        );
+        expect(toastPositioned.top, isNotNull);
+        expect(toastPositioned.bottom, isNull);
 
         // Advance past ToastHelper auto-dismiss duration so no pending timers remain.
         await tester.pump(const Duration(seconds: 3));

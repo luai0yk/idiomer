@@ -25,7 +25,21 @@ import 'package:idiomer/shared/widgets/dialogs/my_dialog.dart';
 import 'package:idiomer/shared/widgets/misc/my_empty_state.dart';
 import 'package:idiomer/shared/widgets/misc/my_icon.dart';
 import 'package:idiomer/shared/widgets/misc/my_loading_state.dart';
-import 'package:idiomer/shared/widgets/texts/highlighted_markup_text.dart';
+
+/// Optional launch arguments for [QuizSessionPage].
+class QuizSessionArgs {
+  final int? flashcardGroupId;
+  final String? title;
+  final List<QuizQuestionEntity>? repeatQuestions;
+  final int? retryAttemptId;
+
+  const QuizSessionArgs({
+    this.flashcardGroupId,
+    this.title,
+    this.repeatQuestions,
+    this.retryAttemptId,
+  });
+}
 
 class QuizSessionPage extends StatelessWidget {
   final String? title;
@@ -37,7 +51,18 @@ class QuizSessionPage extends StatelessWidget {
     final l10n = context.l10n;
     final colorScheme = context.colorScheme;
 
-    return BlocBuilder<QuizSessionCubit, QuizSessionState>(
+    return BlocConsumer<QuizSessionCubit, QuizSessionState>(
+      listenWhen: (previous, current) =>
+          previous.status != QuizSessionStatus.completed &&
+          current.status == QuizSessionStatus.completed &&
+          current.savedAttempt != null,
+      listener: (context, state) {
+        final attempt = state.savedAttempt;
+        if (attempt == null) return;
+        context.pushReplacement(
+          AppRoutes.quizReviewPath(attempt.id, title: title),
+        );
+      },
       builder: (context, state) {
         final isInProgress = state.status == QuizSessionStatus.inProgress;
 
@@ -77,6 +102,10 @@ class QuizSessionPage extends StatelessWidget {
       return Center(child: MyLoadingState(label: l10n.preparingQuiz));
     }
 
+    if (state.status == QuizSessionStatus.completed) {
+      return Center(child: MyLoadingState(label: l10n.loadingQuizReview));
+    }
+
     if (state.status == QuizSessionStatus.error) {
       return Center(
         child: MyEmptyState(
@@ -100,10 +129,6 @@ class QuizSessionPage extends StatelessWidget {
           ),
         ),
       );
-    }
-
-    if (state.status == QuizSessionStatus.completed) {
-      return _QuizResultView(state: state, l10n: l10n);
     }
 
     return _QuizQuestionView(state: state, l10n: l10n);
@@ -339,10 +364,9 @@ class _QuizQuestionViewState extends State<_QuizQuestionView> {
                       ),
                       child: MyButton.primary(
                         text: l10n.submitQuiz,
-                        isDisabled: state.isSubmitting,
-                        onPressed: () {
+                        onPressed: () async {
                           _cancelAutoAdvance();
-                          cubit.submitQuiz();
+                          await cubit.submitQuiz();
                         },
                       ),
                     )
@@ -597,210 +621,6 @@ class _QuestionStepPills extends StatelessWidget {
           ),
         ],
       ],
-    );
-  }
-}
-
-class _QuizResultView extends StatelessWidget {
-  final QuizSessionState state;
-  final AppLocalizations l10n;
-
-  const _QuizResultView({required this.state, required this.l10n});
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = context.textTheme;
-    final colorScheme = context.colorScheme;
-    final extendedColors = context.extendedColors;
-
-    final attempt = state.savedAttempt;
-    final correct = attempt?.correctAnswers ?? state.correctAnswersCount;
-    final total = attempt?.totalQuestions ?? state.totalQuestions;
-    final duration = attempt?.durationSeconds ?? 0;
-    final pct = total > 0 ? ((correct / total) * 100).round() : 0;
-
-    return SafeArea(
-      top: false,
-      child: ListView(
-        padding: EdgeInsets.fromLTRB(
-          context.spaceM,
-          context.spaceS,
-          context.spaceM,
-          context.spaceM,
-        ),
-        children: [
-          MyCard.filled(
-            color: colorScheme.primaryContainer.withValues(alpha: 0.16),
-            borderRadius: context.brXl,
-            padding: context.insetsAllXl,
-            child: Column(
-              children: [
-                MyIcon(
-                  icon: state.timedOut ? AppIcons.time : AppIcons.checkCircle,
-                  size: context.iconXxl,
-                  color: state.timedOut
-                      ? extendedColors.warning.color
-                      : colorScheme.primary,
-                ),
-                context.verticalSpace(12),
-                Text(
-                  state.timedOut ? l10n.timeUpTitle : l10n.quizCompletedTitle,
-                  style: textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    color: colorScheme.onSurface,
-                  ),
-                ),
-                context.verticalSpace(8),
-                Text(
-                  l10n.scoreOutOf(correct, total),
-                  style: textTheme.displaySmall?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    color: colorScheme.primary,
-                  ),
-                ),
-                context.verticalSpace(4),
-                Text(
-                  '$pct% • ${l10n.completionTime}: ${_formatDuration(duration)}',
-                  style: textTheme.bodyMedium?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          context.verticalSpace(16),
-          Row(
-            children: [
-              Expanded(
-                child: MyButton.outlined(
-                  text: l10n.tryAgain,
-                  onPressed: () =>
-                      context.read<QuizSessionCubit>().restartQuiz(),
-                ),
-              ),
-              context.horizontalSpace(10),
-              Expanded(
-                child: MyButton.primary(
-                  text: l10n.backToOverview,
-                  onPressed: () =>
-                      context.pushReplacement(AppRoutes.quizOverview),
-                ),
-              ),
-            ],
-          ),
-          context.verticalSpace(22),
-          Text(
-            l10n.reviewAnswers,
-            style: textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w700,
-              color: colorScheme.onSurface,
-            ),
-          ),
-          context.verticalSpace(10),
-          for (int i = 0; i < state.questions.length; i++) ...[
-            if (i > 0) context.verticalSpace(10),
-            _ReviewItemCard(
-              question: state.questions[i],
-              selectedIdiomId: state.selectedAnswers[i],
-              l10n: l10n,
-              textTheme: textTheme,
-              colorScheme: colorScheme,
-              successColor: extendedColors.success.color,
-              dangerColor: extendedColors.danger.color,
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  String _formatDuration(int totalSeconds) {
-    final minutes = totalSeconds ~/ 60;
-    final seconds = totalSeconds % 60;
-    return '${minutes.toString().padLeft(2, '0')}:'
-        '${seconds.toString().padLeft(2, '0')}';
-  }
-}
-
-class _ReviewItemCard extends StatelessWidget {
-  final QuizQuestionEntity question;
-  final int? selectedIdiomId;
-  final AppLocalizations l10n;
-  final TextTheme textTheme;
-  final ColorScheme colorScheme;
-  final Color successColor;
-  final Color dangerColor;
-
-  const _ReviewItemCard({
-    required this.question,
-    required this.selectedIdiomId,
-    required this.l10n,
-    required this.textTheme,
-    required this.colorScheme,
-    required this.successColor,
-    required this.dangerColor,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final isCorrect = selectedIdiomId == question.correctIdiomId;
-    final statusColor = isCorrect ? successColor : dangerColor;
-
-    final selectedOption = question.options
-        .where((o) => o.idiomId == selectedIdiomId)
-        .firstOrNull;
-    final correctOption = question.options
-        .where((o) => o.idiomId == question.correctIdiomId)
-        .firstOrNull;
-
-    final selectedText = selectedOption?.englishText ?? l10n.unanswered;
-    final correctText = correctOption?.englishText ?? question.englishText;
-
-    return MyCard.filled(
-      color: colorScheme.surfaceContainerLow,
-      borderColor: statusColor.withValues(alpha: 0.35),
-      borderRadius: context.brL,
-      padding: context.insetsAllM,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: HighlightedMarkupText(
-                  question.englishMeaning,
-                  textDirection: TextDirection.ltr,
-                  style: textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: colorScheme.onSurface,
-                  ),
-                ),
-              ),
-              MyIcon(
-                icon: isCorrect ? AppIcons.checkCircle : AppIcons.error,
-                color: statusColor,
-                size: context.iconM,
-              ),
-            ],
-          ),
-          context.verticalSpace(6),
-          Text(
-            selectedText,
-            textDirection: selectedOption != null ? TextDirection.ltr : null,
-            style: textTheme.bodySmall?.copyWith(color: statusColor),
-          ),
-          if (!isCorrect) ...[
-            context.verticalSpace(4),
-            Text(
-              l10n.correctAnswerLabel(correctText),
-              style: textTheme.bodySmall?.copyWith(
-                color: successColor,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ],
-        ],
-      ),
     );
   }
 }

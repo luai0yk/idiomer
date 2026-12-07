@@ -361,6 +361,7 @@
   "reminderCategoryTitle": "Category",
   "reminderCategoryRequiredHint": "Choose a category (Required)",
   "reminderCategoryRequiredError": "Please choose a category for your reminder notifications",
+  "reminderScheduleTitle": "Schedule",
   "reminderFrequencyTitle": "Repeat",
   "daily": "Daily",
   "weekly": "Weekly",
@@ -446,6 +447,24 @@
   "clearQuizHistoryTitle": "Clear Quiz History?",
   "clearQuizHistoryMessage": "Are you sure you want to delete all completed quizzes and reset your stats?",
   "quizHistoryCleared": "Quiz history cleared",
+  "repeatedCount": "Repeated {count, plural, =1{1 time} other{{count} times}}",
+  "@repeatedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quizAttemptsHistory": "Attempts",
+  "attemptNumberLabel": "Attempt #{number}",
+  "@attemptNumberLabel": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "latestBadge": "Latest",
   "sortBy": "Sort by",
   "sortAZ": "A–Z",
   "sortZA": "Z–A",

@@ -1,5 +1,6 @@
 import 'package:idiomer/features/quiz/domain/entities/quiz_answer_submission.dart';
 import 'package:idiomer/features/quiz/domain/entities/quiz_attempt_entity.dart';
+import 'package:idiomer/features/quiz/domain/entities/quiz_attempt_log_entity.dart';
 import 'package:idiomer/features/quiz/domain/entities/quiz_attempt_review_entity.dart';
 import 'package:idiomer/features/quiz/domain/entities/quiz_question_entity.dart';
 import 'package:idiomer/features/quiz/domain/entities/quiz_stats_entity.dart';
@@ -16,10 +17,14 @@ abstract class QuizRepository {
     required int totalQuestions,
     required int correctAnswers,
     required int durationSeconds,
+    QuizAttemptStatus status = QuizAttemptStatus.unknown,
+    int? retryAttemptId,
     List<QuizAnswerSubmission> answers = const [],
   });
 
   Future<QuizAttemptReviewEntity?> getQuizAttemptReview(int attemptId);
+
+  Future<List<QuizAttemptLogEntity>> getQuizAttemptLogs(int attemptId);
 
   Future<void> deleteQuizAttempt(int attemptId);
 

@@ -1,7 +1,10 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:idiomer/features/quiz/domain/entities/quiz_answer_submission.dart';
+import 'package:idiomer/features/quiz/domain/entities/quiz_attempt_entity.dart';
+import 'package:idiomer/features/quiz/domain/entities/quiz_question_entity.dart';
 import 'package:idiomer/features/quiz/domain/usecases/generate_quiz_usecase.dart';
 import 'package:idiomer/features/quiz/domain/usecases/save_quiz_attempt_usecase.dart';
 
@@ -10,18 +13,29 @@ import 'quiz_session_state.dart';
 class QuizSessionCubit extends Cubit<QuizSessionState> {
   final GenerateQuizUseCase _generateQuiz;
   final SaveQuizAttemptUseCase _saveQuizAttempt;
+  final Random _random;
   Timer? _timer;
   int? _activeFlashcardGroupId;
+  List<QuizQuestionEntity>? _repeatQuestions;
+  int? _retryAttemptId;
 
   QuizSessionCubit({
     required GenerateQuizUseCase generateQuiz,
     required SaveQuizAttemptUseCase saveQuizAttempt,
+    Random? random,
   }) : _generateQuiz = generateQuiz,
        _saveQuizAttempt = saveQuizAttempt,
+       _random = random ?? Random(),
        super(const QuizSessionState());
 
-  Future<void> startQuiz({int? flashcardGroupId}) async {
+  Future<void> startQuiz({
+    int? flashcardGroupId,
+    List<QuizQuestionEntity>? repeatQuestions,
+    int? retryAttemptId,
+  }) async {
     _activeFlashcardGroupId = flashcardGroupId;
+    _repeatQuestions = repeatQuestions;
+    _retryAttemptId = retryAttemptId;
     _timer?.cancel();
     emit(
       const QuizSessionState(
@@ -31,10 +45,15 @@ class QuizSessionCubit extends Cubit<QuizSessionState> {
     );
 
     try {
-      final questions = await _generateQuiz(
-        questionCount: QuizSessionState.totalQuestionsLimit,
-        flashcardGroupId: flashcardGroupId,
-      );
+      final List<QuizQuestionEntity> questions;
+      if (repeatQuestions != null) {
+        questions = _shuffleQuestions(repeatQuestions);
+      } else {
+        questions = await _generateQuiz(
+          questionCount: QuizSessionState.totalQuestionsLimit,
+          flashcardGroupId: flashcardGroupId,
+        );
+      }
       if (isClosed) return;
 
       if (questions.isEmpty) {
@@ -62,6 +81,48 @@ class QuizSessionCubit extends Cubit<QuizSessionState> {
         );
       }
     }
+  }
+
+  List<QuizQuestionEntity> _shuffleQuestions(List<QuizQuestionEntity> source) {
+    if (source.isEmpty) return const [];
+
+    final shuffled = source
+        .map(
+          (q) => QuizQuestionEntity(
+            idiomId: q.idiomId,
+            englishText: q.englishText,
+            englishMeaning: q.englishMeaning,
+            arabicText: q.arabicText,
+            options: List<QuizOptionEntity>.from(q.options)..shuffle(_random),
+            correctIdiomId: q.correctIdiomId,
+          ),
+        )
+        .toList();
+
+    if (shuffled.length > 1) {
+      final originalIds = [for (final q in source) q.idiomId];
+      for (var attempt = 0; attempt < 5; attempt++) {
+        shuffled.shuffle(_random);
+        if (!_sameIdOrder(originalIds, shuffled)) {
+          return shuffled;
+        }
+      }
+      // Guarantee a different sequence if random shuffles matched the original order.
+      if (_sameIdOrder(originalIds, shuffled)) {
+        final first = shuffled.removeAt(0);
+        shuffled.add(first);
+      }
+    }
+
+    return shuffled;
+  }
+
+  bool _sameIdOrder(List<int> originalIds, List<QuizQuestionEntity> questions) {
+    if (originalIds.length != questions.length) return false;
+    for (var i = 0; i < originalIds.length; i++) {
+      if (originalIds[i] != questions[i].idiomId) return false;
+    }
+    return true;
   }
 
   void _startTimer() {
@@ -144,10 +205,16 @@ class QuizSessionCubit extends Cubit<QuizSessionState> {
           ),
       ];
 
+      final attemptStatus = timedOut
+          ? QuizAttemptStatus.timedOut
+          : QuizAttemptStatus.submitted;
+
       final attempt = await _saveQuizAttempt(
         totalQuestions: state.totalQuestions,
         correctAnswers: state.correctAnswersCount,
         durationSeconds: elapsedSeconds,
+        status: attemptStatus,
+        retryAttemptId: _retryAttemptId,
         answers: submissions,
       );
       if (isClosed) return;
@@ -173,8 +240,11 @@ class QuizSessionCubit extends Cubit<QuizSessionState> {
     }
   }
 
-  Future<void> restartQuiz() =>
-      startQuiz(flashcardGroupId: _activeFlashcardGroupId);
+  Future<void> restartQuiz() => startQuiz(
+    flashcardGroupId: _activeFlashcardGroupId,
+    repeatQuestions: _repeatQuestions,
+    retryAttemptId: _retryAttemptId,
+  );
 
   @override
   Future<void> close() {

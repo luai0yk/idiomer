@@ -113,10 +113,7 @@ class IdiomReminderPage extends StatelessWidget {
                     ),
                     child: MyButton.primary(
                       text: l10n.saveReminder,
-                      prefixIcon: AppIcons.check,
-                      isDisabled: state.status == IdiomReminderStatus.saving,
-                      autoLoading: false,
-                      onPressed: () => cubit.save(
+                      onPressed: () async => await cubit.save(
                         showTranslation: SettingsHelper.readShowTranslation(
                           context,
                         ),
@@ -156,7 +153,7 @@ class IdiomReminderPage extends StatelessWidget {
       feedback,
       state.cadence.timesPerPeriod,
     );
-    ToastHelper.show(msg: msg, status: status);
+    ToastHelper.show(msg: msg, status: status, position: ToastPosition.top);
   }
 
   (String, ToastStatus) _resolveFeedbackToast(

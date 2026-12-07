@@ -11,11 +11,15 @@ class SaveQuizAttemptUseCase {
     required int totalQuestions,
     required int correctAnswers,
     required int durationSeconds,
+    QuizAttemptStatus status = QuizAttemptStatus.unknown,
+    int? retryAttemptId,
     List<QuizAnswerSubmission> answers = const [],
   }) => _repository.saveQuizAttempt(
     totalQuestions: totalQuestions,
     correctAnswers: correctAnswers,
     durationSeconds: durationSeconds,
+    status: status,
+    retryAttemptId: retryAttemptId,
     answers: answers,
   );
 }

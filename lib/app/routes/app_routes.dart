@@ -25,5 +25,9 @@ class AppRoutes {
       if (groupName != null && groupName.isNotEmpty) 'groupName': groupName,
     },
   ).toString();
-  static String quizReviewPath(int id) => '$quizReview/$id';
+  static String quizReviewPath(int id, {String? title}) {
+    final basePath = '$quizReview/$id';
+    if (title == null || title.isEmpty) return basePath;
+    return Uri(path: basePath, queryParameters: {'title': title}).toString();
+  }
 }

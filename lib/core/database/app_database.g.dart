@@ -4146,6 +4146,28 @@ class $QuizAttemptsTable extends QuizAttempts
     requiredDuringInsert: false,
     defaultValue: currentDateAndTime,
   );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('unknown'),
+  );
+  static const VerificationMeta _repeatCountMeta = const VerificationMeta(
+    'repeatCount',
+  );
+  @override
+  late final GeneratedColumn<int> repeatCount = GeneratedColumn<int>(
+    'repeat_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -4153,6 +4175,8 @@ class $QuizAttemptsTable extends QuizAttempts
     correctAnswers,
     durationSeconds,
     completedAt,
+    status,
+    repeatCount,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -4211,6 +4235,21 @@ class $QuizAttemptsTable extends QuizAttempts
         ),
       );
     }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    }
+    if (data.containsKey('repeat_count')) {
+      context.handle(
+        _repeatCountMeta,
+        repeatCount.isAcceptableOrUnknown(
+          data['repeat_count']!,
+          _repeatCountMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -4240,6 +4279,14 @@ class $QuizAttemptsTable extends QuizAttempts
         DriftSqlType.dateTime,
         data['${effectivePrefix}completed_at'],
       )!,
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      repeatCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}repeat_count'],
+      )!,
     );
   }
 
@@ -4255,12 +4302,16 @@ class QuizAttempt extends DataClass implements Insertable<QuizAttempt> {
   final int correctAnswers;
   final int durationSeconds;
   final DateTime completedAt;
+  final String status;
+  final int repeatCount;
   const QuizAttempt({
     required this.id,
     required this.totalQuestions,
     required this.correctAnswers,
     required this.durationSeconds,
     required this.completedAt,
+    required this.status,
+    required this.repeatCount,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -4270,6 +4321,8 @@ class QuizAttempt extends DataClass implements Insertable<QuizAttempt> {
     map['correct_answers'] = Variable<int>(correctAnswers);
     map['duration_seconds'] = Variable<int>(durationSeconds);
     map['completed_at'] = Variable<DateTime>(completedAt);
+    map['status'] = Variable<String>(status);
+    map['repeat_count'] = Variable<int>(repeatCount);
     return map;
   }
 
@@ -4280,6 +4333,8 @@ class QuizAttempt extends DataClass implements Insertable<QuizAttempt> {
       correctAnswers: Value(correctAnswers),
       durationSeconds: Value(durationSeconds),
       completedAt: Value(completedAt),
+      status: Value(status),
+      repeatCount: Value(repeatCount),
     );
   }
 
@@ -4294,6 +4349,8 @@ class QuizAttempt extends DataClass implements Insertable<QuizAttempt> {
       correctAnswers: serializer.fromJson<int>(json['correctAnswers']),
       durationSeconds: serializer.fromJson<int>(json['durationSeconds']),
       completedAt: serializer.fromJson<DateTime>(json['completedAt']),
+      status: serializer.fromJson<String>(json['status']),
+      repeatCount: serializer.fromJson<int>(json['repeatCount']),
     );
   }
   @override
@@ -4305,6 +4362,8 @@ class QuizAttempt extends DataClass implements Insertable<QuizAttempt> {
       'correctAnswers': serializer.toJson<int>(correctAnswers),
       'durationSeconds': serializer.toJson<int>(durationSeconds),
       'completedAt': serializer.toJson<DateTime>(completedAt),
+      'status': serializer.toJson<String>(status),
+      'repeatCount': serializer.toJson<int>(repeatCount),
     };
   }
 
@@ -4314,12 +4373,16 @@ class QuizAttempt extends DataClass implements Insertable<QuizAttempt> {
     int? correctAnswers,
     int? durationSeconds,
     DateTime? completedAt,
+    String? status,
+    int? repeatCount,
   }) => QuizAttempt(
     id: id ?? this.id,
     totalQuestions: totalQuestions ?? this.totalQuestions,
     correctAnswers: correctAnswers ?? this.correctAnswers,
     durationSeconds: durationSeconds ?? this.durationSeconds,
     completedAt: completedAt ?? this.completedAt,
+    status: status ?? this.status,
+    repeatCount: repeatCount ?? this.repeatCount,
   );
   QuizAttempt copyWithCompanion(QuizAttemptsCompanion data) {
     return QuizAttempt(
@@ -4336,6 +4399,10 @@ class QuizAttempt extends DataClass implements Insertable<QuizAttempt> {
       completedAt: data.completedAt.present
           ? data.completedAt.value
           : this.completedAt,
+      status: data.status.present ? data.status.value : this.status,
+      repeatCount: data.repeatCount.present
+          ? data.repeatCount.value
+          : this.repeatCount,
     );
   }
 
@@ -4346,7 +4413,9 @@ class QuizAttempt extends DataClass implements Insertable<QuizAttempt> {
           ..write('totalQuestions: $totalQuestions, ')
           ..write('correctAnswers: $correctAnswers, ')
           ..write('durationSeconds: $durationSeconds, ')
-          ..write('completedAt: $completedAt')
+          ..write('completedAt: $completedAt, ')
+          ..write('status: $status, ')
+          ..write('repeatCount: $repeatCount')
           ..write(')'))
         .toString();
   }
@@ -4358,6 +4427,8 @@ class QuizAttempt extends DataClass implements Insertable<QuizAttempt> {
     correctAnswers,
     durationSeconds,
     completedAt,
+    status,
+    repeatCount,
   );
   @override
   bool operator ==(Object other) =>
@@ -4367,7 +4438,9 @@ class QuizAttempt extends DataClass implements Insertable<QuizAttempt> {
           other.totalQuestions == this.totalQuestions &&
           other.correctAnswers == this.correctAnswers &&
           other.durationSeconds == this.durationSeconds &&
-          other.completedAt == this.completedAt);
+          other.completedAt == this.completedAt &&
+          other.status == this.status &&
+          other.repeatCount == this.repeatCount);
 }
 
 class QuizAttemptsCompanion extends UpdateCompanion<QuizAttempt> {
@@ -4376,12 +4449,16 @@ class QuizAttemptsCompanion extends UpdateCompanion<QuizAttempt> {
   final Value<int> correctAnswers;
   final Value<int> durationSeconds;
   final Value<DateTime> completedAt;
+  final Value<String> status;
+  final Value<int> repeatCount;
   const QuizAttemptsCompanion({
     this.id = const Value.absent(),
     this.totalQuestions = const Value.absent(),
     this.correctAnswers = const Value.absent(),
     this.durationSeconds = const Value.absent(),
     this.completedAt = const Value.absent(),
+    this.status = const Value.absent(),
+    this.repeatCount = const Value.absent(),
   });
   QuizAttemptsCompanion.insert({
     this.id = const Value.absent(),
@@ -4389,6 +4466,8 @@ class QuizAttemptsCompanion extends UpdateCompanion<QuizAttempt> {
     required int correctAnswers,
     required int durationSeconds,
     this.completedAt = const Value.absent(),
+    this.status = const Value.absent(),
+    this.repeatCount = const Value.absent(),
   }) : totalQuestions = Value(totalQuestions),
        correctAnswers = Value(correctAnswers),
        durationSeconds = Value(durationSeconds);
@@ -4398,6 +4477,8 @@ class QuizAttemptsCompanion extends UpdateCompanion<QuizAttempt> {
     Expression<int>? correctAnswers,
     Expression<int>? durationSeconds,
     Expression<DateTime>? completedAt,
+    Expression<String>? status,
+    Expression<int>? repeatCount,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -4405,6 +4486,8 @@ class QuizAttemptsCompanion extends UpdateCompanion<QuizAttempt> {
       if (correctAnswers != null) 'correct_answers': correctAnswers,
       if (durationSeconds != null) 'duration_seconds': durationSeconds,
       if (completedAt != null) 'completed_at': completedAt,
+      if (status != null) 'status': status,
+      if (repeatCount != null) 'repeat_count': repeatCount,
     });
   }
 
@@ -4414,6 +4497,8 @@ class QuizAttemptsCompanion extends UpdateCompanion<QuizAttempt> {
     Value<int>? correctAnswers,
     Value<int>? durationSeconds,
     Value<DateTime>? completedAt,
+    Value<String>? status,
+    Value<int>? repeatCount,
   }) {
     return QuizAttemptsCompanion(
       id: id ?? this.id,
@@ -4421,6 +4506,8 @@ class QuizAttemptsCompanion extends UpdateCompanion<QuizAttempt> {
       correctAnswers: correctAnswers ?? this.correctAnswers,
       durationSeconds: durationSeconds ?? this.durationSeconds,
       completedAt: completedAt ?? this.completedAt,
+      status: status ?? this.status,
+      repeatCount: repeatCount ?? this.repeatCount,
     );
   }
 
@@ -4442,6 +4529,12 @@ class QuizAttemptsCompanion extends UpdateCompanion<QuizAttempt> {
     if (completedAt.present) {
       map['completed_at'] = Variable<DateTime>(completedAt.value);
     }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (repeatCount.present) {
+      map['repeat_count'] = Variable<int>(repeatCount.value);
+    }
     return map;
   }
 
@@ -4452,7 +4545,9 @@ class QuizAttemptsCompanion extends UpdateCompanion<QuizAttempt> {
           ..write('totalQuestions: $totalQuestions, ')
           ..write('correctAnswers: $correctAnswers, ')
           ..write('durationSeconds: $durationSeconds, ')
-          ..write('completedAt: $completedAt')
+          ..write('completedAt: $completedAt, ')
+          ..write('status: $status, ')
+          ..write('repeatCount: $repeatCount')
           ..write(')'))
         .toString();
   }
@@ -4954,6 +5049,530 @@ class QuizAttemptAnswersCompanion extends UpdateCompanion<QuizAttemptAnswer> {
   }
 }
 
+class $QuizAttemptLogsTable extends QuizAttemptLogs
+    with TableInfo<$QuizAttemptLogsTable, QuizAttemptLog> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $QuizAttemptLogsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _attemptIdMeta = const VerificationMeta(
+    'attemptId',
+  );
+  @override
+  late final GeneratedColumn<int> attemptId = GeneratedColumn<int>(
+    'attempt_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES quiz_attempts (id) ON UPDATE CASCADE ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _attemptNumberMeta = const VerificationMeta(
+    'attemptNumber',
+  );
+  @override
+  late final GeneratedColumn<int> attemptNumber = GeneratedColumn<int>(
+    'attempt_number',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _totalQuestionsMeta = const VerificationMeta(
+    'totalQuestions',
+  );
+  @override
+  late final GeneratedColumn<int> totalQuestions = GeneratedColumn<int>(
+    'total_questions',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _correctAnswersMeta = const VerificationMeta(
+    'correctAnswers',
+  );
+  @override
+  late final GeneratedColumn<int> correctAnswers = GeneratedColumn<int>(
+    'correct_answers',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _durationSecondsMeta = const VerificationMeta(
+    'durationSeconds',
+  );
+  @override
+  late final GeneratedColumn<int> durationSeconds = GeneratedColumn<int>(
+    'duration_seconds',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('unknown'),
+  );
+  static const VerificationMeta _completedAtMeta = const VerificationMeta(
+    'completedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> completedAt = GeneratedColumn<DateTime>(
+    'completed_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    attemptId,
+    attemptNumber,
+    totalQuestions,
+    correctAnswers,
+    durationSeconds,
+    status,
+    completedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'quiz_attempt_logs';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<QuizAttemptLog> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('attempt_id')) {
+      context.handle(
+        _attemptIdMeta,
+        attemptId.isAcceptableOrUnknown(data['attempt_id']!, _attemptIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_attemptIdMeta);
+    }
+    if (data.containsKey('attempt_number')) {
+      context.handle(
+        _attemptNumberMeta,
+        attemptNumber.isAcceptableOrUnknown(
+          data['attempt_number']!,
+          _attemptNumberMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_attemptNumberMeta);
+    }
+    if (data.containsKey('total_questions')) {
+      context.handle(
+        _totalQuestionsMeta,
+        totalQuestions.isAcceptableOrUnknown(
+          data['total_questions']!,
+          _totalQuestionsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_totalQuestionsMeta);
+    }
+    if (data.containsKey('correct_answers')) {
+      context.handle(
+        _correctAnswersMeta,
+        correctAnswers.isAcceptableOrUnknown(
+          data['correct_answers']!,
+          _correctAnswersMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_correctAnswersMeta);
+    }
+    if (data.containsKey('duration_seconds')) {
+      context.handle(
+        _durationSecondsMeta,
+        durationSeconds.isAcceptableOrUnknown(
+          data['duration_seconds']!,
+          _durationSecondsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_durationSecondsMeta);
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    }
+    if (data.containsKey('completed_at')) {
+      context.handle(
+        _completedAtMeta,
+        completedAt.isAcceptableOrUnknown(
+          data['completed_at']!,
+          _completedAtMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  QuizAttemptLog map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return QuizAttemptLog(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      attemptId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}attempt_id'],
+      )!,
+      attemptNumber: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}attempt_number'],
+      )!,
+      totalQuestions: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}total_questions'],
+      )!,
+      correctAnswers: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}correct_answers'],
+      )!,
+      durationSeconds: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}duration_seconds'],
+      )!,
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      completedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}completed_at'],
+      )!,
+    );
+  }
+
+  @override
+  $QuizAttemptLogsTable createAlias(String alias) {
+    return $QuizAttemptLogsTable(attachedDatabase, alias);
+  }
+}
+
+class QuizAttemptLog extends DataClass implements Insertable<QuizAttemptLog> {
+  final int id;
+  final int attemptId;
+  final int attemptNumber;
+  final int totalQuestions;
+  final int correctAnswers;
+  final int durationSeconds;
+  final String status;
+  final DateTime completedAt;
+  const QuizAttemptLog({
+    required this.id,
+    required this.attemptId,
+    required this.attemptNumber,
+    required this.totalQuestions,
+    required this.correctAnswers,
+    required this.durationSeconds,
+    required this.status,
+    required this.completedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['attempt_id'] = Variable<int>(attemptId);
+    map['attempt_number'] = Variable<int>(attemptNumber);
+    map['total_questions'] = Variable<int>(totalQuestions);
+    map['correct_answers'] = Variable<int>(correctAnswers);
+    map['duration_seconds'] = Variable<int>(durationSeconds);
+    map['status'] = Variable<String>(status);
+    map['completed_at'] = Variable<DateTime>(completedAt);
+    return map;
+  }
+
+  QuizAttemptLogsCompanion toCompanion(bool nullToAbsent) {
+    return QuizAttemptLogsCompanion(
+      id: Value(id),
+      attemptId: Value(attemptId),
+      attemptNumber: Value(attemptNumber),
+      totalQuestions: Value(totalQuestions),
+      correctAnswers: Value(correctAnswers),
+      durationSeconds: Value(durationSeconds),
+      status: Value(status),
+      completedAt: Value(completedAt),
+    );
+  }
+
+  factory QuizAttemptLog.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return QuizAttemptLog(
+      id: serializer.fromJson<int>(json['id']),
+      attemptId: serializer.fromJson<int>(json['attemptId']),
+      attemptNumber: serializer.fromJson<int>(json['attemptNumber']),
+      totalQuestions: serializer.fromJson<int>(json['totalQuestions']),
+      correctAnswers: serializer.fromJson<int>(json['correctAnswers']),
+      durationSeconds: serializer.fromJson<int>(json['durationSeconds']),
+      status: serializer.fromJson<String>(json['status']),
+      completedAt: serializer.fromJson<DateTime>(json['completedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'attemptId': serializer.toJson<int>(attemptId),
+      'attemptNumber': serializer.toJson<int>(attemptNumber),
+      'totalQuestions': serializer.toJson<int>(totalQuestions),
+      'correctAnswers': serializer.toJson<int>(correctAnswers),
+      'durationSeconds': serializer.toJson<int>(durationSeconds),
+      'status': serializer.toJson<String>(status),
+      'completedAt': serializer.toJson<DateTime>(completedAt),
+    };
+  }
+
+  QuizAttemptLog copyWith({
+    int? id,
+    int? attemptId,
+    int? attemptNumber,
+    int? totalQuestions,
+    int? correctAnswers,
+    int? durationSeconds,
+    String? status,
+    DateTime? completedAt,
+  }) => QuizAttemptLog(
+    id: id ?? this.id,
+    attemptId: attemptId ?? this.attemptId,
+    attemptNumber: attemptNumber ?? this.attemptNumber,
+    totalQuestions: totalQuestions ?? this.totalQuestions,
+    correctAnswers: correctAnswers ?? this.correctAnswers,
+    durationSeconds: durationSeconds ?? this.durationSeconds,
+    status: status ?? this.status,
+    completedAt: completedAt ?? this.completedAt,
+  );
+  QuizAttemptLog copyWithCompanion(QuizAttemptLogsCompanion data) {
+    return QuizAttemptLog(
+      id: data.id.present ? data.id.value : this.id,
+      attemptId: data.attemptId.present ? data.attemptId.value : this.attemptId,
+      attemptNumber: data.attemptNumber.present
+          ? data.attemptNumber.value
+          : this.attemptNumber,
+      totalQuestions: data.totalQuestions.present
+          ? data.totalQuestions.value
+          : this.totalQuestions,
+      correctAnswers: data.correctAnswers.present
+          ? data.correctAnswers.value
+          : this.correctAnswers,
+      durationSeconds: data.durationSeconds.present
+          ? data.durationSeconds.value
+          : this.durationSeconds,
+      status: data.status.present ? data.status.value : this.status,
+      completedAt: data.completedAt.present
+          ? data.completedAt.value
+          : this.completedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('QuizAttemptLog(')
+          ..write('id: $id, ')
+          ..write('attemptId: $attemptId, ')
+          ..write('attemptNumber: $attemptNumber, ')
+          ..write('totalQuestions: $totalQuestions, ')
+          ..write('correctAnswers: $correctAnswers, ')
+          ..write('durationSeconds: $durationSeconds, ')
+          ..write('status: $status, ')
+          ..write('completedAt: $completedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    attemptId,
+    attemptNumber,
+    totalQuestions,
+    correctAnswers,
+    durationSeconds,
+    status,
+    completedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is QuizAttemptLog &&
+          other.id == this.id &&
+          other.attemptId == this.attemptId &&
+          other.attemptNumber == this.attemptNumber &&
+          other.totalQuestions == this.totalQuestions &&
+          other.correctAnswers == this.correctAnswers &&
+          other.durationSeconds == this.durationSeconds &&
+          other.status == this.status &&
+          other.completedAt == this.completedAt);
+}
+
+class QuizAttemptLogsCompanion extends UpdateCompanion<QuizAttemptLog> {
+  final Value<int> id;
+  final Value<int> attemptId;
+  final Value<int> attemptNumber;
+  final Value<int> totalQuestions;
+  final Value<int> correctAnswers;
+  final Value<int> durationSeconds;
+  final Value<String> status;
+  final Value<DateTime> completedAt;
+  const QuizAttemptLogsCompanion({
+    this.id = const Value.absent(),
+    this.attemptId = const Value.absent(),
+    this.attemptNumber = const Value.absent(),
+    this.totalQuestions = const Value.absent(),
+    this.correctAnswers = const Value.absent(),
+    this.durationSeconds = const Value.absent(),
+    this.status = const Value.absent(),
+    this.completedAt = const Value.absent(),
+  });
+  QuizAttemptLogsCompanion.insert({
+    this.id = const Value.absent(),
+    required int attemptId,
+    required int attemptNumber,
+    required int totalQuestions,
+    required int correctAnswers,
+    required int durationSeconds,
+    this.status = const Value.absent(),
+    this.completedAt = const Value.absent(),
+  }) : attemptId = Value(attemptId),
+       attemptNumber = Value(attemptNumber),
+       totalQuestions = Value(totalQuestions),
+       correctAnswers = Value(correctAnswers),
+       durationSeconds = Value(durationSeconds);
+  static Insertable<QuizAttemptLog> custom({
+    Expression<int>? id,
+    Expression<int>? attemptId,
+    Expression<int>? attemptNumber,
+    Expression<int>? totalQuestions,
+    Expression<int>? correctAnswers,
+    Expression<int>? durationSeconds,
+    Expression<String>? status,
+    Expression<DateTime>? completedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (attemptId != null) 'attempt_id': attemptId,
+      if (attemptNumber != null) 'attempt_number': attemptNumber,
+      if (totalQuestions != null) 'total_questions': totalQuestions,
+      if (correctAnswers != null) 'correct_answers': correctAnswers,
+      if (durationSeconds != null) 'duration_seconds': durationSeconds,
+      if (status != null) 'status': status,
+      if (completedAt != null) 'completed_at': completedAt,
+    });
+  }
+
+  QuizAttemptLogsCompanion copyWith({
+    Value<int>? id,
+    Value<int>? attemptId,
+    Value<int>? attemptNumber,
+    Value<int>? totalQuestions,
+    Value<int>? correctAnswers,
+    Value<int>? durationSeconds,
+    Value<String>? status,
+    Value<DateTime>? completedAt,
+  }) {
+    return QuizAttemptLogsCompanion(
+      id: id ?? this.id,
+      attemptId: attemptId ?? this.attemptId,
+      attemptNumber: attemptNumber ?? this.attemptNumber,
+      totalQuestions: totalQuestions ?? this.totalQuestions,
+      correctAnswers: correctAnswers ?? this.correctAnswers,
+      durationSeconds: durationSeconds ?? this.durationSeconds,
+      status: status ?? this.status,
+      completedAt: completedAt ?? this.completedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (attemptId.present) {
+      map['attempt_id'] = Variable<int>(attemptId.value);
+    }
+    if (attemptNumber.present) {
+      map['attempt_number'] = Variable<int>(attemptNumber.value);
+    }
+    if (totalQuestions.present) {
+      map['total_questions'] = Variable<int>(totalQuestions.value);
+    }
+    if (correctAnswers.present) {
+      map['correct_answers'] = Variable<int>(correctAnswers.value);
+    }
+    if (durationSeconds.present) {
+      map['duration_seconds'] = Variable<int>(durationSeconds.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (completedAt.present) {
+      map['completed_at'] = Variable<DateTime>(completedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('QuizAttemptLogsCompanion(')
+          ..write('id: $id, ')
+          ..write('attemptId: $attemptId, ')
+          ..write('attemptNumber: $attemptNumber, ')
+          ..write('totalQuestions: $totalQuestions, ')
+          ..write('correctAnswers: $correctAnswers, ')
+          ..write('durationSeconds: $durationSeconds, ')
+          ..write('status: $status, ')
+          ..write('completedAt: $completedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -4983,6 +5602,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $QuizAttemptsTable quizAttempts = $QuizAttemptsTable(this);
   late final $QuizAttemptAnswersTable quizAttemptAnswers =
       $QuizAttemptAnswersTable(this);
+  late final $QuizAttemptLogsTable quizAttemptLogs = $QuizAttemptLogsTable(
+    this,
+  );
   late final Index flashcardGroupItemsGroupIdx = Index(
     'flashcard_group_items_group_idx',
     'CREATE INDEX flashcard_group_items_group_idx ON flashcard_group_items (group_id)',
@@ -4998,6 +5620,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final Index quizAttemptAnswersAttemptIdx = Index(
     'quiz_attempt_answers_attempt_idx',
     'CREATE INDEX quiz_attempt_answers_attempt_idx ON quiz_attempt_answers (attempt_id)',
+  );
+  late final Index quizAttemptLogsAttemptIdx = Index(
+    'quiz_attempt_logs_attempt_idx',
+    'CREATE INDEX quiz_attempt_logs_attempt_idx ON quiz_attempt_logs (attempt_id)',
   );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
@@ -5020,10 +5646,12 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     flashcardGroupItems,
     quizAttempts,
     quizAttemptAnswers,
+    quizAttemptLogs,
     flashcardGroupItemsGroupIdx,
     flashcardGroupItemsIdiomIdx,
     quizAttemptsCompletedAtIdx,
     quizAttemptAnswersAttemptIdx,
+    quizAttemptLogsAttemptIdx,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -5313,6 +5941,20 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.update,
       ),
       result: [TableUpdate('quiz_attempt_answers', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'quiz_attempts',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('quiz_attempt_logs', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'quiz_attempts',
+        limitUpdateKind: UpdateKind.update,
+      ),
+      result: [TableUpdate('quiz_attempt_logs', kind: UpdateKind.update)],
     ),
   ]);
 }
@@ -11710,6 +12352,8 @@ typedef $$QuizAttemptsTableCreateCompanionBuilder =
       required int correctAnswers,
       required int durationSeconds,
       Value<DateTime> completedAt,
+      Value<String> status,
+      Value<int> repeatCount,
     });
 typedef $$QuizAttemptsTableUpdateCompanionBuilder =
     QuizAttemptsCompanion Function({
@@ -11718,6 +12362,8 @@ typedef $$QuizAttemptsTableUpdateCompanionBuilder =
       Value<int> correctAnswers,
       Value<int> durationSeconds,
       Value<DateTime> completedAt,
+      Value<String> status,
+      Value<int> repeatCount,
     });
 
 final class $$QuizAttemptsTableReferences
@@ -11739,6 +12385,26 @@ final class $$QuizAttemptsTableReferences
 
     final cache = $_typedResult.readTableOrNull(
       _quizAttemptAnswersRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$QuizAttemptLogsTable, List<QuizAttemptLog>>
+  _quizAttemptLogsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.quizAttemptLogs,
+    aliasName: 'quiz_attempts__id__quiz_attempt_logs__attempt_id',
+  );
+
+  $$QuizAttemptLogsTableProcessedTableManager get quizAttemptLogsRefs {
+    final manager = $$QuizAttemptLogsTableTableManager(
+      $_db,
+      $_db.quizAttemptLogs,
+    ).filter((f) => f.attemptId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _quizAttemptLogsRefsTable($_db),
     );
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
@@ -11780,6 +12446,16 @@ class $$QuizAttemptsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get repeatCount => $composableBuilder(
+    column: $table.repeatCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
   Expression<bool> quizAttemptAnswersRefs(
     Expression<bool> Function($$QuizAttemptAnswersTableFilterComposer f) f,
   ) {
@@ -11796,6 +12472,31 @@ class $$QuizAttemptsTableFilterComposer
           }) => $$QuizAttemptAnswersTableFilterComposer(
             $db: $db,
             $table: $db.quizAttemptAnswers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> quizAttemptLogsRefs(
+    Expression<bool> Function($$QuizAttemptLogsTableFilterComposer f) f,
+  ) {
+    final $$QuizAttemptLogsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.quizAttemptLogs,
+      getReferencedColumn: (t) => t.attemptId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$QuizAttemptLogsTableFilterComposer(
+            $db: $db,
+            $table: $db.quizAttemptLogs,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -11839,6 +12540,16 @@ class $$QuizAttemptsTableOrderingComposer
     column: $table.completedAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get repeatCount => $composableBuilder(
+    column: $table.repeatCount,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$QuizAttemptsTableAnnotationComposer
@@ -11873,6 +12584,14 @@ class $$QuizAttemptsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<int> get repeatCount => $composableBuilder(
+    column: $table.repeatCount,
+    builder: (column) => column,
+  );
+
   Expression<T> quizAttemptAnswersRefs<T extends Object>(
     Expression<T> Function($$QuizAttemptAnswersTableAnnotationComposer a) f,
   ) {
@@ -11898,6 +12617,31 @@ class $$QuizAttemptsTableAnnotationComposer
         );
     return f(composer);
   }
+
+  Expression<T> quizAttemptLogsRefs<T extends Object>(
+    Expression<T> Function($$QuizAttemptLogsTableAnnotationComposer a) f,
+  ) {
+    final $$QuizAttemptLogsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.quizAttemptLogs,
+      getReferencedColumn: (t) => t.attemptId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$QuizAttemptLogsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.quizAttemptLogs,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$QuizAttemptsTableTableManager
@@ -11913,7 +12657,10 @@ class $$QuizAttemptsTableTableManager
           $$QuizAttemptsTableUpdateCompanionBuilder,
           (QuizAttempt, $$QuizAttemptsTableReferences),
           QuizAttempt,
-          PrefetchHooks Function({bool quizAttemptAnswersRefs})
+          PrefetchHooks Function({
+            bool quizAttemptAnswersRefs,
+            bool quizAttemptLogsRefs,
+          })
         > {
   $$QuizAttemptsTableTableManager(_$AppDatabase db, $QuizAttemptsTable table)
     : super(
@@ -11933,12 +12680,16 @@ class $$QuizAttemptsTableTableManager
                 Value<int> correctAnswers = const Value.absent(),
                 Value<int> durationSeconds = const Value.absent(),
                 Value<DateTime> completedAt = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<int> repeatCount = const Value.absent(),
               }) => QuizAttemptsCompanion(
                 id: id,
                 totalQuestions: totalQuestions,
                 correctAnswers: correctAnswers,
                 durationSeconds: durationSeconds,
                 completedAt: completedAt,
+                status: status,
+                repeatCount: repeatCount,
               ),
           createCompanionCallback:
               ({
@@ -11947,12 +12698,16 @@ class $$QuizAttemptsTableTableManager
                 required int correctAnswers,
                 required int durationSeconds,
                 Value<DateTime> completedAt = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<int> repeatCount = const Value.absent(),
               }) => QuizAttemptsCompanion.insert(
                 id: id,
                 totalQuestions: totalQuestions,
                 correctAnswers: correctAnswers,
                 durationSeconds: durationSeconds,
                 completedAt: completedAt,
+                status: status,
+                repeatCount: repeatCount,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -11962,38 +12717,63 @@ class $$QuizAttemptsTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({quizAttemptAnswersRefs = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [
-                if (quizAttemptAnswersRefs) db.quizAttemptAnswers,
-              ],
-              addJoins: null,
-              getPrefetchedDataCallback: (items) async {
-                return [
-                  if (quizAttemptAnswersRefs)
-                    await $_getPrefetchedData<
-                      QuizAttempt,
-                      $QuizAttemptsTable,
-                      QuizAttemptAnswer
-                    >(
-                      currentTable: table,
-                      referencedTable: $$QuizAttemptsTableReferences
-                          ._quizAttemptAnswersRefsTable(db),
-                      managerFromTypedResult: (p0) =>
-                          $$QuizAttemptsTableReferences(
-                            db,
-                            table,
-                            p0,
-                          ).quizAttemptAnswersRefs,
-                      referencedItemsForCurrentItem: (item, referencedItems) =>
-                          referencedItems.where((e) => e.attemptId == item.id),
-                      typedResults: items,
-                    ),
-                ];
+          prefetchHooksCallback:
+              ({quizAttemptAnswersRefs = false, quizAttemptLogsRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (quizAttemptAnswersRefs) db.quizAttemptAnswers,
+                    if (quizAttemptLogsRefs) db.quizAttemptLogs,
+                  ],
+                  addJoins: null,
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (quizAttemptAnswersRefs)
+                        await $_getPrefetchedData<
+                          QuizAttempt,
+                          $QuizAttemptsTable,
+                          QuizAttemptAnswer
+                        >(
+                          currentTable: table,
+                          referencedTable: $$QuizAttemptsTableReferences
+                              ._quizAttemptAnswersRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$QuizAttemptsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).quizAttemptAnswersRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.attemptId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (quizAttemptLogsRefs)
+                        await $_getPrefetchedData<
+                          QuizAttempt,
+                          $QuizAttemptsTable,
+                          QuizAttemptLog
+                        >(
+                          currentTable: table,
+                          referencedTable: $$QuizAttemptsTableReferences
+                              ._quizAttemptLogsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$QuizAttemptsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).quizAttemptLogsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.attemptId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -12010,7 +12790,10 @@ typedef $$QuizAttemptsTableProcessedTableManager =
       $$QuizAttemptsTableUpdateCompanionBuilder,
       (QuizAttempt, $$QuizAttemptsTableReferences),
       QuizAttempt,
-      PrefetchHooks Function({bool quizAttemptAnswersRefs})
+      PrefetchHooks Function({
+        bool quizAttemptAnswersRefs,
+        bool quizAttemptLogsRefs,
+      })
     >;
 typedef $$QuizAttemptAnswersTableCreateCompanionBuilder =
     QuizAttemptAnswersCompanion Function({
@@ -12661,6 +13444,393 @@ typedef $$QuizAttemptAnswersTableProcessedTableManager =
         bool correctIdiomId,
       })
     >;
+typedef $$QuizAttemptLogsTableCreateCompanionBuilder =
+    QuizAttemptLogsCompanion Function({
+      Value<int> id,
+      required int attemptId,
+      required int attemptNumber,
+      required int totalQuestions,
+      required int correctAnswers,
+      required int durationSeconds,
+      Value<String> status,
+      Value<DateTime> completedAt,
+    });
+typedef $$QuizAttemptLogsTableUpdateCompanionBuilder =
+    QuizAttemptLogsCompanion Function({
+      Value<int> id,
+      Value<int> attemptId,
+      Value<int> attemptNumber,
+      Value<int> totalQuestions,
+      Value<int> correctAnswers,
+      Value<int> durationSeconds,
+      Value<String> status,
+      Value<DateTime> completedAt,
+    });
+
+final class $$QuizAttemptLogsTableReferences
+    extends
+        BaseReferences<_$AppDatabase, $QuizAttemptLogsTable, QuizAttemptLog> {
+  $$QuizAttemptLogsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $QuizAttemptsTable _attemptIdTable(_$AppDatabase db) => db.quizAttempts
+      .createAlias('quiz_attempt_logs__attempt_id__quiz_attempts__id');
+
+  $$QuizAttemptsTableProcessedTableManager get attemptId {
+    final $_column = $_itemColumn<int>('attempt_id')!;
+
+    final manager = $$QuizAttemptsTableTableManager(
+      $_db,
+      $_db.quizAttempts,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_attemptIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$QuizAttemptLogsTableFilterComposer
+    extends Composer<_$AppDatabase, $QuizAttemptLogsTable> {
+  $$QuizAttemptLogsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get attemptNumber => $composableBuilder(
+    column: $table.attemptNumber,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get totalQuestions => $composableBuilder(
+    column: $table.totalQuestions,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get correctAnswers => $composableBuilder(
+    column: $table.correctAnswers,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get durationSeconds => $composableBuilder(
+    column: $table.durationSeconds,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get completedAt => $composableBuilder(
+    column: $table.completedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$QuizAttemptsTableFilterComposer get attemptId {
+    final $$QuizAttemptsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.attemptId,
+      referencedTable: $db.quizAttempts,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$QuizAttemptsTableFilterComposer(
+            $db: $db,
+            $table: $db.quizAttempts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$QuizAttemptLogsTableOrderingComposer
+    extends Composer<_$AppDatabase, $QuizAttemptLogsTable> {
+  $$QuizAttemptLogsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get attemptNumber => $composableBuilder(
+    column: $table.attemptNumber,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get totalQuestions => $composableBuilder(
+    column: $table.totalQuestions,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get correctAnswers => $composableBuilder(
+    column: $table.correctAnswers,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get durationSeconds => $composableBuilder(
+    column: $table.durationSeconds,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get completedAt => $composableBuilder(
+    column: $table.completedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$QuizAttemptsTableOrderingComposer get attemptId {
+    final $$QuizAttemptsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.attemptId,
+      referencedTable: $db.quizAttempts,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$QuizAttemptsTableOrderingComposer(
+            $db: $db,
+            $table: $db.quizAttempts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$QuizAttemptLogsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $QuizAttemptLogsTable> {
+  $$QuizAttemptLogsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get attemptNumber => $composableBuilder(
+    column: $table.attemptNumber,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get totalQuestions => $composableBuilder(
+    column: $table.totalQuestions,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get correctAnswers => $composableBuilder(
+    column: $table.correctAnswers,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get durationSeconds => $composableBuilder(
+    column: $table.durationSeconds,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get completedAt => $composableBuilder(
+    column: $table.completedAt,
+    builder: (column) => column,
+  );
+
+  $$QuizAttemptsTableAnnotationComposer get attemptId {
+    final $$QuizAttemptsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.attemptId,
+      referencedTable: $db.quizAttempts,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$QuizAttemptsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.quizAttempts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$QuizAttemptLogsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $QuizAttemptLogsTable,
+          QuizAttemptLog,
+          $$QuizAttemptLogsTableFilterComposer,
+          $$QuizAttemptLogsTableOrderingComposer,
+          $$QuizAttemptLogsTableAnnotationComposer,
+          $$QuizAttemptLogsTableCreateCompanionBuilder,
+          $$QuizAttemptLogsTableUpdateCompanionBuilder,
+          (QuizAttemptLog, $$QuizAttemptLogsTableReferences),
+          QuizAttemptLog,
+          PrefetchHooks Function({bool attemptId})
+        > {
+  $$QuizAttemptLogsTableTableManager(
+    _$AppDatabase db,
+    $QuizAttemptLogsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$QuizAttemptLogsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$QuizAttemptLogsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$QuizAttemptLogsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> attemptId = const Value.absent(),
+                Value<int> attemptNumber = const Value.absent(),
+                Value<int> totalQuestions = const Value.absent(),
+                Value<int> correctAnswers = const Value.absent(),
+                Value<int> durationSeconds = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<DateTime> completedAt = const Value.absent(),
+              }) => QuizAttemptLogsCompanion(
+                id: id,
+                attemptId: attemptId,
+                attemptNumber: attemptNumber,
+                totalQuestions: totalQuestions,
+                correctAnswers: correctAnswers,
+                durationSeconds: durationSeconds,
+                status: status,
+                completedAt: completedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int attemptId,
+                required int attemptNumber,
+                required int totalQuestions,
+                required int correctAnswers,
+                required int durationSeconds,
+                Value<String> status = const Value.absent(),
+                Value<DateTime> completedAt = const Value.absent(),
+              }) => QuizAttemptLogsCompanion.insert(
+                id: id,
+                attemptId: attemptId,
+                attemptNumber: attemptNumber,
+                totalQuestions: totalQuestions,
+                correctAnswers: correctAnswers,
+                durationSeconds: durationSeconds,
+                status: status,
+                completedAt: completedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$QuizAttemptLogsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({attemptId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (attemptId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.attemptId,
+                                referencedTable:
+                                    $$QuizAttemptLogsTableReferences
+                                        ._attemptIdTable(db),
+                                referencedColumn:
+                                    $$QuizAttemptLogsTableReferences
+                                        ._attemptIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$QuizAttemptLogsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $QuizAttemptLogsTable,
+      QuizAttemptLog,
+      $$QuizAttemptLogsTableFilterComposer,
+      $$QuizAttemptLogsTableOrderingComposer,
+      $$QuizAttemptLogsTableAnnotationComposer,
+      $$QuizAttemptLogsTableCreateCompanionBuilder,
+      $$QuizAttemptLogsTableUpdateCompanionBuilder,
+      (QuizAttemptLog, $$QuizAttemptLogsTableReferences),
+      QuizAttemptLog,
+      PrefetchHooks Function({bool attemptId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -12700,4 +13870,6 @@ class $AppDatabaseManager {
       $$QuizAttemptsTableTableManager(_db, _db.quizAttempts);
   $$QuizAttemptAnswersTableTableManager get quizAttemptAnswers =>
       $$QuizAttemptAnswersTableTableManager(_db, _db.quizAttemptAnswers);
+  $$QuizAttemptLogsTableTableManager get quizAttemptLogs =>
+      $$QuizAttemptLogsTableTableManager(_db, _db.quizAttemptLogs);
 }
