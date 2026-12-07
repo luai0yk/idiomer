@@ -5,6 +5,7 @@ import 'package:idiomer/app/l10n/app_localizations.dart';
 import 'package:idiomer/app/routes/app_routes.dart';
 import 'package:idiomer/core/constants/app_icons.dart';
 import 'package:idiomer/core/utils/extensions/context_extension.dart';
+import 'package:idiomer/core/utils/extensions/responsive_size.dart';
 import 'package:idiomer/core/utils/extensions/responsive_values.dart';
 import 'package:idiomer/features/idioms/domain/entities/category_entity.dart';
 import 'package:idiomer/features/idioms/domain/entities/idiom_sort_option.dart';
@@ -229,7 +230,7 @@ class _IdiomsPageState extends State<IdiomsPage> {
         context.spaceM,
         context.spaceXs,
         context.spaceM,
-        context.spaceXl,
+        context.setSize(100),
       ),
       sliver: SliverList.separated(
         itemCount: itemCount,

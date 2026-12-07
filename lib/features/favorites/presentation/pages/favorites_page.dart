@@ -5,6 +5,7 @@ import 'package:idiomer/app/l10n/app_localizations.dart';
 import 'package:idiomer/app/routes/app_routes.dart';
 import 'package:idiomer/core/constants/app_icons.dart';
 import 'package:idiomer/core/utils/extensions/context_extension.dart';
+import 'package:idiomer/core/utils/extensions/responsive_size.dart';
 import 'package:idiomer/core/utils/extensions/responsive_values.dart';
 import 'package:idiomer/core/utils/helpers/ui/dialog_helper.dart';
 import 'package:idiomer/core/utils/helpers/ui/toast_helper.dart';
@@ -258,7 +259,7 @@ class _FavoritesPageState extends State<FavoritesPage> {
         context.spaceM,
         context.spaceXs,
         context.spaceM,
-        context.spaceXl,
+        context.setSize(100),
       ),
       sliver: SliverList.separated(
         itemCount: itemCount,

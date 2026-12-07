@@ -476,6 +476,42 @@ abstract class AppLocalizations {
   /// **'Preparing your English–Arabic idioms library'**
   String get dbSetupSubtitle;
 
+  /// No description provided for @dbSetupBadgeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'English – Arabic Idioms'**
+  String get dbSetupBadgeLabel;
+
+  /// No description provided for @dbSetupOneTimeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'One-time setup for offline access'**
+  String get dbSetupOneTimeNote;
+
+  /// No description provided for @dbStepCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check'**
+  String get dbStepCheck;
+
+  /// No description provided for @dbStepDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get dbStepDownload;
+
+  /// No description provided for @dbStepExtract.
+  ///
+  /// In en, this message translates to:
+  /// **'Extract'**
+  String get dbStepExtract;
+
+  /// No description provided for @dbStepVerify.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify'**
+  String get dbStepVerify;
+
   /// No description provided for @dbChecking.
   ///
   /// In en, this message translates to:

@@ -200,6 +200,24 @@ class AppLocalizationsAr extends AppLocalizations {
   String get dbSetupSubtitle => 'جارٍ تجهيز مكتبة التعابير الإنجليزية والعربية';
 
   @override
+  String get dbSetupBadgeLabel => 'التعابير الإنجليزية والعربية';
+
+  @override
+  String get dbSetupOneTimeNote => 'إعداد لمرة واحدة للاستخدام دون إنترنت';
+
+  @override
+  String get dbStepCheck => 'فحص';
+
+  @override
+  String get dbStepDownload => 'تحميل';
+
+  @override
+  String get dbStepExtract => 'استخراج';
+
+  @override
+  String get dbStepVerify => 'تحقق';
+
+  @override
   String get dbChecking => 'جارٍ التحقق من قاعدة البيانات المحلية...';
 
   @override
@@ -287,10 +305,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get meaningsLabel => 'المعاني';
 
   @override
-  String get exampleLabel => 'مثال';
+  String get exampleLabel => 'المثال';
 
   @override
-  String get examplesLabel => 'أمثلة';
+  String get examplesLabel => 'الأمثلة';
 
   @override
   String get notesLabel => 'ملاحظات';

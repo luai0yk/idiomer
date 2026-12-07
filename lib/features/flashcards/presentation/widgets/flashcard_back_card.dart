@@ -350,9 +350,9 @@ class FlashcardBackCard extends StatelessWidget {
       padding: EdgeInsets.zero,
       child: Stack(
         children: [
-          PositionedDirectional(
+          Positioned(
             bottom: -context.setSize(6),
-            end: context.setSize(10),
+            left: context.setSize(10),
             child: IgnorePointer(
               child: ExcludeSemantics(
                 child: SelectionContainer.disabled(
@@ -365,7 +365,7 @@ class FlashcardBackCard extends StatelessWidget {
                       fontSize: context.setSize(42),
                       fontWeight: FontWeight.w800,
                       height: 1.0,
-                      color: onPrimary.withValues(alpha: 0.08),
+                      color: onPrimary.withValues(alpha: 0.06),
                     ),
                   ),
                 ),
@@ -387,7 +387,9 @@ class FlashcardBackCard extends StatelessWidget {
                         children: [
                           if (onSpeak != null)
                             MyIconButton.ghost(
-                              icon: isSpeaking ? AppIcons.stop : AppIcons.volume,
+                              icon: isSpeaking
+                                  ? AppIcons.stop
+                                  : AppIcons.volume,
                               iconSize: context.iconS,
                               buttonSize: context.setSize(24),
                               iconColor: onPrimary,

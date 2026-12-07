@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:idiomer/core/constants/app_icons.dart';
 import 'package:idiomer/core/utils/extensions/context_extension.dart';
+import 'package:idiomer/core/utils/extensions/responsive_values.dart';
 import 'package:idiomer/shared/widgets/misc/my_bottom_navigation_bar.dart';
 
 class AppShellPage extends StatelessWidget {
@@ -22,6 +23,7 @@ class AppShellPage extends StatelessWidget {
     final colorScheme = context.colorScheme;
 
     return Scaffold(
+      extendBody: true,
       body: navigationShell,
       bottomNavigationBar: MyBottomNavigationBar(
         border: Border(
@@ -29,8 +31,17 @@ class AppShellPage extends StatelessWidget {
             color: colorScheme.outlineVariant.withValues(alpha: 0.4),
           ),
         ),
-        expandItems: true,
+        borderRadius: .directional(
+          topStart: .circular(context.radiusXl),
+          topEnd: .circular(context.radiusXl),
+        ),
+        itemBorderRadius: .circular(context.radiusXl * 0.85),
+        padding: context.insetsAllS,
+        withBlur: false,
         selectedForegroundColor: colorScheme.primary,
+        itemOrientation: .horizontal,
+        displayMode: .showSelectedTitle,
+        itemAnimation: .slide,
         items: [
           MyBottomNavigationBarItem(
             title: l10n.home,

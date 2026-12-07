@@ -164,28 +164,76 @@ class MyBottomNavigationBar extends StatefulWidget {
   State<MyBottomNavigationBar> createState() => _MyBottomNavigationBarState();
 }
 
-class _MyBottomNavigationBarState extends State<MyBottomNavigationBar> {
+class _MyBottomNavigationBarState extends State<MyBottomNavigationBar>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
   late List<GlobalKey> _keys;
   final GlobalKey _rowKey = GlobalKey();
 
-  double _indicatorLeft = 0;
-  double _indicatorTop = 0;
-  double _indicatorWidth = 0;
-  double _indicatorHeight = 0;
-  bool _isInitialized = false;
-  bool _skipNextAnimation = false;
+  late List<double> _itemStartValues;
+  late List<double> _itemCurrentValues;
+
+  Rect? _fromIndicatorRect;
+  Rect? _lastPaintedIndicatorRect;
+  int _layoutVersion = 0;
 
   TextDirection? _lastDirectionality;
   Locale? _lastLocale;
   Size? _lastSize;
 
+  Duration get _animationDuration =>
+      widget.itemAnimation == MyBottomNavigationBarAnimation.none
+      ? Duration.zero
+      : AppDurations.slow;
+
+  Curve get _animationCurve =>
+      widget.itemAnimation == MyBottomNavigationBarAnimation.bounce
+      ? Curves.easeOutBack
+      : Curves.easeOutQuint;
+
   @override
   void initState() {
     super.initState();
-    _keys = List.generate(widget.items.length, (_) => GlobalKey());
-    WidgetsBinding.instance.addPostFrameCallback(
-      (_) => _updateIndicatorPosition(immediate: true),
+    _controller = AnimationController(
+      vsync: this,
+      duration: _animationDuration,
+      value: 1.0,
     );
+    _controller.addListener(_onAnimationTick);
+    _controller.addStatusListener(_onAnimationStatusChanged);
+    _keys = List.generate(widget.items.length, (_) => GlobalKey());
+    _itemStartValues = List.generate(
+      widget.items.length,
+      (i) => i == widget.currentIndex ? 1.0 : 0.0,
+    );
+    _itemCurrentValues = List<double>.from(_itemStartValues);
+  }
+
+  @override
+  void dispose() {
+    _controller.removeListener(_onAnimationTick);
+    _controller.removeStatusListener(_onAnimationStatusChanged);
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _onAnimationTick() {
+    final curvedT = _animationCurve.transform(_controller.value);
+    for (int i = 0; i < _itemCurrentValues.length; i++) {
+      final target = i == widget.currentIndex ? 1.0 : 0.0;
+      _itemCurrentValues[i] = lerpDouble(_itemStartValues[i], target, curvedT)!;
+    }
+  }
+
+  void _onAnimationStatusChanged(AnimationStatus status) {
+    if (status == AnimationStatus.completed) {
+      _fromIndicatorRect = null;
+      for (int i = 0; i < _itemCurrentValues.length; i++) {
+        final target = i == widget.currentIndex ? 1.0 : 0.0;
+        _itemStartValues[i] = target;
+        _itemCurrentValues[i] = target;
+      }
+    }
   }
 
   @override
@@ -207,19 +255,18 @@ class _MyBottomNavigationBarState extends State<MyBottomNavigationBar> {
     _lastSize = currentSize;
 
     if (isDirectionalityChanged || isLocaleChanged || isSizeChanged) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) {
-          _updateIndicatorPosition(immediate: true);
-        }
-      });
+      _layoutVersion++;
+      if (isDirectionalityChanged || isSizeChanged) {
+        _fromIndicatorRect = null;
+      }
     }
   }
 
   @override
   void didUpdateWidget(MyBottomNavigationBar oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.items.length != widget.items.length) {
-      _keys = List.generate(widget.items.length, (_) => GlobalKey());
+    if (oldWidget.itemAnimation != widget.itemAnimation) {
+      _controller.duration = _animationDuration;
     }
 
     final bool itemsCountChanged =
@@ -228,15 +275,12 @@ class _MyBottomNavigationBarState extends State<MyBottomNavigationBar> {
         oldWidget.expandItems != widget.expandItems ||
         oldWidget.displayMode != widget.displayMode ||
         oldWidget.itemOrientation != widget.itemOrientation ||
-        oldWidget.itemHeight != widget.itemHeight;
+        oldWidget.itemHeight != widget.itemHeight ||
+        oldWidget.padding != widget.padding;
     final bool selectionChanged = oldWidget.currentIndex != widget.currentIndex;
-    final bool mayChangeSizeOnSelection =
-        widget.displayMode != MyBottomNavigationBarDisplayMode.both &&
-        widget.displayMode != MyBottomNavigationBarDisplayMode.iconOnly &&
-        widget.displayMode != MyBottomNavigationBarDisplayMode.titleOnly;
 
     bool itemsContentChanged = false;
-    if (oldWidget.items.length == widget.items.length) {
+    if (!itemsCountChanged) {
       for (int i = 0; i < widget.items.length; i++) {
         if (oldWidget.items[i].title != widget.items[i].title) {
           itemsContentChanged = true;
@@ -245,137 +289,97 @@ class _MyBottomNavigationBarState extends State<MyBottomNavigationBar> {
       }
     }
 
-    if (itemsCountChanged || layoutPropsChanged || itemsContentChanged) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) {
-          _updateIndicatorPosition(
-            immediate: itemsContentChanged || layoutPropsChanged,
-          );
-        }
-      });
-    } else if (selectionChanged) {
-      if (!mayChangeSizeOnSelection) {
-        _updateIndicatorPosition();
-      }
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) {
-          _updateIndicatorPosition();
-        }
-      });
+    if (itemsCountChanged) {
+      _keys = List.generate(widget.items.length, (_) => GlobalKey());
+      _itemStartValues = List.generate(
+        widget.items.length,
+        (i) => i == widget.currentIndex ? 1.0 : 0.0,
+      );
+      _itemCurrentValues = List<double>.from(_itemStartValues);
+      _fromIndicatorRect = null;
+      _lastPaintedIndicatorRect = null;
+      _controller.value = 1.0;
+      _layoutVersion++;
+      return;
     }
-  }
 
-  void _updateIndicatorPosition({bool immediate = false}) {
-    if (!mounted) return;
-    if (widget.currentIndex >= 0 && widget.currentIndex < _keys.length) {
-      final keyContext = _keys[widget.currentIndex].currentContext;
-      final rowContext = _rowKey.currentContext;
-      if (keyContext != null && rowContext != null) {
-        final rowBox = rowContext.findRenderObject() as RenderBox?;
-        final itemBox = keyContext.findRenderObject() as RenderBox?;
-        if (rowBox != null &&
-            itemBox != null &&
-            rowBox.attached &&
-            itemBox.attached &&
-            rowBox.hasSize &&
-            itemBox.hasSize) {
-          final offset = itemBox.localToGlobal(Offset.zero, ancestor: rowBox);
-          setState(() {
-            _indicatorLeft = offset.dx;
-            _indicatorTop = offset.dy;
-            _indicatorWidth = itemBox.size.width;
-            _indicatorHeight = itemBox.size.height;
-            _isInitialized = true;
-            _skipNextAnimation = immediate;
-          });
-          if (immediate) {
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (mounted && _skipNextAnimation) {
-                setState(() {
-                  _skipNextAnimation = false;
-                });
-              }
-            });
-          }
-          return;
-        }
+    if (layoutPropsChanged || itemsContentChanged) {
+      _layoutVersion++;
+      if (!_controller.isAnimating) {
+        _fromIndicatorRect = null;
       }
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) {
-          _updateIndicatorPosition(immediate: immediate);
+    }
+
+    if (selectionChanged) {
+      if (widget.itemAnimation == MyBottomNavigationBarAnimation.none) {
+        _fromIndicatorRect = null;
+        for (int i = 0; i < _itemCurrentValues.length; i++) {
+          final target = i == widget.currentIndex ? 1.0 : 0.0;
+          _itemStartValues[i] = target;
+          _itemCurrentValues[i] = target;
         }
-      });
+        _controller.value = 1.0;
+        _layoutVersion++;
+      } else {
+        // Snapshot mid-animation item values and indicator rect so rapid
+        // tab switches continue smoothly from their current visual state.
+        _itemStartValues = List<double>.from(_itemCurrentValues);
+        _fromIndicatorRect = _lastPaintedIndicatorRect;
+        _controller.forward(from: 0.0);
+        _onAnimationTick();
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final colorScheme = context.colorScheme;
+    final textTheme = context.textTheme;
     final isSlidingMode =
         widget.itemAnimation == MyBottomNavigationBarAnimation.bounce ||
         widget.itemAnimation == MyBottomNavigationBarAnimation.slide;
 
-    List<Widget> children = [];
-    for (int i = 0; i < widget.items.length; i++) {
-      // Add a spacer between each item
-      if (i > 0) children.add(SizedBox(width: context.spaceXs));
-      Widget child = _BottomNavItem(
-        item: widget.items[i],
-        isSelected: widget.currentIndex == i,
-        onTap: () => widget.onItemSelected(i),
-        displayMode: widget.displayMode,
-        activeColor:
-            widget.selectedForegroundColor ?? theme.colorScheme.primary,
-        inactiveColor:
-            widget.unselectedForegroundColor ??
-            theme.colorScheme.onSurfaceVariant,
-        activeIconSize:
-            widget.selectedIconSize ??
-            widget.unselectedIconSize ??
-            context.iconL * 0.90,
-        inactiveIconSize: widget.unselectedIconSize ?? context.iconL * 0.90,
-        activeStyle:
-            widget.selectedLabelStyle ??
-            widget.unselectedLabelStyle ??
-            context.textTheme.labelMedium!.copyWith(
-              fontWeight: FontWeight.w600,
-              fontSize: context.setSize(11),
-            ),
-        inactiveStyle:
-            widget.unselectedLabelStyle ??
-            context.textTheme.labelMedium!.copyWith(
-              fontSize: context.setSize(11),
-            ),
-        selectedBackgroundColor: isSlidingMode
-            ? Colors.transparent
-            : (widget.selectedBackgroundColor ??
-                  theme.colorScheme.primary.withValues(alpha: 0.1)),
-        unselectedBackgroundColor:
-            widget.unselectedBackgroundColor ?? Colors.transparent,
-        itemBorder: widget.itemBorder,
-        itemBorderRadius: widget.itemBorderRadius,
-        itemAnimation: widget.itemAnimation,
-        itemOrientation: widget.itemOrientation,
-        itemHeight: widget.itemHeight,
-      );
-
-      if (widget.expandItems) {
-        children.add(Expanded(key: _keys[i], child: child));
-      } else {
-        children.add(KeyedSubtree(key: _keys[i], child: child));
-      }
-    }
+    final activeColor = widget.selectedForegroundColor ?? colorScheme.primary;
+    final inactiveColor =
+        widget.unselectedForegroundColor ?? colorScheme.onSurfaceVariant;
+    final activeIconSize =
+        widget.selectedIconSize ??
+        widget.unselectedIconSize ??
+        context.iconL * 0.90;
+    final inactiveIconSize = widget.unselectedIconSize ?? context.iconL * 0.90;
+    final activeStyle =
+        widget.selectedLabelStyle ??
+        widget.unselectedLabelStyle ??
+        textTheme.labelMedium!.copyWith(
+          fontWeight: FontWeight.w600,
+          fontSize: context.setSize(11),
+        );
+    final inactiveStyle =
+        widget.unselectedLabelStyle ??
+        textTheme.labelMedium!.copyWith(fontSize: context.setSize(11));
 
     final defaultBgColor =
         widget.backgroundColor ??
         theme.bottomNavigationBarTheme.backgroundColor ??
-        theme.colorScheme.surface;
+        colorScheme.surface;
     final bgColor = defaultBgColor.withValues(
       alpha: widget.withBlur ? 0.8 : 1.0,
     );
 
     final borderRadius = widget.borderRadius ?? BorderRadius.zero;
     final hasShadow = (widget.elevation ?? context.elevationNone) > 0;
+    final indicatorDecoration = BoxDecoration(
+      color:
+          widget.selectedBackgroundColor ??
+          colorScheme.primary.withValues(alpha: 0.1),
+      border: widget.itemBorder,
+      borderRadius: widget.itemBorderRadius ?? context.brL,
+    );
+    final targetKey =
+        widget.currentIndex >= 0 && widget.currentIndex < _keys.length
+        ? _keys[widget.currentIndex]
+        : null;
 
     Widget navContainer = Container(
       height: widget.height,
@@ -389,7 +393,14 @@ class _MyBottomNavigationBarState extends State<MyBottomNavigationBar> {
                     : 0.0,
               ),
             ),
-      padding: widget.padding ?? context.insetsAllXs,
+      padding:
+          widget.padding ??
+          (widget.expandItems
+              ? context.insetsAllXs
+              : EdgeInsets.symmetric(
+                  horizontal: context.spaceS,
+                  vertical: context.spaceXs,
+                )),
       decoration: BoxDecoration(
         color: bgColor,
         border: widget.border,
@@ -398,41 +409,73 @@ class _MyBottomNavigationBarState extends State<MyBottomNavigationBar> {
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          if (isSlidingMode && _isInitialized)
-            AnimatedPositioned(
-              left: _indicatorLeft,
-              top: _indicatorTop,
-              width: _indicatorWidth,
-              height: _indicatorHeight,
-              duration: _skipNextAnimation ? Duration.zero : AppDurations.slow,
-              curve:
-                  widget.itemAnimation == MyBottomNavigationBarAnimation.bounce
-                  ? Curves.easeOutBack
-                  : Curves.easeOutQuint,
-              child: Container(
-                decoration: BoxDecoration(
-                  color:
-                      widget.selectedBackgroundColor ??
-                      theme.colorScheme.primary.withValues(alpha: 0.1),
-                  border: widget.itemBorder,
-                  borderRadius: widget.itemBorderRadius ?? context.brL,
+          if (isSlidingMode)
+            Positioned.fill(
+              child: CustomPaint(
+                painter: _IndicatorPainter(
+                  rowKey: _rowKey,
+                  targetKey: targetKey,
+                  animation: _controller,
+                  curve: _animationCurve,
+                  fromRect: _fromIndicatorRect,
+                  decoration: indicatorDecoration,
+                  layoutVersion: _layoutVersion,
+                  onPaintRect: (rect) {
+                    _lastPaintedIndicatorRect = rect;
+                  },
                 ),
               ),
             ),
-          NotificationListener<SizeChangedLayoutNotification>(
-            onNotification: (n) {
-              WidgetsBinding.instance.addPostFrameCallback(
-                (_) => _updateIndicatorPosition(immediate: true),
-              );
-              return true;
-            },
-            child: SizeChangedLayoutNotifier(
-              child: Row(
+          AnimatedBuilder(
+            animation: _controller,
+            builder: (context, _) {
+              final children = <Widget>[];
+              for (int i = 0; i < widget.items.length; i++) {
+                if (widget.expandItems && i > 0) {
+                  children.add(SizedBox(width: context.spaceXs));
+                }
+                final child = _BottomNavItem(
+                  item: widget.items[i],
+                  isSelected: widget.currentIndex == i,
+                  animationValue: _itemCurrentValues[i],
+                  onTap: () => widget.onItemSelected(i),
+                  displayMode: widget.displayMode,
+                  activeColor: activeColor,
+                  inactiveColor: inactiveColor,
+                  activeIconSize: activeIconSize,
+                  inactiveIconSize: inactiveIconSize,
+                  activeStyle: activeStyle,
+                  inactiveStyle: inactiveStyle,
+                  selectedBackgroundColor: isSlidingMode
+                      ? Colors.transparent
+                      : (widget.selectedBackgroundColor ??
+                            colorScheme.primary.withValues(alpha: 0.1)),
+                  unselectedBackgroundColor:
+                      widget.unselectedBackgroundColor ?? Colors.transparent,
+                  itemBorder: isSlidingMode ? null : widget.itemBorder,
+                  itemBorderRadius: widget.itemBorderRadius,
+                  itemAnimation: widget.itemAnimation,
+                  itemOrientation: widget.itemOrientation,
+                  itemHeight: widget.itemHeight,
+                );
+
+                if (widget.expandItems) {
+                  children.add(Expanded(key: _keys[i], child: child));
+                } else {
+                  children.add(KeyedSubtree(key: _keys[i], child: child));
+                }
+              }
+
+              return Row(
                 key: _rowKey,
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                mainAxisAlignment: widget.expandItems
+                    ? MainAxisAlignment.spaceEvenly
+                    : (widget.items.length <= 1
+                          ? MainAxisAlignment.center
+                          : MainAxisAlignment.spaceBetween),
                 children: children,
-              ),
-            ),
+              );
+            },
           ),
         ],
       ),
@@ -473,9 +516,97 @@ class _MyBottomNavigationBarState extends State<MyBottomNavigationBar> {
   }
 }
 
+class _IndicatorPainter extends CustomPainter {
+  final GlobalKey rowKey;
+  final GlobalKey? targetKey;
+  final Animation<double> animation;
+  final Curve curve;
+  final Rect? fromRect;
+  final BoxDecoration decoration;
+  final int layoutVersion;
+  final ValueChanged<Rect> onPaintRect;
+
+  _IndicatorPainter({
+    required this.rowKey,
+    required this.targetKey,
+    required this.animation,
+    required this.curve,
+    required this.fromRect,
+    required this.decoration,
+    required this.layoutVersion,
+    required this.onPaintRect,
+  }) : super(repaint: animation);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rowContext = rowKey.currentContext;
+    final targetContext = targetKey?.currentContext;
+    if (rowContext == null || targetContext == null) return;
+
+    final rowBox = rowContext.findRenderObject() as RenderBox?;
+    final targetBox = targetContext.findRenderObject() as RenderBox?;
+    if (rowBox == null ||
+        targetBox == null ||
+        !rowBox.attached ||
+        !targetBox.attached ||
+        !rowBox.hasSize ||
+        !targetBox.hasSize) {
+      return;
+    }
+
+    final targetOffset = targetBox.localToGlobal(Offset.zero, ancestor: rowBox);
+    final targetRect = targetOffset & targetBox.size;
+
+    final Rect paintRect;
+    final start = fromRect;
+    if (start != null && animation.value < 1.0) {
+      final curvedT = curve.transform(animation.value);
+      final left = lerpDouble(start.left, targetRect.left, curvedT)!;
+      final top = lerpDouble(start.top, targetRect.top, curvedT)!;
+      final width = lerpDouble(
+        start.width,
+        targetRect.width,
+        curvedT,
+      )!.clamp(0.0, double.infinity);
+      final height = lerpDouble(
+        start.height,
+        targetRect.height,
+        curvedT,
+      )!.clamp(0.0, double.infinity);
+      paintRect = Rect.fromLTWH(left, top, width, height);
+    } else {
+      paintRect = targetRect;
+    }
+
+    onPaintRect(paintRect);
+
+    final boxPainter = decoration.createBoxPainter();
+    try {
+      boxPainter.paint(
+        canvas,
+        paintRect.topLeft,
+        ImageConfiguration(size: paintRect.size),
+      );
+    } finally {
+      boxPainter.dispose();
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _IndicatorPainter oldDelegate) {
+    return oldDelegate.targetKey != targetKey ||
+        oldDelegate.fromRect != fromRect ||
+        oldDelegate.decoration != decoration ||
+        oldDelegate.curve != curve ||
+        oldDelegate.layoutVersion != layoutVersion ||
+        oldDelegate.animation != animation;
+  }
+}
+
 class _BottomNavItem extends StatelessWidget {
   final MyBottomNavigationBarItem item;
   final bool isSelected;
+  final double animationValue;
   final VoidCallback onTap;
   final MyBottomNavigationBarDisplayMode displayMode;
   final Color activeColor;
@@ -495,6 +626,7 @@ class _BottomNavItem extends StatelessWidget {
   const _BottomNavItem({
     required this.item,
     required this.isSelected,
+    required this.animationValue,
     required this.onTap,
     required this.displayMode,
     required this.activeColor,
@@ -512,8 +644,84 @@ class _BottomNavItem extends StatelessWidget {
     this.itemHeight,
   });
 
+  double _visibilityFactor({
+    required bool visibleWhenSelected,
+    required bool visibleWhenUnselected,
+    required double t,
+  }) {
+    if (visibleWhenSelected == visibleWhenUnselected) {
+      return visibleWhenSelected ? 1.0 : 0.0;
+    }
+    return visibleWhenSelected ? t : 1.0 - t;
+  }
+
+  Widget _buildAnimatedVisibility({
+    required double factor,
+    required bool isVertical,
+    required AlignmentGeometry alignment,
+    required Widget child,
+  }) {
+    if (factor >= 1.0) return child;
+    return ClipRect(
+      child: Align(
+        alignment: alignment,
+        widthFactor: isVertical ? 1.0 : factor,
+        heightFactor: isVertical ? factor : 1.0,
+        child: Opacity(opacity: factor, child: child),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final t = animationValue;
+    final clampedT = t.clamp(0.0, 1.0);
+    final color = Color.lerp(inactiveColor, activeColor, clampedT)!;
+    final isAnimated = itemAnimation != MyBottomNavigationBarAnimation.none;
+    final isScaleAnimation =
+        itemAnimation == MyBottomNavigationBarAnimation.scale;
+    final isVertical =
+        itemOrientation == MyBottomNavigationBarItemOrientation.vertical;
+
+    final iconFactor = _visibilityFactor(
+      visibleWhenSelected: displayMode.shouldShowIcon(isSelected: true),
+      visibleWhenUnselected: displayMode.shouldShowIcon(isSelected: false),
+      t: clampedT,
+    );
+    final titleFactor = _visibilityFactor(
+      visibleWhenSelected: displayMode.shouldShowTitle(isSelected: true),
+      visibleWhenUnselected: displayMode.shouldShowTitle(isSelected: false),
+      t: clampedT,
+    );
+    final gapFactor = (iconFactor * titleFactor).clamp(0.0, 1.0);
+
+    final showBackground =
+        selectedBackgroundColor != Colors.transparent ||
+        unselectedBackgroundColor != Colors.transparent ||
+        itemBorder != null;
+
+    Widget? background;
+    if (showBackground) {
+      background = Container(
+        decoration: BoxDecoration(
+          color: Color.lerp(
+            unselectedBackgroundColor,
+            selectedBackgroundColor,
+            clampedT,
+          ),
+          border: itemBorder,
+          borderRadius: itemBorderRadius ?? context.brL,
+        ),
+      );
+
+      if (isScaleAnimation) {
+        background = Transform.scale(
+          scale: lerpDouble(0.8, 1.0, clampedT)!,
+          child: Opacity(opacity: clampedT, child: background),
+        );
+      }
+    }
+
     return Tooltip(
       message: item.title,
       child: Material(
@@ -525,164 +733,119 @@ class _BottomNavItem extends StatelessWidget {
               : context.brL,
           splashColor: activeColor.withValues(alpha: 0.12),
           highlightColor: activeColor.withValues(alpha: 0.04),
-          child: TweenAnimationBuilder<double>(
-            tween: Tween<double>(begin: 0.0, end: isSelected ? 1.0 : 0.0),
-            duration: Duration(
-              milliseconds: itemAnimation == MyBottomNavigationBarAnimation.none
-                  ? 0
-                  : 400,
-            ),
-            curve: itemAnimation == MyBottomNavigationBarAnimation.bounce
-                ? Curves.easeOutBack
-                : Curves.easeOutQuint,
-            builder: (context, t, child) {
-              final clampedT = t.clamp(0.0, 1.0);
-              final color = Color.lerp(inactiveColor, activeColor, clampedT)!;
-              final isAnimated =
-                  itemAnimation != MyBottomNavigationBarAnimation.none;
-
-              final isScaleAnimation =
-                  itemAnimation == MyBottomNavigationBarAnimation.scale;
-
-              final showIcon = displayMode.shouldShowIcon(
-                isSelected: isSelected,
-              );
-              final showTitle = displayMode.shouldShowTitle(
-                isSelected: isSelected,
-              );
-              final showBoth = showIcon && showTitle;
-              final isVertical =
-                  itemOrientation ==
-                  MyBottomNavigationBarItemOrientation.vertical;
-
-              Widget background = Container(
-                decoration: BoxDecoration(
-                  color: Color.lerp(
-                    unselectedBackgroundColor,
-                    selectedBackgroundColor,
-                    clampedT,
-                  ),
-                  border: itemBorder,
-                  borderRadius: itemBorderRadius ?? context.brL,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              if (background != null) Positioned.fill(child: background),
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  minHeight:
+                      itemHeight ?? context.setSize(isVertical ? 48.0 : 56.0),
                 ),
-              );
-
-              if (isScaleAnimation) {
-                background = Transform.scale(
-                  scale: lerpDouble(0.8, 1.0, clampedT)!,
-                  child: Opacity(opacity: clampedT, child: background),
-                );
-              }
-
-              return Stack(
-                alignment: Alignment.center,
-                children: [
-                  Positioned.fill(child: background),
-                  ConstrainedBox(
-                    constraints: BoxConstraints(
-                      minHeight:
-                          itemHeight ??
-                          context.setSize(
-                            itemOrientation ==
-                                    MyBottomNavigationBarItemOrientation
-                                        .horizontal
-                                ? 56.0
-                                : 48.0,
-                          ),
-                    ),
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(
-                        vertical: context.spaceS,
-                        horizontal: context.spaceM,
-                      ),
-                      child: Flex(
-                        direction: isVertical ? Axis.vertical : Axis.horizontal,
-                        mainAxisSize: MainAxisSize.min,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          if (showIcon)
-                            Transform.translate(
-                              offset: Offset(
-                                0,
-                                showBoth && isVertical && isAnimated
-                                    ? lerpDouble(0, context.setSize(-3), t)!
-                                    : 0,
-                              ),
-                              child: Transform.scale(
-                                scale:
-                                    itemAnimation ==
-                                        MyBottomNavigationBarAnimation.bounce
-                                    ? lerpDouble(1.0, 1.1, t)!
-                                    : (isScaleAnimation
-                                          ? lerpDouble(1.0, 1.15, clampedT)!
-                                          : 1.0),
-                                child: IconTheme(
-                                  data: IconThemeData(
-                                    color: color,
-                                    size: lerpDouble(
-                                      inactiveIconSize,
-                                      activeIconSize,
-                                      clampedT,
-                                    ),
-                                  ),
-                                  child: item.selectedIcon != null
-                                      ? Stack(
-                                          alignment: Alignment.center,
-                                          children: [
-                                            Opacity(
-                                              opacity: (1.0 - t).clamp(
-                                                0.0,
-                                                1.0,
-                                              ),
-                                              child: item.icon,
-                                            ),
-                                            Opacity(
-                                              opacity: clampedT,
-                                              child: item.selectedIcon!,
-                                            ),
-                                          ],
-                                        )
-                                      : item.icon,
-                                ),
-                              ),
-                            ),
-                          if (showBoth)
-                            SizedBox(
-                              width: !isVertical ? context.spaceS : 0,
-                              height: isVertical ? context.spaceXs : 0,
-                            ),
-                          if (showTitle)
-                            Transform.translate(
-                              offset: Offset(
-                                0,
-                                showBoth && isVertical && isAnimated
-                                    ? lerpDouble(context.setSize(2), 0, t)!
-                                    : 0,
-                              ),
-                              child: Transform.scale(
-                                scale: isScaleAnimation
-                                    ? lerpDouble(1.0, 1.15, clampedT)!
-                                    : 1.0,
-                                child: Text(
-                                  item.title,
-                                  style: TextStyle.lerp(
-                                    inactiveStyle,
-                                    activeStyle,
-                                    clampedT,
-                                  )?.copyWith(color: color),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    vertical: context.spaceS,
+                    horizontal: context.spaceM,
                   ),
-                ],
-              );
-            },
+                  child: Flex(
+                    direction: isVertical ? Axis.vertical : Axis.horizontal,
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      if (iconFactor > 0)
+                        _buildAnimatedVisibility(
+                          factor: iconFactor,
+                          isVertical: isVertical,
+                          alignment: isVertical
+                              ? Alignment.bottomCenter
+                              : AlignmentDirectional.center,
+                          child: Transform.translate(
+                            offset: Offset(
+                              0,
+                              gapFactor > 0 && isVertical && isAnimated
+                                  ? lerpDouble(0, context.setSize(-3), t)! *
+                                        gapFactor
+                                  : 0,
+                            ),
+                            child: Transform.scale(
+                              scale:
+                                  itemAnimation ==
+                                      MyBottomNavigationBarAnimation.bounce
+                                  ? lerpDouble(1.0, 1.1, t)!
+                                  : (isScaleAnimation
+                                        ? lerpDouble(1.0, 1.15, clampedT)!
+                                        : 1.0),
+                              child: IconTheme(
+                                data: IconThemeData(
+                                  color: color,
+                                  size: lerpDouble(
+                                    inactiveIconSize,
+                                    activeIconSize,
+                                    clampedT,
+                                  ),
+                                ),
+                                child: item.selectedIcon != null
+                                    ? Stack(
+                                        alignment: Alignment.center,
+                                        children: [
+                                          Opacity(
+                                            opacity: (1.0 - t).clamp(0.0, 1.0),
+                                            child: item.icon,
+                                          ),
+                                          Opacity(
+                                            opacity: clampedT,
+                                            child: item.selectedIcon!,
+                                          ),
+                                        ],
+                                      )
+                                    : item.icon,
+                              ),
+                            ),
+                          ),
+                        ),
+                      if (gapFactor > 0)
+                        SizedBox(
+                          width: !isVertical ? context.spaceS * gapFactor : 0,
+                          height: isVertical ? context.spaceXs * gapFactor : 0,
+                        ),
+                      if (titleFactor > 0)
+                        _buildAnimatedVisibility(
+                          factor: titleFactor,
+                          isVertical: isVertical,
+                          alignment: isVertical
+                              ? Alignment.topCenter
+                              : AlignmentDirectional.centerStart,
+                          child: Transform.translate(
+                            offset: Offset(
+                              0,
+                              gapFactor > 0 && isVertical && isAnimated
+                                  ? lerpDouble(context.setSize(2), 0, t)! *
+                                        gapFactor
+                                  : 0,
+                            ),
+                            child: Transform.scale(
+                              scale: isScaleAnimation
+                                  ? lerpDouble(1.0, 1.15, clampedT)!
+                                  : 1.0,
+                              child: Text(
+                                item.title,
+                                style: TextStyle.lerp(
+                                  inactiveStyle,
+                                  activeStyle,
+                                  clampedT,
+                                )?.copyWith(color: color),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),

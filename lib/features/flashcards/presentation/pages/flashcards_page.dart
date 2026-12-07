@@ -6,6 +6,7 @@ import 'package:idiomer/app/routes/app_routes.dart';
 import 'package:idiomer/core/constants/app_constants.dart';
 import 'package:idiomer/core/constants/app_icons.dart';
 import 'package:idiomer/core/utils/extensions/context_extension.dart';
+import 'package:idiomer/core/utils/extensions/responsive_size.dart';
 import 'package:idiomer/core/utils/extensions/responsive_values.dart';
 import 'package:idiomer/core/utils/helpers/ui/dialog_helper.dart';
 import 'package:idiomer/core/utils/helpers/ui/toast_helper.dart';
@@ -40,10 +41,13 @@ class FlashcardsPage extends StatelessWidget {
                 state.groups.isNotEmpty,
             builder: (context, hasGroups) {
               if (!hasGroups) return const SizedBox.shrink();
-              return MyFloatingButton(
-                icon: AppIcons.add,
-                tooltip: l10n.newGroup,
-                onPressed: () => _showCreateDialog(context, l10n),
+              return Padding(
+                padding: .only(bottom: context.setSize(70)),
+                child: MyFloatingButton(
+                  icon: AppIcons.add,
+                  tooltip: l10n.newGroup,
+                  onPressed: () => _showCreateDialog(context, l10n),
+                ),
               );
             },
           ),
@@ -114,7 +118,7 @@ class FlashcardsPage extends StatelessWidget {
                 context.spaceM,
                 context.spaceS,
                 context.spaceM,
-                context.spaceXxxl + context.spaceXl,
+                context.setSize(150),
               ),
               itemCount: state.groups.length,
               separatorBuilder: (_, _) => context.verticalSpace(10),

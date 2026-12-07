@@ -296,9 +296,9 @@ class IdiomShareCard extends StatelessWidget {
       padding: EdgeInsets.zero,
       child: Stack(
         children: [
-          PositionedDirectional(
+          Positioned(
             bottom: -context.setSize(6),
-            end: context.setSize(10),
+            left: context.setSize(10),
             child: IgnorePointer(
               child: ExcludeSemantics(
                 child: SelectionContainer.disabled(
@@ -311,7 +311,7 @@ class IdiomShareCard extends StatelessWidget {
                       fontSize: context.setSize(42),
                       fontWeight: FontWeight.w800,
                       height: 1.0,
-                      color: onPrimary.withValues(alpha: 0.08),
+                      color: onPrimary.withValues(alpha: 0.06),
                     ),
                   ),
                 ),

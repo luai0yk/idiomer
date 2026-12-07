@@ -474,6 +474,9 @@ void main() {
         ),
         findsOneWidget,
       );
+      final fabRect = tester.getRect(find.byType(MyFloatingButton));
+      final navBarRect = tester.getRect(find.byType(MyBottomNavigationBar));
+      expect(fabRect.bottom, lessThanOrEqualTo(navBarRect.top));
       expect(
         find.descendant(
           of: find.byType(FlashcardsPage),

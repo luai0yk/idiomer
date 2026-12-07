@@ -5,6 +5,7 @@ import 'package:idiomer/app/l10n/app_localizations.dart';
 import 'package:idiomer/app/routes/app_routes.dart';
 import 'package:idiomer/core/constants/app_icons.dart';
 import 'package:idiomer/core/utils/extensions/context_extension.dart';
+import 'package:idiomer/core/utils/extensions/responsive_size.dart';
 import 'package:idiomer/core/utils/extensions/responsive_values.dart';
 import 'package:idiomer/features/home/presentation/cubit/home_cubit.dart';
 import 'package:idiomer/features/home/presentation/cubit/home_state.dart';
@@ -54,7 +55,7 @@ class HomePage extends StatelessWidget {
           final studyableGroups = state.studyableFlashcardGroups;
 
           return ListView(
-            padding: EdgeInsets.only(bottom: context.spaceXl),
+            padding: EdgeInsets.only(bottom: context.setSize(100)),
             children: [
               HomeWelcomeHeader(
                 greeting: _greetingForHour(DateTime.now().hour, l10n),
@@ -96,6 +97,7 @@ class HomePage extends StatelessWidget {
                   ],
                 ),
               ),
+
               if (studyableGroups.isNotEmpty) ...[
                 context.verticalSpace(4),
                 HomeFlashcardsSection(

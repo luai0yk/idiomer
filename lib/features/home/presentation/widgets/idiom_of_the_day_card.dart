@@ -255,9 +255,9 @@ class IdiomOfTheDayCard extends StatelessWidget {
       padding: EdgeInsets.zero,
       child: Stack(
         children: [
-          PositionedDirectional(
+          Positioned(
             bottom: -context.setSize(6),
-            end: context.setSize(10),
+            left: context.setSize(10),
             child: IgnorePointer(
               child: ExcludeSemantics(
                 child: SelectionContainer.disabled(
@@ -270,7 +270,7 @@ class IdiomOfTheDayCard extends StatelessWidget {
                       fontSize: context.setSize(42),
                       fontWeight: FontWeight.w800,
                       height: 1.0,
-                      color: onPrimary.withValues(alpha: 0.08),
+                      color: onPrimary.withValues(alpha: 0.06),
                     ),
                   ),
                 ),
@@ -344,7 +344,12 @@ class IdiomOfTheDayCard extends StatelessWidget {
           Expanded(
             child: Align(
               alignment: AlignmentDirectional.centerStart,
-              child: _buildBadgePill(context, categoryName, textTheme, onPrimary),
+              child: _buildBadgePill(
+                context,
+                categoryName,
+                textTheme,
+                onPrimary,
+              ),
             ),
           )
         else

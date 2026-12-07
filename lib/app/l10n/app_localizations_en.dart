@@ -201,6 +201,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dbSetupSubtitle => 'Preparing your English–Arabic idioms library';
 
   @override
+  String get dbSetupBadgeLabel => 'English – Arabic Idioms';
+
+  @override
+  String get dbSetupOneTimeNote => 'One-time setup for offline access';
+
+  @override
+  String get dbStepCheck => 'Check';
+
+  @override
+  String get dbStepDownload => 'Download';
+
+  @override
+  String get dbStepExtract => 'Extract';
+
+  @override
+  String get dbStepVerify => 'Verify';
+
+  @override
   String get dbChecking => 'Checking local database...';
 
   @override
