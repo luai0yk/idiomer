@@ -3,7 +3,6 @@ import 'package:idiomer/app/l10n/app_localizations.dart';
 import 'package:idiomer/core/constants/app_durations.dart';
 import 'package:idiomer/core/constants/app_icons.dart';
 import 'package:idiomer/core/utils/extensions/context_extension.dart';
-import 'package:idiomer/core/utils/extensions/responsive_size.dart';
 import 'package:idiomer/core/utils/extensions/responsive_values.dart';
 import 'package:idiomer/features/db_setup/domain/entities/db_setup_progress.dart';
 import 'package:idiomer/features/db_setup/presentation/cubit/db_setup_state.dart';
@@ -82,7 +81,6 @@ class DbSetupProgressSection extends StatelessWidget {
           context.verticalSpace(10),
           MyProgressBar(
             value: hasDeterminateProgress ? progress : null,
-            height: context.setSize(10),
             color: primary,
             backgroundColor: primary.withValues(alpha: 0.14),
           ),

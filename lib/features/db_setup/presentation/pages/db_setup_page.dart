@@ -38,42 +38,12 @@ class _DbSetupPageState extends State<DbSetupPage> {
   Widget build(BuildContext context) {
     final colorScheme = context.colorScheme;
     final l10n = context.l10n;
-    final primary = colorScheme.primary;
-    final tertiary = colorScheme.tertiary;
     final surface = colorScheme.surface;
 
     return Scaffold(
       backgroundColor: surface,
       body: Stack(
         children: [
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            height: context.screenHeight * 0.42,
-            child: IgnorePointer(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    stops: const [0.0, 0.55, 1.0],
-                    colors: [
-                      Color.alphaBlend(
-                        primary.withValues(alpha: 0.16),
-                        surface,
-                      ),
-                      Color.alphaBlend(
-                        tertiary.withValues(alpha: 0.06),
-                        surface,
-                      ),
-                      surface,
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
           SafeArea(
             child: BlocConsumer<DbSetupCubit, DbSetupState>(
               listenWhen: (prev, curr) =>

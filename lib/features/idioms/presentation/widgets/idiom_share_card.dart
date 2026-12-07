@@ -39,48 +39,19 @@ class IdiomShareCard extends StatelessWidget {
 
     final cardWidth = maxWidth ?? context.setSize(360);
     final primary = colorScheme.primary;
-    final tertiary = colorScheme.tertiary;
     final onPrimary = colorScheme.onPrimary;
     final primaryDefinition = idiom.definitions.firstOrNull;
     final primaryExample = idiom.examples.firstOrNull;
     final primaryCategory = idiom.categories.firstOrNull;
 
-    final cardGradient = LinearGradient(
-      begin: AlignmentDirectional.topStart,
-      end: AlignmentDirectional.bottomEnd,
-      stops: const [0.0, 0.65, 1.0],
-      colors: [
-        primary,
-        Color.lerp(primary, tertiary, 0.14) ?? primary,
-        Color.lerp(primary, tertiary, 0.28) ?? primary,
-      ],
-    );
-
     // Keep the captured boundary square-edged (no borderRadius or outer shadow)
     // while clipping the on-screen preview with rounded corners outside it.
     Widget captureContent = Container(
       width: double.infinity,
-      decoration: BoxDecoration(gradient: cardGradient),
+      color: primary,
       child: Stack(
         clipBehavior: Clip.hardEdge,
         children: [
-          PositionedDirectional(
-            top: -context.setSize(38),
-            end: -context.setSize(30),
-            child: Container(
-              width: context.setSize(148),
-              height: context.setSize(148),
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  colors: [
-                    onPrimary.withValues(alpha: 0.14),
-                    onPrimary.withValues(alpha: 0.0),
-                  ],
-                ),
-              ),
-            ),
-          ),
           Positioned(
             top: context.setSize(26),
             left: -context.setSize(12),

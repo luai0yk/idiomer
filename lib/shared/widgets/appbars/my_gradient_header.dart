@@ -34,8 +34,10 @@ class MyGradientHeader extends StatelessWidget {
     final surface = colorScheme.surface;
     final statusBarHeight = MediaQuery.paddingOf(context).top;
 
-    return AnimatedContainer(
-      duration: AppDurations.veryFast,
+    // Use a plain DecoratedBox for the gradient so it updates frame-by-frame
+    // with MaterialApp's AnimatedTheme instead of restarting an implicit
+    // container animation on every theme tick.
+    return DecoratedBox(
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
@@ -47,62 +49,75 @@ class MyGradientHeader extends StatelessWidget {
             surface,
           ],
         ),
-        border: showBottomBorder
-            ? Border(
-                bottom: BorderSide(
-                  color: colorScheme.outlineVariant.withValues(alpha: 0.35),
-                  width: context.setSize(0.5),
-                ),
-              )
-            : null,
       ),
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(
-          context.spaceM,
-          statusBarHeight + context.spaceM,
-          context.spaceM,
-          context.spaceS,
-        ),
-        child: SizedBox(
-          height: context.setSize(40),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              if (withLeading) ...[
-                MyIconButton.ghost(
-                  icon: AppIcons.arrowBack(context),
-                  tooltip: l10n.back,
-                  iconColor: primary,
-                  onPressed: () => Navigator.maybePop(context),
-                ),
-                context.horizontalSpace(12),
-              ],
-              Expanded(
-                child: Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    color: colorScheme.onSurface,
+      child: Stack(
+        children: [
+          Padding(
+            padding: EdgeInsets.fromLTRB(
+              context.spaceM,
+              statusBarHeight + context.spaceM,
+              context.spaceM,
+              context.spaceS,
+            ),
+            child: SizedBox(
+              height: context.setSize(40),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  if (withLeading) ...[
+                    MyIconButton.ghost(
+                      icon: AppIcons.arrowBack(context),
+                      tooltip: l10n.back,
+                      iconColor: primary,
+                      onPressed: () => Navigator.maybePop(context),
+                    ),
+                    context.horizontalSpace(12),
+                  ],
+                  Expanded(
+                    child: Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        color: colorScheme.onSurface,
+                      ),
+                    ),
+                  ),
+                  if (actions.isNotEmpty) ...[
+                    context.horizontalSpace(8),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        for (int i = 0; i < actions.length; i++) ...[
+                          if (i > 0) context.horizontalSpace(4),
+                          actions[i],
+                        ],
+                      ],
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: IgnorePointer(
+              child: AnimatedOpacity(
+                duration: AppDurations.veryFast,
+                opacity: showBottomBorder ? 1.0 : 0.0,
+                child: SizedBox(
+                  height: context.setSize(0.5),
+                  child: ColoredBox(
+                    color: colorScheme.outlineVariant.withValues(alpha: 0.35),
                   ),
                 ),
               ),
-              if (actions.isNotEmpty) ...[
-                context.horizontalSpace(8),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    for (int i = 0; i < actions.length; i++) ...[
-                      if (i > 0) context.horizontalSpace(4),
-                      actions[i],
-                    ],
-                  ],
-                ),
-              ],
-            ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }

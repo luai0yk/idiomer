@@ -351,22 +351,77 @@ void main() {
         ),
       );
 
-      BoxDecoration headerDecoration() {
-        final container = tester.widget<AnimatedContainer>(
+      AnimatedOpacity headerBorderOpacity() {
+        return tester.widget<AnimatedOpacity>(
           find.descendant(
             of: find.byType(MyGradientHeader),
-            matching: find.byType(AnimatedContainer),
+            matching: find.byType(AnimatedOpacity),
           ),
         );
-        return container.decoration! as BoxDecoration;
       }
 
-      expect(headerDecoration().border, isNull);
+      expect(headerBorderOpacity().opacity, 0.0);
 
       await tester.drag(find.byType(ListView), const Offset(0, -150));
       await tester.pumpAndSettle();
 
-      expect(headerDecoration().border, isNotNull);
+      expect(headerBorderOpacity().opacity, 1.0);
+    },
+  );
+
+  testWidgets(
+    'MyGradientHeader updates in sync with MaterialApp theme transition',
+    (tester) async {
+      final lightTheme = const MaterialTheme().light();
+      final darkTheme = const MaterialTheme().dark();
+      final themeMode = ValueNotifier<ThemeMode>(ThemeMode.light);
+      addTearDown(themeMode.dispose);
+
+      await tester.pumpWidget(
+        ValueListenableBuilder<ThemeMode>(
+          valueListenable: themeMode,
+          builder: (context, mode, _) {
+            return MaterialApp(
+              theme: lightTheme,
+              darkTheme: darkTheme,
+              themeMode: mode,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: const Scaffold(
+                body: MyGradientHeader(title: 'Settings', withLeading: true),
+              ),
+            );
+          },
+        ),
+      );
+
+      LinearGradient headerGradient() {
+        final box = tester.widget<DecoratedBox>(
+          find
+              .descendant(
+                of: find.byType(MyGradientHeader),
+                matching: find.byType(DecoratedBox),
+              )
+              .first,
+        );
+        final decoration = box.decoration as BoxDecoration;
+        return decoration.gradient! as LinearGradient;
+      }
+
+      expect(headerGradient().colors.last, lightTheme.colorScheme.surface);
+
+      themeMode.value = ThemeMode.dark;
+      await tester.pump();
+      await tester.pump(kThemeAnimationDuration ~/ 2);
+
+      final scaffoldContext = tester.element(find.byType(Scaffold));
+      expect(
+        headerGradient().colors.last,
+        Theme.of(scaffoldContext).colorScheme.surface,
+      );
+
+      await tester.pump(kThemeAnimationDuration ~/ 2);
+      expect(headerGradient().colors.last, darkTheme.colorScheme.surface);
     },
   );
 }

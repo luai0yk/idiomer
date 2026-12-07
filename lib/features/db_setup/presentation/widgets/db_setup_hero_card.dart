@@ -20,50 +20,14 @@ class DbSetupHeroCard extends StatelessWidget {
     final l10n = context.l10n;
 
     final primary = colorScheme.primary;
-    final tertiary = colorScheme.tertiary;
     final onPrimary = colorScheme.onPrimary;
 
-    final cardGradient = LinearGradient(
-      begin: AlignmentDirectional.topStart,
-      end: AlignmentDirectional.bottomEnd,
-      stops: const [0.0, 0.65, 1.0],
-      colors: [
-        primary,
-        Color.lerp(primary, tertiary, 0.14) ?? primary,
-        Color.lerp(primary, tertiary, 0.28) ?? primary,
-      ],
-    );
-
-    return MyCard.elevated(
-      gradient: cardGradient,
+    return MyCard.filled(
+      color: primary,
       borderRadius: context.brXl,
       padding: EdgeInsets.zero,
-      customShadow: [
-        BoxShadow(
-          color: primary.withValues(alpha: 0.24),
-          blurRadius: context.setSize(22),
-          offset: Offset(0, context.setSize(10)),
-        ),
-      ],
       child: Stack(
         children: [
-          PositionedDirectional(
-            top: -context.setSize(38),
-            end: -context.setSize(30),
-            child: Container(
-              width: context.setSize(148),
-              height: context.setSize(148),
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  colors: [
-                    onPrimary.withValues(alpha: 0.14),
-                    onPrimary.withValues(alpha: 0.0),
-                  ],
-                ),
-              ),
-            ),
-          ),
           Positioned(
             top: context.setSize(22),
             left: -context.setSize(12),
