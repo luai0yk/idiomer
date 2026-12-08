@@ -163,11 +163,13 @@ class FlashcardsPage extends StatelessWidget {
     FlashcardGroupDialog.showCreate(
       context: context,
       categories: cubit.state.categories,
-      onCreate: (name, {fillWithIdioms = false, categoryId}) async {
+      onCreate: (name, {fillWithIdioms = false, categoryId, type, region}) async {
         await cubit.createGroup(
           name,
           fillIdiomCount: fillWithIdioms ? AppConstants.quizQuestionCount : 0,
           fillCategoryId: fillWithIdioms ? categoryId : null,
+          fillType: fillWithIdioms ? type : null,
+          fillRegion: fillWithIdioms ? region : null,
         );
         ToastHelper.show(msg: l10n.groupCreated, status: ToastStatus.success);
       },

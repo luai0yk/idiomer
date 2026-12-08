@@ -4,6 +4,8 @@ import 'package:idiomer/features/flashcards/domain/entities/flashcard_group_enti
 import 'package:idiomer/features/flashcards/domain/repositories/flashcards_repository.dart';
 import 'package:idiomer/features/idioms/domain/entities/idiom_detail_entity.dart';
 import 'package:idiomer/features/idioms/domain/entities/idiom_entity.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_region.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_type.dart';
 
 class FlashcardsRepositoryImpl implements FlashcardsRepository {
   final FlashcardsLocalDataSource _localDataSource;
@@ -35,14 +37,18 @@ class FlashcardsRepositoryImpl implements FlashcardsRepository {
   @override
   Future<FlashcardGroupEntity> createGroup({
     required String name,
-    String? categoryId,
+    int? categoryId,
     int fillIdiomCount = 0,
-    String? fillCategoryId,
+    int? fillCategoryId,
+    IdiomType? fillType,
+    IdiomRegion? fillRegion,
   }) => _localDataSource.createGroup(
     name: name,
     categoryId: categoryId,
     fillIdiomCount: fillIdiomCount,
     fillCategoryId: fillCategoryId,
+    fillType: fillType,
+    fillRegion: fillRegion,
   );
 
   @override
@@ -64,7 +70,7 @@ class FlashcardsRepositoryImpl implements FlashcardsRepository {
   Future<FlashcardAssignmentResult> addIdiomToDefaultCategoryGroup({
     required int idiomId,
     required String groupName,
-    String? categoryId,
+    int? categoryId,
   }) => _localDataSource.addIdiomToDefaultCategoryGroup(
     idiomId: idiomId,
     groupName: groupName,

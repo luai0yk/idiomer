@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:idiomer/app/l10n/app_localizations.dart';
 import 'package:idiomer/app/theme/material_theme.dart';
 import 'package:idiomer/core/constants/app_icons.dart';
 import 'package:idiomer/features/idioms/domain/entities/idiom_entity.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_region.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_type.dart';
 import 'package:idiomer/features/idioms/presentation/widgets/idiom_card.dart';
 
 void main() {
   testWidgets(
-    'IdiomCard renders idiom, translation, highlighted example, and favorite indicator',
+    'IdiomCard renders type/region below example with favorite icon on opposite side and never shows Both',
     (tester) async {
       var tapped = false;
 
@@ -16,12 +19,16 @@ void main() {
         englishText: 'Break a leg',
         arabicText: 'بالتوفيق',
         englishExample: 'Go out there and **break a leg** tonight!',
+        type: IdiomType.slang,
+        region: IdiomRegion.both,
         isFavorite: true,
       );
 
       await tester.pumpWidget(
         MaterialApp(
           theme: const MaterialTheme().light(),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: Padding(
               padding: const EdgeInsets.all(16),
@@ -33,6 +40,8 @@ void main() {
 
       expect(find.text('Break a leg'), findsOneWidget);
       expect(find.text('بالتوفيق'), findsOneWidget);
+      expect(find.text('Slang / US • UK'), findsOneWidget);
+      expect(find.textContaining('Both'), findsNothing);
       expect(find.byIcon(AppIcons.favoriteFilled), findsOneWidget);
       expect(find.byIcon(AppIcons.quoteUp), findsOneWidget);
       expect(
@@ -44,25 +53,39 @@ void main() {
       );
       expect(find.textContaining('**', findRichText: true), findsNothing);
 
+      // Favorite icon sits below the example alongside the metadata row, not in the top title row.
+      final titleY = tester.getTopLeft(find.text('Break a leg')).dy;
+      final exampleY = tester.getBottomLeft(find.byIcon(AppIcons.quoteUp)).dy;
+      final metadataTopLeft = tester.getTopLeft(find.text('Slang / US • UK'));
+      final favTopLeft = tester.getTopLeft(find.byIcon(AppIcons.favoriteFilled));
+      expect(metadataTopLeft.dy, greaterThan(exampleY));
+      expect(favTopLeft.dy, greaterThan(titleY));
+      expect(favTopLeft.dx, greaterThan(metadataTopLeft.dx));
+
       await tester.tap(find.text('Break a leg'));
       await tester.pump();
       expect(tapped, isTrue);
     },
   );
 
-  testWidgets('IdiomCard omits example and favorite icon when absent', (
+  testWidgets('IdiomCard omits example and favorite icon when absent and localizes idiom as مصطلح in Arabic', (
     tester,
   ) async {
     const idiom = IdiomEntity(
       id: 2,
       englishText: 'Hit the sack',
       arabicText: 'يذهب للنوم',
+      type: IdiomType.idiom,
+      region: IdiomRegion.both,
       isFavorite: false,
     );
 
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('ar'),
         theme: const MaterialTheme().light(),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: IdiomCard(idiom: idiom, onTap: () {}),
         ),
@@ -70,6 +93,7 @@ void main() {
     );
 
     expect(find.text('Hit the sack'), findsOneWidget);
+    expect(find.text('مصطلح / أمريكي • بريطاني'), findsOneWidget);
     expect(find.byIcon(AppIcons.favoriteFilled), findsNothing);
     expect(find.byIcon(AppIcons.quoteUp), findsNothing);
   });

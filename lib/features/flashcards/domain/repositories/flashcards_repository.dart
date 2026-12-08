@@ -2,6 +2,8 @@ import 'package:idiomer/features/flashcards/domain/entities/flashcard_assignment
 import 'package:idiomer/features/flashcards/domain/entities/flashcard_group_entity.dart';
 import 'package:idiomer/features/idioms/domain/entities/idiom_detail_entity.dart';
 import 'package:idiomer/features/idioms/domain/entities/idiom_entity.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_region.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_type.dart';
 
 abstract class FlashcardsRepository {
   Stream<List<FlashcardGroupEntity>> watchGroups();
@@ -16,9 +18,11 @@ abstract class FlashcardsRepository {
 
   Future<FlashcardGroupEntity> createGroup({
     required String name,
-    String? categoryId,
+    int? categoryId,
     int fillIdiomCount = 0,
-    String? fillCategoryId,
+    int? fillCategoryId,
+    IdiomType? fillType,
+    IdiomRegion? fillRegion,
   });
 
   Future<void> renameGroup({required int groupId, required String newName});
@@ -32,7 +36,7 @@ abstract class FlashcardsRepository {
   Future<FlashcardAssignmentResult> addIdiomToDefaultCategoryGroup({
     required int idiomId,
     required String groupName,
-    String? categoryId,
+    int? categoryId,
   });
 
   Future<void> moveIdiomToGroup({

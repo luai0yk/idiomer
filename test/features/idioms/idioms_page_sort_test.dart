@@ -10,6 +10,7 @@ import 'package:idiomer/core/database/app_database.dart';
 import 'package:idiomer/core/services/cash/cash_service.dart';
 import 'package:idiomer/features/favorites/presentation/bloc/favorites_bloc.dart';
 import 'package:idiomer/features/favorites/presentation/pages/favorites_page.dart';
+import 'package:idiomer/core/utils/helpers/ui/app_navigator.dart';
 import 'package:idiomer/features/idioms/data/datasources/idioms_local_datasource.dart';
 import 'package:idiomer/features/idioms/data/repositories/idioms_repository_impl.dart';
 import 'package:idiomer/features/idioms/domain/entities/idiom_sort_option.dart';
@@ -20,10 +21,16 @@ import 'package:idiomer/features/idioms/domain/usecases/watch_idioms_usecase.dar
 import 'package:idiomer/features/idioms/presentation/bloc/idioms_bloc.dart';
 import 'package:idiomer/features/idioms/presentation/bloc/idioms_event.dart';
 import 'package:idiomer/features/idioms/presentation/pages/idioms_page.dart';
+import 'package:idiomer/features/idioms/presentation/widgets/explore_header.dart';
 import 'package:idiomer/features/idioms/presentation/widgets/idiom_card.dart';
+import 'package:idiomer/features/idioms/presentation/widgets/idiom_filter_bar.dart';
+import 'package:idiomer/features/idioms/presentation/widgets/idiom_filter_sheet.dart';
 import 'package:idiomer/features/idioms/presentation/widgets/idiom_sort_menu.dart';
+import 'package:idiomer/shared/widgets/buttons/my_button.dart';
 import 'package:idiomer/shared/widgets/buttons/my_popup_menu.dart';
+import 'package:idiomer/shared/widgets/chips/animated_chip.dart';
 import 'package:idiomer/shared/widgets/input/my_text_field.dart';
+import 'package:idiomer/shared/widgets/sheets/my_bottom_sheet.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'idioms_local_datasource_test.dart';
@@ -249,6 +256,204 @@ void main() {
 
       expect(find.byIcon(AppIcons.search), findsOneWidget);
       expect(find.byType(IdiomSortMenu), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'IdiomsPage filters via IdiomFilterSheet, shows count badge on filter icon, and renders removable filter chips next to sort menu',
+    (tester) async {
+      final bloc = IdiomsBloc(
+        watchIdioms: WatchIdiomsUseCase(repository),
+        watchCategories: WatchCategoriesUseCase(repository),
+        toggleFavorite: ToggleFavoriteUseCase(repository),
+      )..add(const IdiomsStarted());
+      addTearDown(bloc.close);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          navigatorKey: AppNavigator.key,
+          theme: const MaterialTheme().light(),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: BlocProvider.value(value: bloc, child: const IdiomsPage()),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(IdiomCard), findsNWidgets(2));
+      expect(
+        find.descendant(
+          of: find.byType(IdiomFilterBar),
+          matching: find.byType(AnimatedChip),
+        ),
+        findsNothing,
+      );
+
+      // Open IdiomFilterSheet and verify Type, Region, and Wrap Categories sections.
+      await tester.tap(find.byIcon(AppIcons.filter));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(IdiomFilterSheet), findsOneWidget);
+      expect(find.text('Filter Idioms'), findsOneWidget);
+      expect(find.text('Type'), findsOneWidget);
+      expect(find.text('Region'), findsOneWidget);
+      expect(find.text('Categories'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(IdiomFilterSheet),
+          matching: find.byType(GridView),
+        ),
+        findsNothing,
+      );
+      expect(
+        find.descendant(
+          of: find.byType(IdiomFilterSheet),
+          matching: find.byType(MyTextField),
+        ),
+        findsNothing,
+      );
+      final sheetWidget = tester.widget<MyBottomSheet>(
+        find.byType(MyBottomSheet),
+      );
+      expect(sheetWidget.openWithMaxHeight, isFalse);
+
+      // Select Slang + US inside the sheet; nothing applies until Apply is tapped.
+      await tester.tap(
+        find.descendant(
+          of: find.byType(IdiomFilterSheet),
+          matching: find.text('Slang'),
+        ),
+      );
+      await tester.tap(
+        find.descendant(
+          of: find.byType(IdiomFilterSheet),
+          matching: find.text('US'),
+        ),
+      );
+      await tester.pump();
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await tester.pumpAndSettle();
+
+      expect(bloc.state.selectedType, isNull);
+      expect(bloc.state.selectedRegion, isNull);
+      expect(find.byType(IdiomCard), findsNWidgets(2));
+
+      // Clear button renders as MyButton and only resets local state before Apply.
+      final clearBtn = tester.widget<MyButton>(
+        find.ancestor(
+          of: find.text('Clear'),
+          matching: find.byType(MyButton),
+        ),
+      );
+      expect(clearBtn.isDisabled, isFalse);
+
+      await tester.tap(find.text('Apply'));
+      await tester.pump();
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await tester.pumpAndSettle();
+
+      // Badge count 2 appears on filter icon inside search field (not chips inside TextField).
+      expect(
+        find.descendant(
+          of: find.byType(ExploreSearchHeader),
+          matching: find.text('2'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byType(ExploreSearchHeader),
+          matching: find.byType(AnimatedChip),
+        ),
+        findsNothing,
+      );
+
+      // Small removable chips appear in horizontal scrollable list next to IdiomSortMenu.
+      expect(
+        find.descendant(
+          of: find.byType(IdiomFilterBar),
+          matching: find.byType(AnimatedChip),
+        ),
+        findsNWidgets(2),
+      );
+      expect(
+        find.descendant(
+          of: find.byType(IdiomFilterBar),
+          matching: find.text('Slang'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byType(IdiomFilterBar),
+          matching: find.text('US'),
+        ),
+        findsOneWidget,
+      );
+
+      var cards = tester.widgetList<IdiomCard>(find.byType(IdiomCard)).toList();
+      expect(cards.map((c) => c.idiom.id).toList(), [2]);
+
+      // Tap the Slang chip next to sort menu to remove it; US remains and badge updates to 1.
+      await tester.tap(
+        find.descendant(
+          of: find.byType(IdiomFilterBar),
+          matching: find.text('Slang'),
+        ),
+      );
+      await tester.pump();
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.descendant(
+          of: find.byType(ExploreSearchHeader),
+          matching: find.text('1'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byType(IdiomFilterBar),
+          matching: find.byType(AnimatedChip),
+        ),
+        findsOneWidget,
+      );
+
+      // Reopen sheet, tap Clear filters then close without tapping Apply -> US filter remains.
+      await tester.tap(find.byIcon(AppIcons.filter));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Clear'));
+      await tester.pumpAndSettle();
+      expect(bloc.state.selectedRegion, isNotNull);
+
+      await tester.tap(
+        find.descendant(
+          of: find.byType(MyBottomSheet),
+          matching: find.byIcon(AppIcons.close),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(bloc.state.selectedRegion, isNotNull);
+
+      // Reopen sheet, tap Clear Filters then tap Apply -> filter clears.
+      await tester.tap(find.byIcon(AppIcons.filter));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Clear'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Apply'));
+      await tester.pump();
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await tester.pumpAndSettle();
+      expect(bloc.state.activeFilterCount, 0);
     },
   );
 }

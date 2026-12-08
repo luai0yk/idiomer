@@ -2,6 +2,8 @@ import 'package:drift/drift.dart';
 import 'package:idiomer/core/database/app_database.dart';
 import 'package:idiomer/core/services/cash/cash_keys.dart';
 import 'package:idiomer/core/services/cash/cash_service.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_region.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_type.dart';
 import 'package:idiomer/features/reminders/data/models/idiom_reminder_settings_model.dart';
 import 'package:idiomer/features/reminders/domain/entities/idiom_reminder_settings.dart';
 import 'package:idiomer/features/reminders/domain/entities/reminder_idiom_item.dart';
@@ -11,7 +13,11 @@ abstract interface class RemindersLocalDataSource {
 
   Future<void> saveReminderSettings(IdiomReminderSettings settings);
 
-  Future<List<ReminderIdiomItem>> getIdiomsForCategory(String categoryId);
+  Future<List<ReminderIdiomItem>> getIdiomsForFilters({
+    int? categoryId,
+    IdiomType? type,
+    IdiomRegion? region,
+  });
 }
 
 class RemindersLocalDataSourceImpl implements RemindersLocalDataSource {
@@ -40,9 +46,11 @@ class RemindersLocalDataSourceImpl implements RemindersLocalDataSource {
   }
 
   @override
-  Future<List<ReminderIdiomItem>> getIdiomsForCategory(
-    String categoryId,
-  ) async {
+  Future<List<ReminderIdiomItem>> getIdiomsForFilters({
+    int? categoryId,
+    IdiomType? type,
+    IdiomRegion? region,
+  }) async {
     final itEn = _db.alias(_db.idiomTranslations, 'r_it_en');
     final itAr = _db.alias(_db.idiomTranslations, 'r_it_ar');
     final defFirst = _db.alias(_db.definitions, 'r_def_first');
@@ -53,12 +61,13 @@ class RemindersLocalDataSourceImpl implements RemindersLocalDataSource {
 
     final query =
         _db.select(_db.idioms).join([
-            innerJoin(
-              _db.idiomCategories,
-              _db.idiomCategories.idiomId.equalsExp(_db.idioms.id) &
-                  _db.idiomCategories.categoryId.equals(categoryId),
-              useColumns: false,
-            ),
+            if (categoryId != null)
+              innerJoin(
+                _db.idiomCategories,
+                _db.idiomCategories.idiomId.equalsExp(_db.idioms.id) &
+                    _db.idiomCategories.categoryId.equals(categoryId),
+                useColumns: false,
+              ),
             leftOuterJoin(
               itEn,
               itEn.idiomId.equalsExp(_db.idioms.id) &
@@ -94,8 +103,15 @@ class RemindersLocalDataSourceImpl implements RemindersLocalDataSource {
               etEn.exampleId.equalsExp(exFirst.id) &
                   etEn.languageCode.equals('en'),
             ),
-          ])
-          ..orderBy([OrderingTerm.asc(_db.idioms.id)]);
+          ]);
+
+    if (type != null) {
+      query.where(_db.idioms.type.equals(type.dbValue));
+    }
+    if (region != null) {
+      query.where(_db.idioms.region.equals(region.dbValue));
+    }
+    query.orderBy([OrderingTerm.asc(_db.idioms.id)]);
 
     final rows = await query.get();
     return rows

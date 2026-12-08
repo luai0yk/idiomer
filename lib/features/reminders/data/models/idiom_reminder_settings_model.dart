@@ -1,10 +1,42 @@
+import 'package:idiomer/features/idioms/domain/entities/idiom_region.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_type.dart';
 import 'package:idiomer/features/reminders/domain/entities/idiom_reminder_settings.dart';
 
 class IdiomReminderSettingsModel {
+  static const Map<String, int> _legacyCategorySlugMap = {
+    'daily_life': 1,
+    'business': 2,
+    'education': 3,
+    'relationships': 4,
+    'emotions': 5,
+    'communication': 6,
+    'success': 7,
+    'failure': 8,
+    'money': 9,
+    'work': 10,
+    'health': 11,
+    'food': 12,
+    'travel': 13,
+    'time': 14,
+    'weather': 15,
+    'animals': 16,
+    'nature': 17,
+    'technology': 18,
+    'decision_making': 19,
+    'personality': 20,
+    'law_crime': 21,
+    'politics': 22,
+    'sports': 23,
+    'love': 24,
+    'luck_fate': 25,
+  };
+
   final bool isEnabled;
-  final String? categoryId;
+  final int? categoryId;
   final String? categoryEnglishName;
   final String? categoryArabicName;
+  final IdiomType? type;
+  final IdiomRegion? region;
   final ReminderCadence cadence;
   final List<ReminderTime> times;
   final List<int> weekdays;
@@ -14,6 +46,8 @@ class IdiomReminderSettingsModel {
     required this.categoryId,
     this.categoryEnglishName,
     this.categoryArabicName,
+    this.type,
+    this.region,
     required this.cadence,
     required this.times,
     required this.weekdays,
@@ -25,6 +59,8 @@ class IdiomReminderSettingsModel {
       categoryId: entity.categoryId,
       categoryEnglishName: entity.categoryEnglishName,
       categoryArabicName: entity.categoryArabicName,
+      type: entity.type,
+      region: entity.region,
       cadence: entity.cadence,
       times: entity.times,
       weekdays: entity.weekdays,
@@ -90,21 +126,55 @@ class IdiomReminderSettingsModel {
               : cadence.defaultWeekdays)
         : const <int>[];
 
-    final rawCategoryId = json['categoryId'] as String?;
-    final categoryId =
-        (rawCategoryId != null && rawCategoryId.trim().isNotEmpty)
-        ? rawCategoryId
-        : null;
+    final categoryId = _parseCategoryId(json['categoryId']);
+    final type = _parseType(json['type']);
+    final region = _parseRegion(json['region']);
 
     return IdiomReminderSettingsModel(
       isEnabled: (json['isEnabled'] as bool?) ?? false,
       categoryId: categoryId,
       categoryEnglishName: json['categoryEnglishName'] as String?,
       categoryArabicName: json['categoryArabicName'] as String?,
+      type: type,
+      region: region,
       cadence: cadence,
       times: resolvedTimes,
       weekdays: resolvedWeekdays,
     );
+  }
+
+  static int? _parseCategoryId(Object? raw) {
+    if (raw is int) return raw >= 1 ? raw : null;
+    if (raw is num) {
+      final value = raw.toInt();
+      return value >= 1 ? value : null;
+    }
+    if (raw is String) {
+      final trimmed = raw.trim();
+      if (trimmed.isEmpty) return null;
+      final parsedInt = int.tryParse(trimmed);
+      if (parsedInt != null) return parsedInt >= 1 ? parsedInt : null;
+      return _legacyCategorySlugMap[trimmed];
+    }
+    return null;
+  }
+
+  static IdiomType? _parseType(Object? raw) {
+    if (raw is! String) return null;
+    final normalized = raw.trim().toLowerCase();
+    for (final value in IdiomType.values) {
+      if (value.dbValue == normalized) return value;
+    }
+    return null;
+  }
+
+  static IdiomRegion? _parseRegion(Object? raw) {
+    if (raw is! String) return null;
+    final normalized = raw.trim().toLowerCase();
+    for (final value in IdiomRegion.values) {
+      if (value.dbValue == normalized) return value;
+    }
+    return null;
   }
 
   Map<String, dynamic> toJson() {
@@ -113,6 +183,8 @@ class IdiomReminderSettingsModel {
       'categoryId': categoryId,
       'categoryEnglishName': categoryEnglishName,
       'categoryArabicName': categoryArabicName,
+      'type': type?.dbValue,
+      'region': region?.dbValue,
       'cadence': cadence.name,
       'times': times
           .map((t) => {'hour': t.hour, 'minute': t.minute})
@@ -127,6 +199,8 @@ class IdiomReminderSettingsModel {
       categoryId: categoryId,
       categoryEnglishName: categoryEnglishName,
       categoryArabicName: categoryArabicName,
+      type: type,
+      region: region,
       cadence: cadence,
       times: times,
       weekdays: weekdays,

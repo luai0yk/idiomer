@@ -8,7 +8,10 @@ import 'package:idiomer/core/utils/helpers/ui/dialog_helper.dart';
 import 'package:idiomer/core/utils/helpers/ui/toast_helper.dart';
 import 'package:idiomer/features/flashcards/data/datasources/flashcards_local_datasource.dart';
 import 'package:idiomer/features/idioms/domain/entities/category_entity.dart';
-import 'package:idiomer/features/idioms/presentation/widgets/select_category_sheet.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_region.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_type.dart';
+import 'package:idiomer/features/idioms/presentation/utils/idiom_metadata_l10n.dart';
+import 'package:idiomer/features/idioms/presentation/widgets/idiom_filter_sheet.dart';
 import 'package:idiomer/shared/widgets/cards/my_card.dart';
 import 'package:idiomer/shared/widgets/dialogs/my_dialog.dart';
 import 'package:idiomer/shared/widgets/input/my_text_field.dart';
@@ -20,7 +23,9 @@ typedef CreateFlashcardGroupCallback =
     Future<void> Function(
       String name, {
       bool fillWithIdioms,
-      String? categoryId,
+      int? categoryId,
+      IdiomType? type,
+      IdiomRegion? region,
     });
 
 /// Reusable dialog for creating or renaming a flashcard group.
@@ -74,7 +79,7 @@ class FlashcardGroupDialog extends StatefulWidget {
         submitLabel: l10n.save,
         statusIcon: AppIcons.edit,
         initialName: currentName,
-        onSubmit: (name, {fillWithIdioms = false, categoryId}) =>
+        onSubmit: (name, {fillWithIdioms = false, categoryId, type, region}) =>
             onRename(name),
       ),
     );
@@ -88,7 +93,9 @@ class _FlashcardGroupDialogState extends State<FlashcardGroupDialog> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   late final TextEditingController _controller;
   bool _fillWithIdioms = false;
-  String? _selectedCategoryId;
+  int? _selectedCategoryId;
+  IdiomType? _selectedType;
+  IdiomRegion? _selectedRegion;
 
   @override
   void initState() {
@@ -111,6 +118,8 @@ class _FlashcardGroupDialogState extends State<FlashcardGroupDialog> {
         _controller.text.trim(),
         fillWithIdioms: widget.showFillOptions && _fillWithIdioms,
         categoryId: _fillWithIdioms ? _selectedCategoryId : null,
+        type: _fillWithIdioms ? _selectedType : null,
+        region: _fillWithIdioms ? _selectedRegion : null,
       );
       if (mounted) {
         DialogHelper.dismiss();
@@ -125,16 +134,24 @@ class _FlashcardGroupDialogState extends State<FlashcardGroupDialog> {
     }
   }
 
-  void _openCategoryPicker() {
+  void _openFilterPicker() {
     FocusScope.of(context).unfocus();
-    SelectCategorySheet.show(
+    IdiomFilterSheet.show(
       context,
       categories: widget.categories,
       selectedCategoryId: _selectedCategoryId,
       includeAllOption: true,
-      onCategorySelected: (categoryId) {
+      showTypeFilter: true,
+      selectedType: _selectedType,
+      showRegionFilter: true,
+      selectedRegion: _selectedRegion,
+      onApply: (categoryId, type, region) {
         if (!mounted) return;
-        setState(() => _selectedCategoryId = categoryId);
+        setState(() {
+          _selectedCategoryId = categoryId;
+          _selectedType = type;
+          _selectedRegion = region;
+        });
       },
     );
   }
@@ -149,8 +166,13 @@ class _FlashcardGroupDialogState extends State<FlashcardGroupDialog> {
         : widget.categories
               .where((c) => c.id == _selectedCategoryId)
               .firstOrNull;
-    final selectedCategoryLabel =
-        selectedCategory?.localizedName(isArabic: isArabic) ??
+    final selectedFilterLabel =
+        idiomFilterSummaryLabel(
+          l10n,
+          type: _selectedType,
+          region: _selectedRegion,
+          categoryName: selectedCategory?.localizedName(isArabic: isArabic),
+        ) ??
         l10n.allCategories;
 
     return MyDialog(
@@ -212,13 +234,13 @@ class _FlashcardGroupDialogState extends State<FlashcardGroupDialog> {
                             borderRadius: context.brL,
                             padding: EdgeInsets.zero,
                             child: MyListTile(
-                              leadingIcon: AppIcons.category,
+                              leadingIcon: AppIcons.filter,
                               title: l10n.reminderCategoryTitle,
-                              subtitle: selectedCategoryLabel,
+                              subtitle: selectedFilterLabel,
                               subtitleColor: colorScheme.primary,
                               trailingIcon: AppIcons.arrowForward(context),
                               borderRadius: context.brL,
-                              onTap: _openCategoryPicker,
+                              onTap: _openFilterPicker,
                             ),
                           ),
                         )

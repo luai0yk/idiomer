@@ -10,6 +10,12 @@ import 'package:idiomer/app/theme/material_theme.dart';
 import 'package:idiomer/core/constants/app_icons.dart';
 import 'package:idiomer/core/services/cash/cash_service.dart';
 import 'package:idiomer/core/utils/helpers/ui/app_navigator.dart';
+import 'package:idiomer/features/idioms/domain/entities/category_entity.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_region.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_type.dart';
+import 'package:idiomer/features/idioms/domain/repositories/idioms_repository.dart';
+import 'package:idiomer/features/idioms/domain/usecases/watch_categories_usecase.dart';
+import 'package:idiomer/features/idioms/presentation/widgets/idiom_filter_sheet.dart';
 import 'package:idiomer/features/quiz/domain/entities/quiz_attempt_entity.dart';
 import 'package:idiomer/features/quiz/domain/entities/quiz_attempt_log_entity.dart';
 import 'package:idiomer/features/quiz/domain/entities/quiz_attempt_review_entity.dart';
@@ -27,8 +33,21 @@ import 'package:idiomer/features/quiz/presentation/pages/quiz_session_page.dart'
 import 'package:idiomer/features/quiz/presentation/widgets/quiz_attempt_history_card.dart';
 import 'package:idiomer/features/quiz/presentation/widgets/quiz_attempts_bottom_sheet.dart';
 import 'package:idiomer/features/quiz/presentation/widgets/quiz_stat_card.dart';
+import 'package:idiomer/shared/widgets/buttons/my_button.dart';
 import 'package:idiomer/shared/widgets/buttons/my_floating_button.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+class _StubIdiomsRepository implements IdiomsRepository {
+  final List<CategoryEntity> categories;
+
+  _StubIdiomsRepository(this.categories);
+
+  @override
+  Stream<List<CategoryEntity>> watchCategories() => Stream.value(categories);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
 
 class _StubQuizRepository implements QuizRepository {
   final StreamController<QuizStatsEntity> _controller =
@@ -417,6 +436,126 @@ void main() {
       expect(capturedArgs, isNotNull);
       expect(capturedArgs!.retryAttemptId, 1);
       expect(capturedArgs!.repeatQuestions, [sampleQuestion]);
+    },
+  );
+
+  testWidgets(
+    'QuizOverviewPage start quiz card starts random quiz on card tap and opens filter sheet on Custom Quiz',
+    (tester) async {
+      final repo = _StubQuizRepository(
+        QuizStatsEntity(
+          totalQuizzes: 1,
+          averagePercentage: 80,
+          attempts: [
+            QuizAttemptEntity(
+              id: 1,
+              totalQuestions: 8,
+              correctAnswers: 6,
+              durationSeconds: 45,
+              completedAt: DateTime(2026, 12, 7, 13, 0),
+            ),
+          ],
+        ),
+      );
+      addTearDown(repo.dispose);
+      final idiomsRepo = _StubIdiomsRepository(const [
+        CategoryEntity(
+          id: 2,
+          displayOrder: 1,
+          englishName: 'Business',
+          arabicName: 'الأعمال',
+        ),
+      ]);
+
+      QuizSessionArgs? capturedArgs;
+      var sessionCount = 0;
+      final router = GoRouter(
+        navigatorKey: AppNavigator.key,
+        initialLocation: AppRoutes.quizOverview,
+        routes: [
+          GoRoute(
+            path: AppRoutes.quizOverview,
+            builder: (_, _) => BlocProvider(
+              create: (_) => QuizOverviewCubit(
+                watchQuizStats: WatchQuizStatsUseCase(repo),
+                deleteQuizAttempt: DeleteQuizAttemptUseCase(repo),
+                clearAllQuizAttempts: ClearAllQuizAttemptsUseCase(repo),
+                getQuizAttemptReview: GetQuizAttemptReviewUseCase(repo),
+                getQuizAttemptLogs: GetQuizAttemptLogsUseCase(repo),
+                watchCategories: WatchCategoriesUseCase(idiomsRepo),
+              )..watchStats(),
+              child: const QuizOverviewPage(),
+            ),
+          ),
+          GoRoute(
+            path: AppRoutes.quizSession,
+            builder: (context, state) {
+              sessionCount++;
+              capturedArgs = state.extra as QuizSessionArgs?;
+              return Scaffold(
+                body: Center(
+                  child: TextButton(
+                    onPressed: () => context.pop(),
+                    child: const Text('Session Target'),
+                  ),
+                ),
+              );
+            },
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+
+      await tester.pumpWidget(
+        MaterialApp.router(
+          theme: const MaterialTheme().light(),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          routerConfig: router,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Start Quiz'), findsOneWidget);
+      expect(find.text('Custom Quiz'), findsOneWidget);
+
+      // Tapping the card / Start Quiz launches a random quiz immediately.
+      await tester.tap(find.text('New Quiz'));
+      await tester.pumpAndSettle();
+      expect(find.byType(IdiomFilterSheet), findsNothing);
+      expect(find.text('Session Target'), findsOneWidget);
+      expect(sessionCount, 1);
+      expect(capturedArgs, isNull);
+
+      // Return to overview and tap Custom Quiz to open the filter sheet.
+      await tester.tap(find.text('Session Target'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Custom Quiz'));
+      await tester.pumpAndSettle();
+      expect(find.byType(IdiomFilterSheet), findsOneWidget);
+      expect(find.text('Choose Quiz Sections'), findsOneWidget);
+      expect(sessionCount, 1);
+
+      await tester.tap(find.text('Slang'));
+      await tester.tap(find.text('US'));
+      await tester.tap(find.text('Business'));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(IdiomFilterSheet),
+          matching: find.widgetWithText(MyButton, 'Start Quiz'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Session Target'), findsOneWidget);
+      expect(sessionCount, 2);
+      expect(capturedArgs, isNotNull);
+      expect(capturedArgs!.type, IdiomType.slang);
+      expect(capturedArgs!.region, IdiomRegion.us);
+      expect(capturedArgs!.categoryId, 2);
+      expect(capturedArgs!.title, 'Slang • US • Business');
     },
   );
 }

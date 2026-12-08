@@ -11,6 +11,8 @@ import 'package:idiomer/features/flashcards/domain/usecases/watch_flashcard_grou
 import 'package:idiomer/features/flashcards/domain/usecases/watch_groups_for_idiom_usecase.dart';
 import 'package:idiomer/features/idioms/domain/entities/category_entity.dart';
 import 'package:idiomer/features/idioms/domain/entities/idiom_detail_entity.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_region.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_type.dart';
 import 'package:idiomer/features/idioms/domain/usecases/toggle_favorite_usecase.dart';
 import 'package:idiomer/features/idioms/domain/usecases/watch_categories_usecase.dart';
 import 'package:idiomer/features/idioms/domain/usecases/watch_idiom_detail_usecase.dart';
@@ -115,7 +117,7 @@ class IdiomDetailCubit extends Cubit<IdiomDetailState> {
 
   Future<FlashcardAssignmentResult?> saveToDefaultFlashcardGroup({
     required String groupName,
-    String? categoryId,
+    int? categoryId,
   }) async {
     final idiomId = _currentIdiomId;
     if (idiomId == null) return null;
@@ -143,7 +145,9 @@ class IdiomDetailCubit extends Cubit<IdiomDetailState> {
     required int fromGroupId,
     required String newGroupName,
     int fillIdiomCount = 0,
-    String? fillCategoryId,
+    int? fillCategoryId,
+    IdiomType? fillType,
+    IdiomRegion? fillRegion,
   }) async {
     final idiomId = _currentIdiomId;
     if (idiomId == null) return null;
@@ -151,6 +155,8 @@ class IdiomDetailCubit extends Cubit<IdiomDetailState> {
       name: newGroupName,
       fillIdiomCount: fillIdiomCount,
       fillCategoryId: fillCategoryId,
+      fillType: fillType,
+      fillRegion: fillRegion,
     );
     await _moveIdiomToGroup(
       idiomId: idiomId,

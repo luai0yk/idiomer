@@ -8,7 +8,7 @@ class FlashcardGroups extends Table {
   TextColumn get name => text().withLength(min: 1, max: 100).unique()();
 
   /// Optional link to the idiom category that auto-created this group.
-  TextColumn get categoryId => text().nullable().references(
+  IntColumn get categoryId => integer().nullable().references(
     Categories,
     #id,
     onDelete: KeyAction.setNull,

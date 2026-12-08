@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:idiomer/core/database/app_database.dart';
 import 'package:idiomer/core/services/cash/cash_service.dart';
 import 'package:idiomer/core/services/notifications/notification_service.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_region.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_type.dart';
 import 'package:idiomer/features/reminders/data/datasources/reminders_local_datasource.dart';
 import 'package:idiomer/features/reminders/data/models/idiom_reminder_settings_model.dart';
 import 'package:idiomer/features/reminders/data/repositories/reminders_repository_impl.dart';
@@ -22,7 +24,9 @@ void main() {
     test('serializes and deserializes all cadence variants', () {
       const settings = IdiomReminderSettings(
         isEnabled: true,
-        categoryId: 'business',
+        categoryId: 2,
+        type: IdiomType.slang,
+        region: IdiomRegion.us,
         cadence: ReminderCadence.weeklyThreeTimes,
         times: [ReminderTime(hour: 18, minute: 30)],
         weekdays: [DateTime.monday, DateTime.wednesday, DateTime.friday],
@@ -32,6 +36,16 @@ void main() {
       final decoded = IdiomReminderSettingsModel.fromJson(json).toEntity();
 
       expect(decoded, settings);
+    });
+
+    test('migrates legacy string category slugs to integer IDs', () {
+      final decoded = IdiomReminderSettingsModel.fromJson({
+        'isEnabled': true,
+        'categoryId': 'business',
+        'cadence': 'dailyOnce',
+      }).toEntity();
+
+      expect(decoded.categoryId, 2);
     });
 
     test('falls back safely when stored JSON has invalid times or counts', () {
@@ -57,7 +71,7 @@ void main() {
       final now = DateTime(2026, 3, 2, 10, 0);
       const settings = IdiomReminderSettings(
         isEnabled: true,
-        categoryId: 'business',
+        categoryId: 2,
         cadence: ReminderCadence.dailyOnce,
         times: [ReminderTime(hour: 9, minute: 0)],
       );
@@ -79,7 +93,7 @@ void main() {
       final now = DateTime(2026, 3, 2, 10, 0);
       const settings = IdiomReminderSettings(
         isEnabled: true,
-        categoryId: 'business',
+        categoryId: 2,
         cadence: ReminderCadence.dailyTwice,
         times: [
           ReminderTime(hour: 20, minute: 30),
@@ -106,7 +120,7 @@ void main() {
       final now = DateTime(2026, 3, 2, 8, 0);
       const settings = IdiomReminderSettings(
         isEnabled: true,
-        categoryId: 'business',
+        categoryId: 2,
         cadence: ReminderCadence.weeklyThreeTimes,
         times: [ReminderTime(hour: 9, minute: 0)],
         weekdays: [DateTime.monday, DateTime.wednesday, DateTime.friday],
@@ -176,26 +190,66 @@ void main() {
       await db.close();
     });
 
-    test('filters idioms strictly by chosen category', () async {
-      final businessIdioms = await localDataSource.getIdiomsForCategory(
-        'business',
+    test('filters idioms by category, type, and region combinations', () async {
+      final businessIdioms = await localDataSource.getIdiomsForFilters(
+        categoryId: 2,
       );
-      final dailyIdioms = await localDataSource.getIdiomsForCategory(
-        'daily_life',
+      final dailyIdioms = await localDataSource.getIdiomsForFilters(
+        categoryId: 1,
+      );
+      final slangIdioms = await localDataSource.getIdiomsForFilters(
+        type: IdiomType.slang,
+      );
+      final ukIdioms = await localDataSource.getIdiomsForFilters(
+        region: IdiomRegion.uk,
       );
 
       expect(businessIdioms.map((e) => e.englishText), ['Call it a day']);
       expect(dailyIdioms.map((e) => e.englishText), ['Break the ice']);
+      expect(slangIdioms.map((e) => e.englishText), ['Call it a day']);
+      expect(ukIdioms, isEmpty);
       expect(
         dailyIdioms.first.englishMeaning,
         'To start a friendly conversation and relieve tension.',
       );
     });
 
+    test('schedules notifications using type/region filter without category', () async {
+      const settings = IdiomReminderSettings(
+        isEnabled: true,
+        type: IdiomType.slang,
+        region: IdiomRegion.us,
+        cadence: ReminderCadence.dailyOnce,
+        times: [ReminderTime(hour: 9, minute: 0)],
+      );
+
+      final outcome = await repository.applyReminderSettings(
+        settings,
+        showTranslation: true,
+        channelName: 'Idiom Reminders',
+        channelDescription: 'Scheduled reminders',
+        now: DateTime(2026, 3, 2, 8, 0),
+      );
+
+      expect(outcome, ReminderScheduleOutcome.scheduled);
+      expect(repository.getReminderSettings(), settings);
+      verify(
+        () => notificationService.scheduleNotification(
+          id: any(named: 'id'),
+          title: 'Call it a day',
+          body: 'ينهي العمل لهذا اليوم\nTo stop working for the rest of the day.',
+          scheduledAt: any(named: 'scheduledAt'),
+          channelName: 'Idiom Reminders',
+          channelDescription: 'Scheduled reminders',
+          payload: '2',
+        ),
+      ).called(RemindersRepositoryImpl.maxScheduledNotifications);
+    });
+
     test('schedules notifications only for chosen category and persists config', () async {
       const settings = IdiomReminderSettings(
         isEnabled: true,
-        categoryId: 'daily_life',
+        categoryId: 1,
         cadence: ReminderCadence.dailyOnce,
         times: [ReminderTime(hour: 9, minute: 0)],
       );
@@ -239,7 +293,7 @@ void main() {
 
       const settings = IdiomReminderSettings(
         isEnabled: true,
-        categoryId: 'daily_life',
+        categoryId: 1,
         cadence: ReminderCadence.dailyOnce,
         times: [ReminderTime(hour: 9, minute: 0)],
       );
@@ -269,7 +323,7 @@ void main() {
     test('disabling reminder saves disabled state and cancels pending range', () async {
       const disabled = IdiomReminderSettings(
         isEnabled: false,
-        categoryId: 'business',
+        categoryId: 2,
       );
 
       final outcome = await repository.applyReminderSettings(

@@ -43,6 +43,9 @@ class IdiomsBloc extends Bloc<IdiomsEvent, IdiomsState> {
       transformer: _debounce(const Duration(milliseconds: 250)),
     );
     on<IdiomsCategorySelected>(_onCategorySelected);
+    on<IdiomsTypeSelected>(_onTypeSelected);
+    on<IdiomsRegionSelected>(_onRegionSelected);
+    on<IdiomsFiltersApplied>(_onFiltersApplied);
     on<IdiomsSortChanged>(_onSortChanged);
     on<IdiomsLoadMoreRequested>(_onLoadMoreRequested);
     on<IdiomsFavoriteToggled>(_onFavoriteToggled);
@@ -61,6 +64,8 @@ class IdiomsBloc extends Bloc<IdiomsEvent, IdiomsState> {
       state.copyWith(
         status: IdiomsStatus.loading,
         selectedCategoryId: event.categoryId,
+        selectedType: event.type,
+        selectedRegion: event.region,
         errorMessage: null,
       ),
     );
@@ -100,6 +105,58 @@ class IdiomsBloc extends Bloc<IdiomsEvent, IdiomsState> {
     emit(
       state.copyWith(
         selectedCategoryId: nextCategory,
+        isLoadingMore: false,
+        isApplyingFilter: true,
+        errorMessage: null,
+      ),
+    );
+    await _subscribeIdioms();
+  }
+
+  Future<void> _onTypeSelected(
+    IdiomsTypeSelected event,
+    Emitter<IdiomsState> emit,
+  ) async {
+    if (event.type == state.selectedType) return;
+    _currentLimit = pageSize;
+    emit(
+      state.copyWith(
+        selectedType: event.type,
+        isLoadingMore: false,
+        isApplyingFilter: true,
+        errorMessage: null,
+      ),
+    );
+    await _subscribeIdioms();
+  }
+
+  Future<void> _onRegionSelected(
+    IdiomsRegionSelected event,
+    Emitter<IdiomsState> emit,
+  ) async {
+    if (event.region == state.selectedRegion) return;
+    _currentLimit = pageSize;
+    emit(
+      state.copyWith(
+        selectedRegion: event.region,
+        isLoadingMore: false,
+        isApplyingFilter: true,
+        errorMessage: null,
+      ),
+    );
+    await _subscribeIdioms();
+  }
+
+  Future<void> _onFiltersApplied(
+    IdiomsFiltersApplied event,
+    Emitter<IdiomsState> emit,
+  ) async {
+    _currentLimit = pageSize;
+    emit(
+      state.copyWith(
+        selectedCategoryId: event.categoryId,
+        selectedType: event.type,
+        selectedRegion: event.region,
         isLoadingMore: false,
         isApplyingFilter: true,
         errorMessage: null,
@@ -166,6 +223,8 @@ class IdiomsBloc extends Bloc<IdiomsEvent, IdiomsState> {
       state.copyWith(
         query: '',
         selectedCategoryId: null,
+        selectedType: null,
+        selectedRegion: null,
         isLoadingMore: false,
         isApplyingFilter: true,
         errorMessage: null,
@@ -231,6 +290,8 @@ class IdiomsBloc extends Bloc<IdiomsEvent, IdiomsState> {
         _watchIdioms(
           query: state.query,
           categoryId: state.selectedCategoryId,
+          type: state.selectedType,
+          region: state.selectedRegion,
           limit: _currentLimit + 1,
           favoritesOnly: _favoritesOnly,
           sortOption: state.sortOption,

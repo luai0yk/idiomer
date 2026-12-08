@@ -8,6 +8,7 @@ import 'package:idiomer/core/utils/extensions/responsive_size.dart';
 import 'package:idiomer/core/utils/extensions/responsive_values.dart';
 import 'package:idiomer/core/utils/helpers/settings_helper.dart';
 import 'package:idiomer/features/idioms/domain/entities/idiom_detail_entity.dart';
+import 'package:idiomer/features/idioms/presentation/utils/idiom_metadata_l10n.dart';
 import 'package:idiomer/shared/widgets/cards/my_card.dart';
 import 'package:idiomer/shared/widgets/images/my_image.dart';
 import 'package:idiomer/shared/widgets/misc/my_icon.dart';
@@ -84,6 +85,7 @@ class IdiomShareCard extends StatelessWidget {
               children: [
                 _buildHeader(
                   context,
+                  l10n,
                   textTheme,
                   onPrimary,
                   primaryCategory?.localizedName(isArabic: isArabic),
@@ -191,6 +193,7 @@ class IdiomShareCard extends StatelessWidget {
 
   Widget _buildHeader(
     BuildContext context,
+    AppLocalizations l10n,
     TextTheme textTheme,
     Color onPrimary,
     String? categoryName,
@@ -200,6 +203,7 @@ class IdiomShareCard extends StatelessWidget {
     final pillHeight = context.setSize(26);
     final pillWidth = pillHeight * 3;
     final assetSize = pillHeight * 4;
+    final metadataLabel = idiomTypeRegionLabel(l10n, idiom.type, idiom.region);
 
     return Row(
       children: [
@@ -223,26 +227,48 @@ class IdiomShareCard extends StatelessWidget {
             ),
           ),
         ),
-        const Spacer(),
-        if (categoryName != null)
-          MyCard.filled(
-            color: onPrimary.withValues(alpha: 0.14),
-            borderRadius: context.brCircular,
-            padding: EdgeInsets.symmetric(
-              horizontal: context.spaceS,
-              vertical: context.spaceXs,
-            ),
-            child: Text(
-              categoryName,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: textTheme.labelSmall?.copyWith(
-                color: onPrimary.withValues(alpha: 0.95),
-                fontWeight: FontWeight.w600,
-              ),
+        context.horizontalSpace(8),
+        Expanded(
+          child: Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: Wrap(
+              spacing: context.spaceXs,
+              runSpacing: context.spaceXs,
+              alignment: WrapAlignment.end,
+              children: [
+                _buildHeaderPill(context, metadataLabel, textTheme, onPrimary),
+                if (categoryName != null)
+                  _buildHeaderPill(context, categoryName, textTheme, onPrimary),
+              ],
             ),
           ),
+        ),
       ],
+    );
+  }
+
+  Widget _buildHeaderPill(
+    BuildContext context,
+    String label,
+    TextTheme textTheme,
+    Color onPrimary,
+  ) {
+    return MyCard.filled(
+      color: onPrimary.withValues(alpha: 0.14),
+      borderRadius: context.brCircular,
+      padding: EdgeInsets.symmetric(
+        horizontal: context.spaceS,
+        vertical: context.spaceXs,
+      ),
+      child: Text(
+        label,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: textTheme.labelSmall?.copyWith(
+          color: onPrimary.withValues(alpha: 0.95),
+          fontWeight: FontWeight.w600,
+        ),
+      ),
     );
   }
 

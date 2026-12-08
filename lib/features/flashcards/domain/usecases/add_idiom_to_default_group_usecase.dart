@@ -9,7 +9,7 @@ class AddIdiomToDefaultGroupUseCase {
   Future<FlashcardAssignmentResult> call({
     required int idiomId,
     required String groupName,
-    String? categoryId,
+    int? categoryId,
   }) => _repository.addIdiomToDefaultCategoryGroup(
     idiomId: idiomId,
     groupName: groupName,

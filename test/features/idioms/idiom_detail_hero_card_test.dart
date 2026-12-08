@@ -20,7 +20,7 @@ void main() {
         arabicText: 'يفشي السر',
         categories: [
           CategoryEntity(
-            id: 'secrets',
+            id: 1,
             displayOrder: 1,
             englishName: 'Secrets',
             arabicName: 'الأسرار',
@@ -51,6 +51,8 @@ void main() {
       expect(find.text('Spill the beans'), findsOneWidget);
       expect(find.text('يفشي السر'), findsOneWidget);
       expect(find.text('Secrets'), findsOneWidget);
+      expect(find.text('Idiom / US • UK'), findsOneWidget);
+      expect(find.textContaining('Both'), findsNothing);
       expect(find.byType(Divider), findsNothing);
       expect(find.byIcon(AppIcons.quoteUp), findsOneWidget);
       expect(find.byIcon(AppIcons.quoteDown), findsOneWidget);

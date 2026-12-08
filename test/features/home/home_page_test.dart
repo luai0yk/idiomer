@@ -16,20 +16,24 @@ import 'package:idiomer/features/home/presentation/cubit/home_cubit.dart';
 import 'package:idiomer/features/home/presentation/pages/home_page.dart';
 import 'package:idiomer/features/home/presentation/widgets/home_categories_section.dart';
 import 'package:idiomer/features/home/presentation/widgets/home_flashcards_section.dart';
+import 'package:idiomer/features/home/presentation/widgets/home_quiz_card.dart';
 import 'package:idiomer/features/idioms/domain/entities/category_entity.dart';
 import 'package:idiomer/features/idioms/domain/entities/idiom_detail_entity.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_type.dart';
 import 'package:idiomer/features/idioms/domain/repositories/idioms_repository.dart';
 import 'package:idiomer/features/idioms/domain/usecases/toggle_favorite_usecase.dart';
 import 'package:idiomer/features/idioms/domain/usecases/watch_categories_usecase.dart';
 import 'package:idiomer/features/idioms/domain/usecases/watch_idiom_of_the_day_usecase.dart';
 import 'package:idiomer/features/idioms/presentation/widgets/explore_header.dart';
-import 'package:idiomer/features/idioms/presentation/widgets/select_category_sheet.dart';
+import 'package:idiomer/features/idioms/presentation/widgets/idiom_filter_sheet.dart';
 import 'package:idiomer/features/quiz/domain/entities/quiz_stats_entity.dart';
 import 'package:idiomer/features/quiz/domain/repositories/quiz_repository.dart';
 import 'package:idiomer/features/quiz/domain/usecases/watch_quiz_stats_usecase.dart';
+import 'package:idiomer/features/quiz/presentation/pages/quiz_session_page.dart';
 import 'package:idiomer/shared/widgets/appbars/my_gradient_header.dart';
 import 'package:idiomer/shared/widgets/chips/animated_chip.dart';
 import 'package:idiomer/shared/widgets/misc/my_bottom_navigation_bar.dart';
+import 'package:idiomer/shared/widgets/misc/my_icon.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _StubIdiomsRepository implements IdiomsRepository {
@@ -87,13 +91,13 @@ void main() {
 
   const categories = [
     CategoryEntity(
-      id: 'business',
+      id: 2,
       displayOrder: 1,
       englishName: 'Business',
       arabicName: 'الأعمال',
     ),
     CategoryEntity(
-      id: 'daily_life',
+      id: 1,
       displayOrder: 2,
       englishName: 'Daily Life',
       arabicName: 'الحياة اليومية',
@@ -101,7 +105,7 @@ void main() {
   ];
 
   testWidgets(
-    'HomePage hides Continue Studying when no studyable decks exist and shows Browse Categories',
+    'HomePage hides Continue Studying when no studyable decks exist and renders only the 4 type cards without counts',
     (tester) async {
       final idiomsRepo = _StubIdiomsRepository(categories: categories);
       final flashcardsRepo = _StubFlashcardsRepository([
@@ -128,9 +132,38 @@ void main() {
       expect(find.byType(HomeFlashcardsSection), findsNothing);
       expect(find.text('Continue Studying'), findsNothing);
       expect(find.byType(HomeCategoriesSection), findsOneWidget);
-      expect(find.text('Browse Categories'), findsOneWidget);
-      expect(find.widgetWithText(AnimatedChip, 'Business'), findsOneWidget);
-      expect(find.widgetWithText(AnimatedChip, 'Daily Life'), findsOneWidget);
+      expect(find.text('Browse Idioms'), findsNothing);
+      expect(find.text('View All'), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byType(HomeCategoriesSection),
+          matching: find.byType(AnimatedChip),
+        ),
+        findsNothing,
+      );
+      // Only 4 arrow icons exist inside HomeCategoriesSection (no leading badges).
+      expect(
+        find.descendant(
+          of: find.byType(HomeCategoriesSection),
+          matching: find.byType(MyIcon),
+        ),
+        findsNWidgets(4),
+      );
+      expect(find.text('Idioms'), findsOneWidget);
+      expect(find.text('Expressions'), findsOneWidget);
+      expect(find.text('Slang'), findsOneWidget);
+      expect(find.text('Proverbs'), findsOneWidget);
+      expect(find.text('US'), findsNothing);
+      expect(find.text('UK'), findsNothing);
+      expect(find.text('Business'), findsNothing);
+      expect(find.text('Daily Life'), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byType(HomeCategoriesSection),
+          matching: find.textContaining('idioms'),
+        ),
+        findsNothing,
+      );
     },
   );
 
@@ -171,6 +204,19 @@ void main() {
       expect(find.text('Travel Idioms'), findsOneWidget);
       expect(find.text('5 idioms'), findsOneWidget);
       expect(find.text('Empty Deck'), findsNothing);
+
+      final quizBottom = tester.getBottomLeft(find.byType(HomeQuizCard)).dy;
+      final categoriesTop = tester
+          .getTopLeft(find.byType(HomeCategoriesSection))
+          .dy;
+      final categoriesBottom = tester
+          .getBottomLeft(find.byType(HomeCategoriesSection))
+          .dy;
+      final flashcardsTop = tester
+          .getTopLeft(find.byType(HomeFlashcardsSection))
+          .dy;
+      expect(categoriesTop, greaterThan(quizBottom));
+      expect(flashcardsTop, greaterThan(categoriesBottom));
     },
   );
 
@@ -195,47 +241,42 @@ void main() {
   });
 
   testWidgets(
-    'HomePage View All on Browse Categories opens SelectCategorySheet',
+    'HomeCategoriesSection renders plural labels in Arabic and triggers onTapType',
     (tester) async {
-      final idiomsRepo = _StubIdiomsRepository(categories: categories);
-      final flashcardsRepo = _StubFlashcardsRepository(const []);
-      final cubit = HomeCubit(
-        watchIdiomOfTheDay: WatchIdiomOfTheDayUseCase(idiomsRepo),
-        watchQuizStats: WatchQuizStatsUseCase(_StubQuizRepository()),
-        watchFlashcardGroups: WatchFlashcardGroupsUseCase(flashcardsRepo),
-        watchCategories: WatchCategoriesUseCase(idiomsRepo),
-        toggleFavorite: ToggleFavoriteUseCase(idiomsRepo),
-      )..watchHome();
+      IdiomType? tappedType;
 
       await tester.pumpWidget(
         MaterialApp(
-          navigatorKey: AppNavigator.key,
+          locale: const Locale('ar'),
           theme: const MaterialTheme().light(),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: BlocProvider(create: (_) => cubit, child: const HomePage()),
+          home: Scaffold(
+            body: HomeCategoriesSection(
+              onTapType: (type) => tappedType = type,
+            ),
+          ),
         ),
       );
+
+      expect(find.text('مصطلحات'), findsOneWidget);
+      expect(find.text('عبارات'), findsOneWidget);
+      expect(find.text('عامية'), findsOneWidget);
+      expect(find.text('أمثال'), findsOneWidget);
+      expect(find.byType(MyIcon), findsNWidgets(4));
+
+      await tester.tap(find.text('أمثال'));
       await tester.pump();
-      await tester.pump();
-
-      await tester.tap(find.text('View All'));
-      await tester.pumpAndSettle();
-
-      expect(find.byType(SelectCategorySheet), findsOneWidget);
-      expect(find.text('Select Category'), findsOneWidget);
-
-      await tester.tap(find.byIcon(AppIcons.close));
-      await tester.pumpAndSettle();
+      expect(tappedType, IdiomType.proverb);
     },
   );
 
   testWidgets(
-    'ExploreFixedHeader stays fixed above CustomScrollView while ExploreSearchHeader floats below it',
+    'ExploreFixedHeader stays fixed above CustomScrollView while ExploreSearchHeader floats below it and shows filter count badge',
     (tester) async {
       final controller = TextEditingController();
       addTearDown(controller.dispose);
-      String? selectedCategory = 'Business';
+      int filterCount = 2;
 
       await tester.pumpWidget(
         MaterialApp(
@@ -260,13 +301,10 @@ void main() {
                                 ExploreSearchHeader(
                                   searchController: controller,
                                   onSearchChanged: (_) {},
-                                  hasCategories: true,
-                                  hasActiveCategoryFilter:
-                                      selectedCategory != null,
-                                  selectedCategoryName: selectedCategory,
-                                  onClearCategory: () =>
-                                      setState(() => selectedCategory = null),
-                                  onOpenCategorySheet: () {},
+                                  hasFilters: true,
+                                  activeFilterCount: filterCount,
+                                  onOpenFilterSheet: () =>
+                                      setState(() => filterCount = 0),
                                 ),
                                 SliverList.builder(
                                   itemCount: 30,
@@ -289,15 +327,14 @@ void main() {
         ),
       );
 
-      final chipFinder = find.widgetWithText(AnimatedChip, 'Business');
-      expect(chipFinder, findsOneWidget);
+      expect(find.text('2'), findsOneWidget);
       expect(find.text('Explore'), findsOneWidget);
 
-      await tester.tap(chipFinder);
+      await tester.tap(find.byIcon(AppIcons.filter));
       await tester.pumpAndSettle();
 
-      expect(selectedCategory, isNull);
-      expect(find.widgetWithText(AnimatedChip, 'Business'), findsNothing);
+      expect(filterCount, 0);
+      expect(find.text('2'), findsNothing);
 
       // Scroll down: fixed header remains visible while floating search bar scrolls out.
       await tester.timedDrag(
@@ -422,6 +459,63 @@ void main() {
 
       await tester.pump(kThemeAnimationDuration ~/ 2);
       expect(headerGradient().colors.last, darkTheme.colorScheme.surface);
+    },
+  );
+
+  testWidgets(
+    'HomePage first-time quiz starts a random quiz directly for quick start',
+    (tester) async {
+      final idiomsRepo = _StubIdiomsRepository(categories: categories);
+      final flashcardsRepo = _StubFlashcardsRepository(const []);
+      final cubit = HomeCubit(
+        watchIdiomOfTheDay: WatchIdiomOfTheDayUseCase(idiomsRepo),
+        watchQuizStats: WatchQuizStatsUseCase(_StubQuizRepository()),
+        watchFlashcardGroups: WatchFlashcardGroupsUseCase(flashcardsRepo),
+        watchCategories: WatchCategoriesUseCase(idiomsRepo),
+        toggleFavorite: ToggleFavoriteUseCase(idiomsRepo),
+      )..watchHome();
+
+      QuizSessionArgs? capturedArgs;
+      var sessionVisited = false;
+      final router = GoRouter(
+        navigatorKey: AppNavigator.key,
+        initialLocation: AppRoutes.home,
+        routes: [
+          GoRoute(
+            path: AppRoutes.home,
+            builder: (_, _) =>
+                BlocProvider.value(value: cubit, child: const HomePage()),
+          ),
+          GoRoute(
+            path: AppRoutes.quizSession,
+            builder: (_, state) {
+              sessionVisited = true;
+              capturedArgs = state.extra as QuizSessionArgs?;
+              return const Scaffold(body: Text('Session Target'));
+            },
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      addTearDown(cubit.close);
+
+      await tester.pumpWidget(
+        MaterialApp.router(
+          theme: const MaterialTheme().light(),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          routerConfig: router,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Idiom Quiz'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(IdiomFilterSheet), findsNothing);
+      expect(sessionVisited, isTrue);
+      expect(find.text('Session Target'), findsOneWidget);
+      expect(capturedArgs, isNull);
     },
   );
 }

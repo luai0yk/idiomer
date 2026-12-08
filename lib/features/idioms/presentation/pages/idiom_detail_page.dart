@@ -15,8 +15,10 @@ import 'package:idiomer/core/utils/helpers/ui/toast_helper.dart';
 import 'package:idiomer/features/flashcards/domain/entities/flashcard_group_entity.dart';
 import 'package:idiomer/features/flashcards/presentation/widgets/flashcard_group_picker_sheet.dart';
 import 'package:idiomer/features/idioms/domain/entities/idiom_detail_entity.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_region.dart';
 import 'package:idiomer/features/idioms/presentation/cubit/idiom_detail_cubit.dart';
 import 'package:idiomer/features/idioms/presentation/cubit/idiom_detail_state.dart';
+import 'package:idiomer/features/idioms/presentation/utils/idiom_metadata_l10n.dart';
 import 'package:idiomer/features/idioms/presentation/widgets/idiom_detail_header.dart';
 import 'package:idiomer/features/idioms/presentation/widgets/idiom_detail_hero_card.dart';
 import 'package:idiomer/features/idioms/presentation/widgets/idiom_share_sheet.dart';
@@ -194,6 +196,25 @@ class _IdiomDetailPageState extends State<IdiomDetailPage> {
                 l10n.copiedToClipboard,
               ),
             ),
+            if (idiom.variants.isNotEmpty) ...[
+              context.verticalSpace(20),
+              _buildSectionTitle(
+                context,
+                l10n.variantsLabel,
+                AppIcons.idioms,
+                textTheme,
+                colorScheme,
+              ),
+              context.verticalSpace(8),
+              _buildVariantsSection(
+                context,
+                idiom.variants,
+                textTheme,
+                colorScheme,
+                l10n,
+                activeUtteranceId: activeUtteranceId,
+              ),
+            ],
             if (idiom.definitions.isNotEmpty) ...[
               context.verticalSpace(20),
               _buildSectionTitle(
@@ -268,6 +289,90 @@ class _IdiomDetailPageState extends State<IdiomDetailPage> {
     return ValueListenableBuilder<String?>(
       valueListenable: _ttsService!.activeUtteranceId,
       builder: (context, activeId, _) => buildContent(activeId),
+    );
+  }
+
+  Widget _buildVariantsSection(
+    BuildContext context,
+    List<IdiomVariantEntity> variants,
+    TextTheme textTheme,
+    ColorScheme colorScheme,
+    AppLocalizations l10n, {
+    required String? activeUtteranceId,
+  }) {
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: [
+          for (int i = 0; i < variants.length; i++) ...[
+            if (i > 0) context.horizontalSpace(8),
+            _buildVariantChip(
+              context,
+              variants[i],
+              textTheme,
+              colorScheme,
+              l10n,
+              isSpeaking: activeUtteranceId == 'var_${variants[i].id}',
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildVariantChip(
+    BuildContext context,
+    IdiomVariantEntity variant,
+    TextTheme textTheme,
+    ColorScheme colorScheme,
+    AppLocalizations l10n, {
+    required bool isSpeaking,
+  }) {
+    final showRegionTag =
+        variant.region != null && variant.region != IdiomRegion.both;
+
+    return MyCard.bordered(
+      color: isSpeaking
+          ? colorScheme.primaryContainer.withValues(alpha: 0.55)
+          : colorScheme.surfaceContainer,
+      borderColor: isSpeaking
+          ? colorScheme.primary.withValues(alpha: 0.4)
+          : colorScheme.outlineVariant.withValues(alpha: 0.5),
+      borderRadius: context.brL,
+      padding: EdgeInsets.symmetric(
+        horizontal: context.spaceM,
+        vertical: context.spaceS,
+      ),
+      onTap: () {
+        if (_ttsService != null) {
+          _speakText(variant.variantText, utteranceId: 'var_${variant.id}');
+        } else {
+          _copyText(variant.variantText, l10n.copiedToClipboard);
+        }
+      },
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            variant.variantText,
+            textDirection: TextDirection.ltr,
+            style: textTheme.bodyMedium?.copyWith(
+              fontWeight: FontWeight.w600,
+              color: isSpeaking ? colorScheme.primary : colorScheme.onSurface,
+            ),
+          ),
+          if (showRegionTag) ...[
+            context.horizontalSpace(6),
+            Text(
+              idiomRegionLabel(l10n, variant.region!),
+              style: textTheme.labelSmall?.copyWith(
+                color: colorScheme.primary,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+        ],
+      ),
     );
   }
 
@@ -643,7 +748,13 @@ class _IdiomDetailPageState extends State<IdiomDetailPage> {
         );
       },
       onCreateGroupAndSelect:
-          (newGroupName, {fillWithIdioms = false, categoryId}) async {
+          (
+            newGroupName, {
+            fillWithIdioms = false,
+            categoryId,
+            type,
+            region,
+          }) async {
             final created = await cubit.createAndMoveToFlashcardGroup(
               fromGroupId: currentGroup.id,
               newGroupName: newGroupName,
@@ -651,6 +762,8 @@ class _IdiomDetailPageState extends State<IdiomDetailPage> {
                   ? AppConstants.quizQuestionCount
                   : 0,
               fillCategoryId: fillWithIdioms ? categoryId : null,
+              fillType: fillWithIdioms ? type : null,
+              fillRegion: fillWithIdioms ? region : null,
             );
             if (created != null) {
               ToastHelper.show(

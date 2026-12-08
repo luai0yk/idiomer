@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:idiomer/features/idioms/domain/entities/category_entity.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_region.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_type.dart';
 import 'package:idiomer/features/reminders/domain/entities/idiom_reminder_settings.dart';
 
 enum IdiomReminderStatus { loading, ready, saving }
@@ -21,7 +23,9 @@ class IdiomReminderState extends Equatable {
   final IdiomReminderStatus status;
   final List<CategoryEntity> categories;
   final bool isEnabled;
-  final String? categoryId;
+  final int? categoryId;
+  final IdiomType? type;
+  final IdiomRegion? region;
   final ReminderCadence cadence;
   final List<ReminderTime> times;
   final List<int> weekdays;
@@ -34,6 +38,8 @@ class IdiomReminderState extends Equatable {
     this.categories = const [],
     this.isEnabled = false,
     this.categoryId,
+    this.type,
+    this.region,
     this.cadence = ReminderCadence.dailyOnce,
     this.times = const [ReminderTime(hour: 9, minute: 0)],
     this.weekdays = const [],
@@ -42,6 +48,11 @@ class IdiomReminderState extends Equatable {
     this.feedbackId = 0,
   });
 
+  bool get hasFilters =>
+      (categoryId != null && categoryId! >= 1) ||
+      type != null ||
+      region != null;
+
   IdiomReminderSettings toSettings() {
     final category = selectedCategory;
     return IdiomReminderSettings(
@@ -49,6 +60,8 @@ class IdiomReminderState extends Equatable {
       categoryId: categoryId,
       categoryEnglishName: category?.englishName,
       categoryArabicName: category?.arabicName,
+      type: type,
+      region: region,
       cadence: cadence,
       times: times,
       weekdays: weekdays,
@@ -69,6 +82,8 @@ class IdiomReminderState extends Equatable {
     List<CategoryEntity>? categories,
     bool? isEnabled,
     Object? categoryId = _sentinel,
+    Object? type = _sentinel,
+    Object? region = _sentinel,
     ReminderCadence? cadence,
     List<ReminderTime>? times,
     List<int>? weekdays,
@@ -82,7 +97,11 @@ class IdiomReminderState extends Equatable {
       isEnabled: isEnabled ?? this.isEnabled,
       categoryId: identical(categoryId, _sentinel)
           ? this.categoryId
-          : categoryId as String?,
+          : categoryId as int?,
+      type: identical(type, _sentinel) ? this.type : type as IdiomType?,
+      region: identical(region, _sentinel)
+          ? this.region
+          : region as IdiomRegion?,
       cadence: cadence ?? this.cadence,
       times: times ?? this.times,
       weekdays: weekdays ?? this.weekdays,
@@ -100,6 +119,8 @@ class IdiomReminderState extends Equatable {
     categories,
     isEnabled,
     categoryId,
+    type,
+    region,
     cadence,
     times,
     weekdays,

@@ -3,7 +3,7 @@ import 'package:equatable/equatable.dart';
 class FlashcardGroupEntity extends Equatable {
   final int id;
   final String name;
-  final String? categoryId;
+  final int? categoryId;
   final int idiomCount;
   final DateTime createdAt;
   final DateTime updatedAt;

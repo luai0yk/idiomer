@@ -13,6 +13,7 @@ import 'package:idiomer/features/quiz/domain/entities/quiz_attempt_entity.dart';
 import 'package:idiomer/features/quiz/presentation/cubit/quiz_overview_cubit.dart';
 import 'package:idiomer/features/quiz/presentation/cubit/quiz_overview_state.dart';
 import 'package:idiomer/features/quiz/presentation/pages/quiz_session_page.dart';
+import 'package:idiomer/features/quiz/presentation/utils/quiz_section_picker_helper.dart';
 import 'package:idiomer/features/quiz/presentation/widgets/quiz_attempt_history_card.dart';
 import 'package:idiomer/features/quiz/presentation/widgets/quiz_attempts_bottom_sheet.dart';
 import 'package:idiomer/features/quiz/presentation/widgets/quiz_header.dart';
@@ -128,7 +129,11 @@ class QuizOverviewPage extends StatelessWidget {
                 _StartQuizCard(
                   title: l10n.newQuiz,
                   subtitle: l10n.quizFirstTimeSubtitle,
-                  onTap: () => context.push(AppRoutes.quizSession),
+                  onStartRandomQuiz: () => context.push(AppRoutes.quizSession),
+                  onCustomQuiz: () => QuizSectionPickerHelper.pickAndLaunchQuiz(
+                    context,
+                    categories: state.categories,
+                  ),
                 ),
                 context.verticalSpace(22),
                 Text(
@@ -278,16 +283,19 @@ class QuizOverviewPage extends StatelessWidget {
 class _StartQuizCard extends StatelessWidget {
   final String title;
   final String subtitle;
-  final VoidCallback onTap;
+  final VoidCallback onStartRandomQuiz;
+  final VoidCallback onCustomQuiz;
 
   const _StartQuizCard({
     required this.title,
     required this.subtitle,
-    required this.onTap,
+    required this.onStartRandomQuiz,
+    required this.onCustomQuiz,
   });
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final textTheme = context.textTheme;
     final colorScheme = context.colorScheme;
     final primary = colorScheme.primary;
@@ -297,60 +305,105 @@ class _StartQuizCard extends StatelessWidget {
       color: Color.alphaBlend(primary.withValues(alpha: 0.08), baseSurface),
       borderColor: primary.withValues(alpha: 0.22),
       borderRadius: context.brXl,
-      padding: EdgeInsets.symmetric(
-        horizontal: context.spaceL,
-        vertical: context.spaceM,
-      ),
-      onTap: onTap,
-      child: Row(
+      padding: EdgeInsets.zero,
+      onTap: onStartRandomQuiz,
+      child: Stack(
         children: [
-          Container(
-            width: context.setSize(38),
-            height: context.setSize(38),
-            decoration: BoxDecoration(
-              color: primary.withValues(alpha: 0.14),
-              borderRadius: context.brL * 0.92,
-            ),
-            child: Center(
+          PositionedDirectional(
+            end: -context.setSize(10),
+            top: -context.setSize(16),
+            child: Transform.rotate(
+              angle: -0.18,
               child: MyIcon(
                 icon: AppIcons.help,
-                color: primary,
-                size: context.iconM,
+                size: context.setSize(120),
+                color: primary.withValues(alpha: 0.11),
               ),
             ),
           ),
-          context.horizontalSpace(12),
-          Expanded(
+          Padding(
+            padding: context.insetsAllL,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
                   title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: textTheme.titleSmall?.copyWith(
+                  style: textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w800,
                     color: colorScheme.onSurface,
                   ),
                 ),
-                context.verticalSpace(2),
+                context.verticalSpace(6),
                 Text(
                   subtitle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                   style: textTheme.bodySmall?.copyWith(
                     color: colorScheme.onSurfaceVariant,
+                    height: 1.5,
                   ),
+                ),
+                context.verticalSpace(16),
+                Wrap(
+                  spacing: context.spaceS,
+                  runSpacing: context.spaceS,
+                  children: [
+                    MyCard.filled(
+                      color: primary,
+                      borderRadius: context.brCircular,
+                      padding: EdgeInsets.symmetric(
+                        horizontal: context.spaceM,
+                        vertical: context.spaceS,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            l10n.startQuiz,
+                            style: textTheme.labelMedium?.copyWith(
+                              fontWeight: FontWeight.w700,
+                              color: colorScheme.onPrimary,
+                            ),
+                          ),
+                          context.horizontalSpace(6),
+                          MyIcon(
+                            icon: AppIcons.arrowForward(context),
+                            color: colorScheme.onPrimary,
+                            size: context.iconS,
+                          ),
+                        ],
+                      ),
+                    ),
+                    MyCard.bordered(
+                      color: colorScheme.surface.withValues(alpha: 0.7),
+                      borderColor: primary.withValues(alpha: 0.35),
+                      borderRadius: context.brCircular,
+                      padding: EdgeInsets.symmetric(
+                        horizontal: context.spaceM,
+                        vertical: context.spaceS,
+                      ),
+                      onTap: onCustomQuiz,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          MyIcon(
+                            icon: AppIcons.filter,
+                            color: primary,
+                            size: context.iconS,
+                          ),
+                          context.horizontalSpace(6),
+                          Text(
+                            l10n.customQuiz,
+                            style: textTheme.labelMedium?.copyWith(
+                              fontWeight: FontWeight.w700,
+                              color: primary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
-          ),
-          context.horizontalSpace(8),
-          MyIcon(
-            icon: AppIcons.arrowForward(context),
-            color: primary,
-            size: context.iconM,
           ),
         ],
       ),

@@ -1,54 +1,132 @@
 import 'package:flutter/material.dart';
+import 'package:idiomer/app/theme/extended_colors.dart';
+import 'package:idiomer/core/constants/app_icons.dart';
 import 'package:idiomer/core/utils/extensions/context_extension.dart';
 import 'package:idiomer/core/utils/extensions/responsive_values.dart';
-import 'package:idiomer/features/home/presentation/widgets/home_section_header.dart';
-import 'package:idiomer/features/idioms/domain/entities/category_entity.dart';
-import 'package:idiomer/shared/widgets/chips/animated_chip.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_type.dart';
+import 'package:idiomer/features/idioms/presentation/utils/idiom_metadata_l10n.dart';
+import 'package:idiomer/shared/widgets/cards/my_card.dart';
+import 'package:idiomer/shared/widgets/misc/my_icon.dart';
 
+/// Compact 2x2 grid on Home for jumping into Idioms, Expressions, Slang,
+/// and Proverbs in Explore.
 class HomeCategoriesSection extends StatelessWidget {
-  final List<CategoryEntity> categories;
-  final ValueChanged<CategoryEntity> onTapCategory;
-  final VoidCallback onViewAll;
+  final ValueChanged<IdiomType> onTapType;
 
-  const HomeCategoriesSection({
-    super.key,
-    required this.categories,
-    required this.onTapCategory,
-    required this.onViewAll,
+  const HomeCategoriesSection({super.key, required this.onTapType});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final colorScheme = context.colorScheme;
+    final extendedColors = context.extendedColors;
+    final items = IdiomType.values;
+
+    return Padding(
+      padding: context.insetsHorizontalM,
+      child: Column(
+        children: [
+          for (int i = 0; i < items.length; i += 2) ...[
+            if (i > 0) context.verticalSpace(10),
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: _TypeCard(
+                      label: idiomTypePluralLabel(l10n, items[i]),
+                      accent: _accentForType(
+                        items[i],
+                        colorScheme,
+                        extendedColors,
+                      ),
+                      onTap: () => onTapType(items[i]),
+                    ),
+                  ),
+                  context.horizontalSpace(10),
+                  if (i + 1 < items.length)
+                    Expanded(
+                      child: _TypeCard(
+                        label: idiomTypePluralLabel(l10n, items[i + 1]),
+                        accent: _accentForType(
+                          items[i + 1],
+                          colorScheme,
+                          extendedColors,
+                        ),
+                        onTap: () => onTapType(items[i + 1]),
+                      ),
+                    )
+                  else
+                    const Expanded(child: SizedBox.shrink()),
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Color _accentForType(
+    IdiomType type,
+    ColorScheme colorScheme,
+    ExtendedColors extendedColors,
+  ) {
+    return switch (type) {
+      IdiomType.idiom => colorScheme.primary,
+      IdiomType.expression => extendedColors.info.color,
+      IdiomType.slang => extendedColors.warning.color,
+      IdiomType.proverb => extendedColors.success.color,
+    };
+  }
+}
+
+class _TypeCard extends StatelessWidget {
+  final String label;
+  final Color accent;
+  final VoidCallback onTap;
+
+  const _TypeCard({
+    required this.label,
+    required this.accent,
+    required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    if (categories.isEmpty) return const SizedBox.shrink();
+    final textTheme = context.textTheme;
+    final colorScheme = context.colorScheme;
 
-    final l10n = context.l10n;
-    final isArabic = Directionality.of(context) == TextDirection.rtl;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        HomeSectionHeader(
-          title: l10n.browseCategories,
-          actionText: l10n.viewAll,
-          onAction: onViewAll,
-        ),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          padding: context.insetsHorizontalM,
-          child: Row(
-            children: [
-              for (int i = 0; i < categories.length; i++) ...[
-                if (i > 0) context.horizontalSpace(8),
-                AnimatedChip(
-                  text: categories[i].localizedName(isArabic: isArabic),
-                  isSelected: false,
-                  onTap: () => onTapCategory(categories[i]),
-                ),
-              ],
-            ],
+    return MyCard.bordered(
+      color: Color.alphaBlend(
+        accent.withValues(alpha: 0.08),
+        colorScheme.surfaceContainerLow,
+      ),
+      borderColor: accent.withValues(alpha: 0.22),
+      borderRadius: context.brXl * 0.85,
+      padding: context.insetsAllM,
+      onTap: onTap,
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.w700,
+                color: colorScheme.onSurface,
+              ),
+            ),
           ),
-        ),
-      ],
+          context.horizontalSpace(6),
+          MyIcon(
+            icon: AppIcons.arrowForward(context),
+            color: accent,
+            size: context.iconS,
+          ),
+        ],
+      ),
     );
   }
 }

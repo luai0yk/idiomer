@@ -3,7 +3,9 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:idiomer/core/database/app_database.dart';
 import 'package:idiomer/features/idioms/data/datasources/idioms_local_datasource.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_region.dart';
 import 'package:idiomer/features/idioms/domain/entities/idiom_sort_option.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_type.dart';
 
 Future<void> seedTestDatabase(AppDatabase db) async {
   await db
@@ -23,16 +25,16 @@ Future<void> seedTestDatabase(AppDatabase db) async {
 
   await db
       .into(db.categories)
-      .insert(CategoriesCompanion.insert(id: 'daily_life', displayOrder: 1));
+      .insert(CategoriesCompanion.insert(id: const Value(1), displayOrder: 1));
   await db
       .into(db.categories)
-      .insert(CategoriesCompanion.insert(id: 'business', displayOrder: 2));
+      .insert(CategoriesCompanion.insert(id: const Value(2), displayOrder: 2));
 
   await db
       .into(db.categoryTranslations)
       .insert(
         CategoryTranslationsCompanion.insert(
-          categoryId: 'daily_life',
+          categoryId: 1,
           languageCode: 'en',
           name: 'Daily Life',
         ),
@@ -41,7 +43,7 @@ Future<void> seedTestDatabase(AppDatabase db) async {
       .into(db.categoryTranslations)
       .insert(
         CategoryTranslationsCompanion.insert(
-          categoryId: 'daily_life',
+          categoryId: 1,
           languageCode: 'ar',
           name: 'الحياة اليومية',
         ),
@@ -50,7 +52,7 @@ Future<void> seedTestDatabase(AppDatabase db) async {
       .into(db.categoryTranslations)
       .insert(
         CategoryTranslationsCompanion.insert(
-          categoryId: 'business',
+          categoryId: 2,
           languageCode: 'en',
           name: 'Business',
         ),
@@ -59,7 +61,7 @@ Future<void> seedTestDatabase(AppDatabase db) async {
       .into(db.categoryTranslations)
       .insert(
         CategoryTranslationsCompanion.insert(
-          categoryId: 'business',
+          categoryId: 2,
           languageCode: 'ar',
           name: 'الأعمال والتجارة',
         ),
@@ -71,6 +73,8 @@ Future<void> seedTestDatabase(AppDatabase db) async {
         IdiomsCompanion.insert(
           id: const Value(1),
           popularityScore: const Value(1),
+          type: const Value('idiom'),
+          region: const Value('both'),
         ),
       );
   await db
@@ -79,6 +83,8 @@ Future<void> seedTestDatabase(AppDatabase db) async {
         IdiomsCompanion.insert(
           id: const Value(2),
           popularityScore: const Value(90),
+          type: const Value('slang'),
+          region: const Value('us'),
         ),
       );
 
@@ -212,12 +218,12 @@ Future<void> seedTestDatabase(AppDatabase db) async {
   await db
       .into(db.idiomCategories)
       .insert(
-        IdiomCategoriesCompanion.insert(idiomId: 1, categoryId: 'daily_life'),
+        IdiomCategoriesCompanion.insert(idiomId: 1, categoryId: 1),
       );
   await db
       .into(db.idiomCategories)
       .insert(
-        IdiomCategoriesCompanion.insert(idiomId: 2, categoryId: 'business'),
+        IdiomCategoriesCompanion.insert(idiomId: 2, categoryId: 2),
       );
 }
 
@@ -245,18 +251,18 @@ void main() {
       final categories = await dataSource.watchCategories().first;
 
       expect(categories.length, 2);
-      expect(categories[0].id, 'daily_life');
+      expect(categories[0].id, 1);
       expect(categories[0].englishName, 'Daily Life');
       expect(categories[0].arabicName, 'الحياة اليومية');
-      expect(categories[1].id, 'business');
+      expect(categories[1].id, 2);
     },
   );
 
-  test('watchIdioms filters by search query and category', () async {
+  test('watchIdioms filters by search query, category, type, and region', () async {
     final all = await dataSource.watchIdioms().first;
     expect(all.length, 2);
 
-    final searchedEn = await dataSource.watchIdioms(query: 'joke').first;
+    final searchedEn = await dataSource.watchIdioms(query: 'Break').first;
     expect(searchedEn.length, 1);
     expect(searchedEn.first.englishText, 'Break the ice');
 
@@ -264,11 +270,23 @@ void main() {
     expect(searchedAr.length, 1);
     expect(searchedAr.first.id, 1);
 
-    final byCategory = await dataSource
-        .watchIdioms(categoryId: 'business')
-        .first;
+    // Example sentences are excluded from search.
+    final exampleOnlyEn = await dataSource.watchIdioms(query: 'joke').first;
+    expect(exampleOnlyEn, isEmpty);
+    final exampleOnlyAr = await dataSource.watchIdioms(query: 'مزحة').first;
+    expect(exampleOnlyAr, isEmpty);
+
+    final byCategory = await dataSource.watchIdioms(categoryId: 2).first;
     expect(byCategory.length, 1);
     expect(byCategory.first.id, 2);
+    expect(byCategory.first.type, IdiomType.slang);
+    expect(byCategory.first.region, IdiomRegion.us);
+
+    final byType = await dataSource.watchIdioms(type: IdiomType.slang).first;
+    expect(byType.map((e) => e.id).toList(), [2]);
+
+    final byRegion = await dataSource.watchIdioms(region: IdiomRegion.us).first;
+    expect(byRegion.map((e) => e.id).toList(), [2]);
   });
 
   test('favorite mutations update reactive streams immediately', () async {
@@ -361,6 +379,7 @@ void main() {
             IdiomVariantsCompanion.insert(
               idiomId: 1,
               variantText: 'crack the ice',
+              region: const Value('uk'),
             ),
           );
       await db
@@ -369,8 +388,14 @@ void main() {
             IdiomVariantsCompanion.insert(
               idiomId: 1,
               variantText: 'melt the ice',
+              region: const Value('both'),
             ),
           );
+
+      final detailWithVariants = await dataSource.watchIdiomDetail(1).first;
+      expect(detailWithVariants?.variants.length, 2);
+      expect(detailWithVariants?.variants.first.variantText, 'crack the ice');
+      expect(detailWithVariants?.variants.first.region, IdiomRegion.uk);
 
       final byVariant = await dataSource.watchIdioms(query: 'the ice').first;
       expect(byVariant.length, 1);

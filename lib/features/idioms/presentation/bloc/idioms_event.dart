@@ -1,7 +1,9 @@
 import 'package:equatable/equatable.dart';
 import 'package:idiomer/features/idioms/domain/entities/category_entity.dart';
 import 'package:idiomer/features/idioms/domain/entities/idiom_entity.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_region.dart';
 import 'package:idiomer/features/idioms/domain/entities/idiom_sort_option.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_type.dart';
 
 abstract class IdiomsEvent extends Equatable {
   const IdiomsEvent();
@@ -11,12 +13,14 @@ abstract class IdiomsEvent extends Equatable {
 }
 
 final class IdiomsStarted extends IdiomsEvent {
-  final String? categoryId;
+  final int? categoryId;
+  final IdiomType? type;
+  final IdiomRegion? region;
 
-  const IdiomsStarted({this.categoryId});
+  const IdiomsStarted({this.categoryId, this.type, this.region});
 
   @override
-  List<Object?> get props => [categoryId];
+  List<Object?> get props => [categoryId, type, region];
 }
 
 final class IdiomsSearchChanged extends IdiomsEvent {
@@ -29,13 +33,42 @@ final class IdiomsSearchChanged extends IdiomsEvent {
 }
 
 final class IdiomsCategorySelected extends IdiomsEvent {
-  final String? categoryId;
+  final int? categoryId;
   final bool toggle;
 
   const IdiomsCategorySelected(this.categoryId, {this.toggle = true});
 
   @override
   List<Object?> get props => [categoryId, toggle];
+}
+
+final class IdiomsTypeSelected extends IdiomsEvent {
+  final IdiomType? type;
+
+  const IdiomsTypeSelected(this.type);
+
+  @override
+  List<Object?> get props => [type];
+}
+
+final class IdiomsRegionSelected extends IdiomsEvent {
+  final IdiomRegion? region;
+
+  const IdiomsRegionSelected(this.region);
+
+  @override
+  List<Object?> get props => [region];
+}
+
+final class IdiomsFiltersApplied extends IdiomsEvent {
+  final int? categoryId;
+  final IdiomType? type;
+  final IdiomRegion? region;
+
+  const IdiomsFiltersApplied({this.categoryId, this.type, this.region});
+
+  @override
+  List<Object?> get props => [categoryId, type, region];
 }
 
 final class IdiomsSortChanged extends IdiomsEvent {

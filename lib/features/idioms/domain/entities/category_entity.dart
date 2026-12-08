@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 class CategoryEntity extends Equatable {
-  final String id;
+  final int id;
   final int displayOrder;
   final String englishName;
   final String arabicName;

@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:idiomer/features/idioms/domain/entities/category_entity.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_region.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_type.dart';
 import 'package:idiomer/features/idioms/domain/usecases/watch_categories_usecase.dart';
 import 'package:idiomer/features/reminders/domain/entities/idiom_reminder_settings.dart';
 import 'package:idiomer/features/reminders/domain/repositories/reminders_repository.dart';
@@ -33,6 +35,8 @@ class IdiomReminderCubit extends Cubit<IdiomReminderState> {
         status: IdiomReminderStatus.ready,
         isEnabled: settings.isEnabled,
         categoryId: settings.categoryId,
+        type: settings.type,
+        region: settings.region,
         cadence: settings.cadence,
         times: settings.times,
         weekdays: settings.weekdays,
@@ -62,8 +66,38 @@ class IdiomReminderCubit extends Cubit<IdiomReminderState> {
     );
   }
 
-  void selectCategory(String categoryId) {
+  void selectCategory(int? categoryId) {
     emit(state.copyWith(categoryId: categoryId, categoryError: false));
+  }
+
+  void selectType(IdiomType? type) {
+    emit(state.copyWith(type: type, categoryError: false));
+  }
+
+  void selectRegion(IdiomRegion? region) {
+    emit(state.copyWith(region: region, categoryError: false));
+  }
+
+  void applyFilters(int? categoryId, IdiomType? type, IdiomRegion? region) {
+    emit(
+      state.copyWith(
+        categoryId: categoryId,
+        type: type,
+        region: region,
+        categoryError: false,
+      ),
+    );
+  }
+
+  void clearFilters() {
+    emit(
+      state.copyWith(
+        categoryId: null,
+        type: null,
+        region: null,
+        categoryError: false,
+      ),
+    );
   }
 
   void changeFrequency(ReminderFrequency frequency) {
@@ -165,6 +199,22 @@ class IdiomReminderCubit extends Cubit<IdiomReminderState> {
     emit(state.copyWith(times: next));
   }
 
+  /// Disables persisted/scheduled reminders immediately when the user turns
+  /// the switch off, since the Save button is disabled while [state.isEnabled]
+  /// is false.
+  Future<void> disableIfCurrentlyScheduled({
+    required bool showTranslation,
+    required String channelName,
+    required String channelDescription,
+  }) async {
+    if (!_getSettings().isEnabled) return;
+    await save(
+      showTranslation: showTranslation,
+      channelName: channelName,
+      channelDescription: channelDescription,
+    );
+  }
+
   Future<void> save({
     required bool showTranslation,
     required String channelName,
@@ -173,7 +223,7 @@ class IdiomReminderCubit extends Cubit<IdiomReminderState> {
     final settings = state.toSettings();
 
     if (settings.isEnabled) {
-      if (!settings.hasCategory) {
+      if (!settings.hasFilters) {
         emit(
           state.copyWith(
             categoryError: true,

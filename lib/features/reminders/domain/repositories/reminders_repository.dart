@@ -1,3 +1,5 @@
+import 'package:idiomer/features/idioms/domain/entities/idiom_region.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_type.dart';
 import 'package:idiomer/features/reminders/domain/entities/idiom_reminder_settings.dart';
 import 'package:idiomer/features/reminders/domain/entities/reminder_idiom_item.dart';
 
@@ -13,7 +15,11 @@ abstract interface class RemindersRepository {
 
   Future<void> saveReminderSettings(IdiomReminderSettings settings);
 
-  Future<List<ReminderIdiomItem>> getIdiomsForCategory(String categoryId);
+  Future<List<ReminderIdiomItem>> getIdiomsForFilters({
+    int? categoryId,
+    IdiomType? type,
+    IdiomRegion? region,
+  });
 
   Future<ReminderScheduleOutcome> applyReminderSettings(
     IdiomReminderSettings settings, {

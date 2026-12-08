@@ -22,9 +22,9 @@ import 'package:idiomer/features/flashcards/presentation/widgets/flashcard_front
 import 'package:idiomer/features/home/presentation/pages/home_page.dart';
 import 'package:idiomer/features/idioms/presentation/pages/idiom_detail_page.dart';
 import 'package:idiomer/features/idioms/presentation/pages/idioms_page.dart';
+import 'package:idiomer/features/idioms/presentation/widgets/idiom_filter_sheet.dart';
 import 'package:idiomer/features/idioms/presentation/widgets/idiom_share_card.dart';
 import 'package:idiomer/features/idioms/presentation/widgets/idiom_share_sheet.dart';
-import 'package:idiomer/features/idioms/presentation/widgets/select_category_sheet.dart';
 import 'package:idiomer/features/quiz/presentation/pages/quiz_overview_page.dart';
 import 'package:idiomer/features/quiz/presentation/pages/quiz_review_page.dart';
 import 'package:idiomer/features/quiz/presentation/pages/quiz_session_page.dart';
@@ -171,9 +171,9 @@ void main() {
       expect(find.byType(HomePage), findsOneWidget);
       expect(find.text('Idiom of the Day'), findsOneWidget);
       expect(find.text('Idiom Quiz'), findsOneWidget);
-      // Daily card now shows idiom, translation, and example (no Meaning label).
+      // Daily card shows idiom and translation without Meaning or Example panels.
       expect(find.text('Meaning'), findsNothing);
-      expect(find.text('Example'), findsOneWidget);
+      expect(find.text('Example'), findsNothing);
 
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpAndSettle();
@@ -357,18 +357,20 @@ void main() {
 
       await tester.tap(find.byIcon(AppIcons.filter));
       await tester.pumpAndSettle();
-      expect(find.byType(SelectCategorySheet), findsOneWidget);
-      expect(find.text('Select Category'), findsOneWidget);
+      expect(find.byType(IdiomFilterSheet), findsOneWidget);
+      expect(find.text('Filter Idioms'), findsOneWidget);
       await tester.tap(find.text('Business'));
       await tester.pump();
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 50)),
       );
       await tester.pumpAndSettle();
+      await tester.tap(find.text('Apply'));
+      await tester.pumpAndSettle();
       expect(find.text('Call it a day'), findsOneWidget);
       expect(find.text('Break the ice'), findsNothing);
 
-      // Clear category filter via 'All' in the category sheet.
+      // Clear category filter via 'All' in the filter sheet.
       await tester.tap(find.byIcon(AppIcons.filter));
       await tester.pumpAndSettle();
       await tester.tap(find.text('All'));
@@ -376,6 +378,8 @@ void main() {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 50)),
       );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Apply'));
       await tester.pumpAndSettle();
       expect(find.text('Break the ice'), findsOneWidget);
 

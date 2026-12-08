@@ -14,8 +14,8 @@ import 'package:idiomer/features/home/presentation/widgets/home_flashcards_secti
 import 'package:idiomer/features/home/presentation/widgets/home_quiz_card.dart';
 import 'package:idiomer/features/home/presentation/widgets/home_welcome_header.dart';
 import 'package:idiomer/features/home/presentation/widgets/idiom_of_the_day_card.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_type.dart';
 import 'package:idiomer/features/idioms/presentation/utils/idiom_tap_helper.dart';
-import 'package:idiomer/features/idioms/presentation/widgets/select_category_sheet.dart';
 import 'package:idiomer/shared/widgets/misc/my_empty_state.dart';
 import 'package:idiomer/shared/widgets/misc/my_loading_state.dart';
 
@@ -98,8 +98,12 @@ class HomePage extends StatelessWidget {
                 ),
               ),
 
+              context.verticalSpace(16),
+              HomeCategoriesSection(
+                onTapType: (type) => _navigateToExplore(context, type: type),
+              ),
               if (studyableGroups.isNotEmpty) ...[
-                context.verticalSpace(4),
+                context.verticalSpace(8),
                 HomeFlashcardsSection(
                   groups: studyableGroups,
                   onTapGroup: (group) =>
@@ -107,38 +111,17 @@ class HomePage extends StatelessWidget {
                   onViewAll: () => context.go(AppRoutes.flashcards),
                 ),
               ],
-              if (state.categories.isNotEmpty) ...[
-                context.verticalSpace(4),
-                HomeCategoriesSection(
-                  categories: state.categories,
-                  onTapCategory: (category) => context.go(
-                    AppRoutes.idiomsCategoryPath(category.id),
-                    extra: DateTime.now().microsecondsSinceEpoch,
-                  ),
-                  onViewAll: () {
-                    SelectCategorySheet.show(
-                      context,
-                      categories: state.categories,
-                      selectedCategoryId: null,
-                      onCategorySelected: (categoryId) {
-                        final trigger = DateTime.now().microsecondsSinceEpoch;
-                        if (categoryId == null) {
-                          context.go(AppRoutes.idioms, extra: trigger);
-                        } else {
-                          context.go(
-                            AppRoutes.idiomsCategoryPath(categoryId),
-                            extra: trigger,
-                          );
-                        }
-                      },
-                    );
-                  },
-                ),
-              ],
             ],
           );
         },
       ),
+    );
+  }
+
+  void _navigateToExplore(BuildContext context, {required IdiomType type}) {
+    context.go(
+      AppRoutes.idiomsFilterPath(type: type),
+      extra: DateTime.now().microsecondsSinceEpoch,
     );
   }
 

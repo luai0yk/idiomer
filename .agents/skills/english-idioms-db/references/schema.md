@@ -6,13 +6,13 @@ Database: `english_idioms.db` (inspected at `C:\Users\luai\Downloads\idiomer\eng
 
 | Property | Verified value |
 |---|---:|
-| File size | 24,018,944 bytes |
+| File size | 30,101,504 bytes |
 | Encoding | UTF-8 |
 | Page size | 4096 bytes |
 | Journal mode | `delete` |
 | Auto-vacuum | `0` |
 | `user_version` | `0` |
-| `schema_version` | `80` |
+| `schema_version` | `41` |
 | `application_id` | `0` |
 | Views | 0 |
 | `PRAGMA integrity_check` | `ok` |
@@ -27,31 +27,30 @@ Foreign-key declarations exist, but enforcement must be enabled on each connecti
 | `android_metadata` | 1 |
 | `categories` | 25 |
 | `category_translations` | 50 |
-| `definition_translations` | 24,990 |
-| `definitions` | 14,719 |
-| `example_translations` | 42,860 |
-| `examples` | 22,458 |
-| `idiom_categories` | 28,052 |
-| `idiom_translations` | 24,476 |
-| `idiom_variants` | 2,085 |
-| `idioms` | 14,439 |
+| `definition_translations` | 50,452 |
+| `definitions` | 25,226 |
+| `example_translations` | 84,208 |
+| `examples` | 42,104 |
+| `idiom_categories` | 40,349 |
+| `idiom_translations` | 50,000 |
+| `idiom_variants` | 2,784 |
+| `idioms` | 25,000 |
 | `languages` | 2 |
 
 ## Relational model
 
-`idioms` is the root entity and stores an optional `popularity_score` (`1`–`100`). Localized idiom text is stored in `idiom_translations`, and alternative surface phrasings per language are stored in `idiom_variants`. Each idiom may have multiple `definitions` and `examples`; each definition and example has its own translation table. Idioms and categories form a many-to-many relationship through `idiom_categories`. `languages` is referenced by all translation tables and by `idiom_variants`.
+`idioms` is the root entity and stores an optional `popularity_score` (`1`–`100`), a required `type` (`'idiom'`, `'slang'`, `'expression'`, `'proverb'`), and a required `region` (`'us'`, `'uk'`, `'both'`). Localized idiom text is stored in `idiom_translations`, and alternative surface phrasings (with an optional `region`) are stored in `idiom_variants`. Each idiom may have multiple `definitions` and `examples`; each definition and example has its own translation table. Idioms and categories form a many-to-many relationship through `idiom_categories`. `languages` is referenced by all translation tables (not by `idiom_variants`).
 
 ```text
 languages (code PK)
   ├── idiom_translations.language_code
-  ├── idiom_variants.language_code
   ├── category_translations.language_code
   ├── definition_translations.language_code
   └── example_translations.language_code
 
-idioms (id PK, slug, popularity_score)
+idioms (id PK, popularity_score, type, region)
   ├── idiom_translations (idiom_id FK)
-  ├── idiom_variants (idiom_id FK)
+  ├── idiom_variants (idiom_id FK, region)
   ├── definitions (idiom_id FK)
   │     └── definition_translations (definition_id FK)
   ├── examples (idiom_id FK, definition_id nullable FK)
@@ -68,19 +67,16 @@ categories (id PK)
 ### `android_metadata`
 
 ```sql
-CREATE TABLE android_metadata (locale TEXT)
+CREATE TABLE android_metadata (
+    locale TEXT
+)
 ```
 
 ### `categories`
 
 ```sql
 CREATE TABLE categories (
-    id            TEXT    PRIMARY KEY CHECK (
-                              length(trim(id)) > 0
-                              AND id = lower(id)
-                              AND id NOT GLOB '*[^a-z0-9_]*'
-                              AND id NOT GLOB '[0-9]*'
-                          ),
+    id            INTEGER PRIMARY KEY CHECK (id >= 1),
     display_order INTEGER NOT NULL UNIQUE CHECK (display_order >= 1)
 )
 ```
@@ -89,8 +85,8 @@ CREATE TABLE categories (
 
 ```sql
 CREATE TABLE category_translations (
-    id            INTEGER PRIMARY KEY AUTOINCREMENT,
-    category_id   TEXT    NOT NULL,
+    id            INTEGER PRIMARY KEY,
+    category_id   INTEGER NOT NULL,
     language_code TEXT    NOT NULL,
     name          TEXT    NOT NULL CHECK (length(trim(name)) > 0),
     description   TEXT,
@@ -110,11 +106,11 @@ CREATE TABLE category_translations (
 ### `definition_translations`
 
 ```sql
-CREATE TABLE "definition_translations" (
-    id                 INTEGER PRIMARY KEY AUTOINCREMENT,
-    definition_id      INTEGER NOT NULL,
-    language_code      TEXT    NOT NULL,
-    meaning            TEXT    NOT NULL CHECK (length(trim(meaning)) > 0),
+CREATE TABLE definition_translations (
+    id            INTEGER PRIMARY KEY,
+    definition_id INTEGER NOT NULL,
+    language_code TEXT    NOT NULL,
+    meaning       TEXT    NOT NULL CHECK (length(trim(meaning)) > 0),
     CONSTRAINT fk_definition_translations_definition
         FOREIGN KEY (definition_id) REFERENCES definitions (id)
         ON DELETE CASCADE ON UPDATE CASCADE,
@@ -129,8 +125,8 @@ CREATE TABLE "definition_translations" (
 ### `definitions`
 
 ```sql
-CREATE TABLE "definitions" (
-    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+CREATE TABLE definitions (
+    id            INTEGER PRIMARY KEY,
     idiom_id      INTEGER NOT NULL,
     display_order INTEGER NOT NULL DEFAULT 1 CHECK (display_order >= 1),
     CONSTRAINT fk_definitions_idiom
@@ -144,11 +140,11 @@ CREATE TABLE "definitions" (
 ### `example_translations`
 
 ```sql
-CREATE TABLE "example_translations" (
-    id                  INTEGER PRIMARY KEY AUTOINCREMENT,
-    example_id          INTEGER NOT NULL,
-    language_code       TEXT    NOT NULL,
-    sentence            TEXT    NOT NULL CHECK (length(trim(sentence)) > 0),
+CREATE TABLE example_translations (
+    id            INTEGER PRIMARY KEY,
+    example_id    INTEGER NOT NULL,
+    language_code TEXT    NOT NULL,
+    sentence      TEXT    NOT NULL CHECK (length(trim(sentence)) > 0),
     CONSTRAINT fk_example_translations_example
         FOREIGN KEY (example_id) REFERENCES examples (id)
         ON DELETE CASCADE ON UPDATE CASCADE,
@@ -163,8 +159,8 @@ CREATE TABLE "example_translations" (
 ### `examples`
 
 ```sql
-CREATE TABLE "examples" (
-    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+CREATE TABLE examples (
+    id            INTEGER PRIMARY KEY,
     idiom_id      INTEGER NOT NULL,
     definition_id INTEGER,
     display_order INTEGER NOT NULL DEFAULT 1 CHECK (display_order >= 1),
@@ -184,7 +180,7 @@ CREATE TABLE "examples" (
 ```sql
 CREATE TABLE idiom_categories (
     idiom_id    INTEGER NOT NULL,
-    category_id TEXT    NOT NULL,
+    category_id INTEGER NOT NULL,
     PRIMARY KEY (idiom_id, category_id),
     CONSTRAINT fk_idiom_categories_idiom
         FOREIGN KEY (idiom_id) REFERENCES idioms (id)
@@ -198,12 +194,12 @@ CREATE TABLE idiom_categories (
 ### `idiom_translations`
 
 ```sql
-CREATE TABLE "idiom_translations" (
-    id              INTEGER PRIMARY KEY AUTOINCREMENT,
-    idiom_id        INTEGER NOT NULL,
-    language_code   TEXT    NOT NULL,
-    text            TEXT    NOT NULL CHECK (length(trim(text)) > 0),
-    notes           TEXT,
+CREATE TABLE idiom_translations (
+    id            INTEGER PRIMARY KEY,
+    idiom_id      INTEGER NOT NULL,
+    language_code TEXT    NOT NULL,
+    text          TEXT    NOT NULL CHECK (length(trim(text)) > 0),
+    notes         TEXT,
     CONSTRAINT fk_idiom_translations_idiom
         FOREIGN KEY (idiom_id) REFERENCES idioms (id)
         ON DELETE CASCADE ON UPDATE CASCADE,
@@ -219,28 +215,24 @@ CREATE TABLE "idiom_translations" (
 
 ```sql
 CREATE TABLE idiom_variants (
-        id            INTEGER PRIMARY KEY AUTOINCREMENT,
-        idiom_id      INTEGER NOT NULL,
-        language_code TEXT    NOT NULL DEFAULT 'en',
-        variant_text  TEXT    NOT NULL CHECK (length(trim(variant_text)) > 0),
-        CONSTRAINT fk_idiom_variants_idiom
-            FOREIGN KEY (idiom_id) REFERENCES idioms (id)
-            ON DELETE CASCADE ON UPDATE CASCADE,
-        CONSTRAINT fk_idiom_variants_language
-            FOREIGN KEY (language_code) REFERENCES languages (code)
-            ON DELETE RESTRICT ON UPDATE CASCADE,
-        CONSTRAINT uq_idiom_variants_idiom_lang_text
-            UNIQUE (idiom_id, language_code, variant_text)
-    )
+    id           INTEGER PRIMARY KEY,
+    idiom_id     INTEGER NOT NULL,
+    variant_text TEXT    NOT NULL CHECK (length(trim(variant_text)) > 0), region TEXT CHECK (region IS NULL OR region IN ('us', 'uk', 'both')),
+    CONSTRAINT fk_idiom_variants_idiom
+        FOREIGN KEY (idiom_id) REFERENCES idioms (id)
+        ON DELETE CASCADE ON UPDATE CASCADE,
+    CONSTRAINT uq_idiom_variants_idiom_text
+        UNIQUE (idiom_id, variant_text)
+)
 ```
 
 ### `idioms`
 
 ```sql
 CREATE TABLE idioms (
-    id   INTEGER PRIMARY KEY,
-    slug TEXT UNIQUE CHECK (slug IS NULL OR (length(trim(slug)) > 0 AND slug = lower(slug)))
-, popularity_score INTEGER CHECK (popularity_score BETWEEN 1 AND 100))
+    id               INTEGER PRIMARY KEY,
+    popularity_score INTEGER CHECK (popularity_score BETWEEN 1 AND 100)
+, type TEXT NOT NULL DEFAULT 'idiom' CHECK (type IN ('idiom', 'slang', 'expression', 'proverb')), region TEXT NOT NULL DEFAULT 'both' CHECK (region IN ('us', 'uk', 'both')))
 ```
 
 ### `languages`
@@ -255,29 +247,23 @@ CREATE TABLE languages (
 
 ## Explicit indexes
 
-The database also contains SQLite autoindexes created by primary-key and unique constraints. The following are the eleven explicitly declared indexes:
+The database also contains SQLite autoindexes created by primary-key and unique constraints. The following are the seven explicitly declared indexes:
 
 ```sql
 CREATE INDEX idx_category_translations_lang
     ON category_translations (language_code, category_id);
-CREATE INDEX idx_definition_translations_lang_def
-    ON definition_translations (language_code, definition_id);
-CREATE INDEX idx_example_translations_lang_ex
-    ON example_translations (language_code, example_id);
 CREATE INDEX idx_examples_definition_id
     ON examples (definition_id)
     WHERE definition_id IS NOT NULL;
 CREATE INDEX idx_idiom_categories_category_idiom
     ON idiom_categories (category_id, idiom_id);
-CREATE INDEX idx_idiom_variants_idiom_id ON idiom_variants (idiom_id);
-CREATE INDEX idx_idiom_variants_lang_text_nocase ON idiom_variants (language_code, variant_text COLLATE NOCASE);
-CREATE INDEX idx_idioms_popularity_score ON idioms (popularity_score);
-CREATE UNIQUE INDEX uq_definition_translations_lang_meaning
-    ON definition_translations (language_code, meaning);
-CREATE UNIQUE INDEX uq_example_translations_lang_sentence
-    ON example_translations (language_code, sentence);
-CREATE UNIQUE INDEX uq_idiom_translations_lang_text
-    ON idiom_translations (language_code, text);
+CREATE INDEX idx_idiom_variants_idiom_id
+    ON idiom_variants (idiom_id);
+CREATE INDEX idx_idiom_variants_text_nocase
+    ON idiom_variants (variant_text COLLATE NOCASE);
+CREATE INDEX idx_idioms_popularity_score
+    ON idioms (popularity_score);
+CREATE INDEX idx_idioms_type_region ON idioms (type, region, popularity_score);
 ```
 
 ## Triggers
@@ -318,64 +304,67 @@ END
 
 ## Category lookup data
 
-Category IDs are lowercase `snake_case` identifiers. `display_order` is unique and determines presentation order. Names and descriptions are localized in `category_translations`.
+Category IDs are positive integers (`1`–`25`, currently matching `display_order`). `display_order` is unique and determines presentation order. Names and descriptions are localized in `category_translations`.
 
-| Order | ID | English name | Arabic name |
-|---:|---|---|---|
-| 1 | `daily_life` | Daily Life | الحياة اليومية |
-| 2 | `business` | Business | الأعمال والتجارة |
-| 3 | `education` | Education | التعليم والتعلم |
-| 4 | `relationships` | Relationships | العلاقات الاجتماعية |
-| 5 | `emotions` | Emotions | المشاعر والانفعالات |
-| 6 | `communication` | Communication | التواصل والحوار |
-| 7 | `success` | Success | النجاح والإنجاز |
-| 8 | `failure` | Failure | الإخفاق والتعثر |
-| 9 | `money` | Money | المال والاقتصاد |
-| 10 | `work` | Work | العمل والمهنة |
-| 11 | `health` | Health | الصحة والعافية |
-| 12 | `food` | Food | الطعام والمائدة |
-| 13 | `travel` | Travel | السفر والتنقل |
-| 14 | `time` | Time | الوقت والزمن |
-| 15 | `weather` | Weather | الطقس والمناخ |
-| 16 | `animals` | Animals | الحيوانات والطيور |
-| 17 | `nature` | Nature | الطبيعة والبيئة |
-| 18 | `technology` | Technology | التقنية والآلات |
-| 19 | `decision_making` | Decision Making | اتخاذ القرار |
-| 20 | `personality` | Personality | الشخصية والطباع |
-| 21 | `law_crime` | Law & Crime | القانون والجريمة |
-| 22 | `politics` | Politics & Society | السياسة والمجتمع |
-| 23 | `sports` | Sports & Games | الرياضة والألعاب |
-| 24 | `love` | Love & Romance | الحب والرومانسية |
-| 25 | `luck_fate` | Luck & Fate | الحظ والقدر |
+| ID | Order | English name | Arabic name |
+|---:|---:|---|---|
+| 1 | 1 | Everyday | اليومية |
+| 2 | 2 | Business | الأعمال |
+| 3 | 3 | Education | التعليم |
+| 4 | 4 | Relationships | العلاقات |
+| 5 | 5 | Emotions | المشاعر |
+| 6 | 6 | Communication | التواصل |
+| 7 | 7 | Success | النجاح |
+| 8 | 8 | Failure | الإخفاق |
+| 9 | 9 | Money | المال |
+| 10 | 10 | Work | العمل |
+| 11 | 11 | Health | الصحة |
+| 12 | 12 | Food | الطعام |
+| 13 | 13 | Travel | السفر |
+| 14 | 14 | Time | الوقت |
+| 15 | 15 | Weather | الطقس |
+| 16 | 16 | Animals | الحيوانات |
+| 17 | 17 | Nature | الطبيعة |
+| 18 | 18 | Technology | التقنية |
+| 19 | 19 | Decisions | القرارات |
+| 20 | 20 | Personality | الشخصية |
+| 21 | 21 | Law | القانون |
+| 22 | 22 | Politics | السياسة |
+| 23 | 23 | Sports | الرياضة |
+| 24 | 24 | Love | الحب |
+| 25 | 25 | Luck | الحظ |
 
 ## Verified structural notes
 
-- `idioms`: 14,439 rows; IDs range from 1 to 14,594 and are not contiguous. No current row has a null `slug`. `popularity_score` is populated for all 14,439 rows (range 1–100, average 55.91 across 83 distinct values).
-- `idiom_translations`: 24,476 rows (14,439 English and 10,037 Arabic); `notes` is nullable.
-- `idiom_variants`: 2,085 rows, all currently `en`, covering 1,991 distinct idioms.
-- `definitions`: 14,719 rows; `display_order` ranges from 1 to 2.
-- `definition_translations`: 24,990 rows (14,719 English and 10,271 Arabic).
-- `examples`: 22,458 rows; `definition_id` is nullable (0 null rows in current snapshot); `display_order` ranges from 1 to 4.
-- `example_translations`: 42,860 rows (22,458 English and 20,402 Arabic).
-- `idiom_categories`: 28,052 links.
-- `categories`: 25 rows; `category_translations`: 50 rows (25 English and 25 Arabic).
+- `android_metadata`: 1 row (`'en_US'`).
+- `idioms`: 25,000 rows; IDs range from 1 to 26,596 and are not contiguous. `popularity_score` is populated for all 25,000 rows (range 1–100, average 54.59 across all 100 distinct values). `type` distribution: `idiom` (17,741), `expression` (2,928), `slang` (2,882), `proverb` (1,449). `region` distribution: `both` (21,325), `us` (2,006), `uk` (1,669).
+- `idiom_translations`: 50,000 rows (25,000 English and 25,000 Arabic — 100% coverage); `notes` is nullable (14,086 English and 12,422 Arabic non-null rows).
+- `idiom_variants`: 2,784 rows covering 2,661 distinct idioms (IDs range from 1 to 2,852, not contiguous); stores English alternative phrasings with no `language_code` column. `region` is nullable and currently populated on all 2,784 rows (`both`: 2,608, `uk`: 130, `us`: 46).
+- `definitions`: 25,226 rows covering all 25,000 idioms (IDs range from 86 to 31,845, not contiguous); `display_order` ranges from 1 to 2 (226 idioms have 2 definitions).
+- `definition_translations`: 50,452 rows (25,226 English and 25,226 Arabic — 100% coverage). Inline `**...**` markers appear in 53 English meanings and 0 Arabic meanings.
+- `examples`: 42,104 rows covering all 25,000 idioms (IDs range from 88 to 47,904, not contiguous; 1–4 examples per idiom and 1–2 per definition); `definition_id` is nullable (0 null rows in current snapshot); `display_order` ranges from 1 to 4.
+- `example_translations`: 84,208 rows (42,104 English and 42,104 Arabic — 100% coverage). Inline `**...**` markers appear in 39,687 English sentences and 10,708 Arabic sentences.
+- `idiom_categories`: 40,349 links covering all 25,000 idioms and all 25 categories.
+- `categories`: 25 rows (`id` 1–25, contiguous); `category_translations`: 50 rows (25 English and 25 Arabic), all with non-null `description`.
 - Translation tables enforce one row per parent entity and language.
-- `idiom_variants` enforces uniqueness per `(idiom_id, language_code, variant_text)`.
-- Unique indexes also prevent duplicate idiom text, definition meaning, and example sentence within the same language.
-- No FTS virtual table, views, normalized text columns, or normalized indexes exist.
+- `idiom_variants` enforces uniqueness per `(idiom_id, variant_text)`.
+- `category_translations` enforces unique `(language_code, name)`. `idiom_translations.text`, `definition_translations.meaning`, and `example_translations.sentence` do not have language-wide unique indexes across different parents (0 duplicate idiom texts, 52 duplicate English meanings, 19 duplicate Arabic meanings, and 6 duplicate Arabic sentences exist in the current snapshot).
+- No FTS virtual table, views, `slug` column, normalized text columns, or normalized indexes exist.
 
 ## SQLite system tables
 
-- `sqlite_sequence` tracks AUTOINCREMENT sequences for `category_translations`, `definition_translations`, `definitions`, `example_translations`, `examples`, `idiom_translations`, and `idiom_variants`.
-- `sqlite_stat1` is populated by `ANALYZE`.
+- `sqlite_sequence` and `sqlite_stat1` are not present in the current database (primary keys do not use `AUTOINCREMENT`, and `ANALYZE` statistics are not stored).
 
 ## Important constraints and delete behavior
 
 - `idioms.popularity_score` is constrained by `CHECK (popularity_score BETWEEN 1 AND 100)`.
+- `idioms.type` is constrained by `CHECK (type IN ('idiom', 'slang', 'expression', 'proverb'))` (default `'idiom'`).
+- `idioms.region` is constrained by `CHECK (region IN ('us', 'uk', 'both'))` (default `'both'`).
+- `idiom_variants.region` is constrained by `CHECK (region IS NULL OR region IN ('us', 'uk', 'both'))`.
 - Deleting an idiom cascades to its translations, variants, definitions, examples, and category links.
 - Deleting a definition sets a referencing example's `definition_id` to `NULL`.
 - Deleting a category cascades to category translations and idiom-category links.
-- Deleting a referenced language is restricted (covers translation tables and `idiom_variants`).
+- Deleting a referenced language is restricted (covers translation tables; `idiom_variants` does not reference `languages`).
 - Foreign keys use `ON UPDATE CASCADE`.
 - The example triggers enforce that `examples.definition_id`, when present, belongs to the same `idiom_id` as the example.
 

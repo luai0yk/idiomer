@@ -1,3 +1,5 @@
+import 'package:idiomer/features/idioms/domain/entities/idiom_region.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_type.dart';
 import 'package:idiomer/features/quiz/data/datasources/quiz_local_datasource.dart';
 import 'package:idiomer/features/quiz/domain/entities/quiz_answer_submission.dart';
 import 'package:idiomer/features/quiz/domain/entities/quiz_attempt_entity.dart';
@@ -17,9 +19,15 @@ class QuizRepositoryImpl implements QuizRepository {
   Future<List<QuizQuestionEntity>> generateQuiz({
     int questionCount = 8,
     int? flashcardGroupId,
+    int? categoryId,
+    IdiomType? type,
+    IdiomRegion? region,
   }) => _localDataSource.generateQuiz(
     questionCount: questionCount,
     flashcardGroupId: flashcardGroupId,
+    categoryId: categoryId,
+    type: type,
+    region: region,
   );
 
   @override

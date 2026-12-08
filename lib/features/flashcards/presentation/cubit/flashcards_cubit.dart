@@ -8,6 +8,8 @@ import 'package:idiomer/features/flashcards/domain/usecases/delete_flashcard_gro
 import 'package:idiomer/features/flashcards/domain/usecases/rename_flashcard_group_usecase.dart';
 import 'package:idiomer/features/flashcards/domain/usecases/watch_flashcard_groups_usecase.dart';
 import 'package:idiomer/features/idioms/domain/entities/category_entity.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_region.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_type.dart';
 import 'package:idiomer/features/idioms/domain/usecases/watch_categories_usecase.dart';
 
 import 'flashcards_state.dart';
@@ -81,12 +83,16 @@ class FlashcardsCubit extends Cubit<FlashcardsState> {
   Future<FlashcardGroupEntity> createGroup(
     String name, {
     int fillIdiomCount = 0,
-    String? fillCategoryId,
+    int? fillCategoryId,
+    IdiomType? fillType,
+    IdiomRegion? fillRegion,
   }) {
     return _createGroup(
       name: name,
       fillIdiomCount: fillIdiomCount,
       fillCategoryId: fillCategoryId,
+      fillType: fillType,
+      fillRegion: fillRegion,
     );
   }
 

@@ -1,8 +1,11 @@
+import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:idiomer/core/database/app_database.dart';
 import 'package:idiomer/features/flashcards/data/datasources/flashcards_local_datasource.dart';
 import 'package:idiomer/features/idioms/data/datasources/idioms_local_datasource.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_region.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_type.dart';
 
 import '../idioms/idioms_local_datasource_test.dart';
 import '../quiz/quiz_test.dart';
@@ -100,17 +103,17 @@ void main() {
       final first = await flashcardsDataSource.addIdiomToDefaultCategoryGroup(
         idiomId: 1,
         groupName: 'Daily Life',
-        categoryId: 'daily_life',
+        categoryId: 1,
       );
       expect(first.wasAdded, isTrue);
       expect(first.group.name, 'Daily Life');
-      expect(first.group.categoryId, 'daily_life');
+      expect(first.group.categoryId, 1);
       expect(first.group.idiomCount, 1);
 
       final second = await flashcardsDataSource.addIdiomToDefaultCategoryGroup(
         idiomId: 1,
         groupName: 'Daily Life',
-        categoryId: 'daily_life',
+        categoryId: 1,
       );
       expect(second.wasAdded, isFalse);
       expect(second.group.id, first.group.id);
@@ -168,18 +171,18 @@ void main() {
         idiomsLocalDataSource: idiomsDataSource,
       );
 
-      // Seed category links for first 5 idioms into a dedicated 'travel' category
-      // ('daily_life' and 'business' are already seeded by seedQuizIdioms).
+      // Seed category links for first 5 idioms into a dedicated 'travel' category (id 13)
+      // (1 and 2 are already seeded by seedQuizIdioms).
       await db
           .into(db.categories)
-          .insert(CategoriesCompanion.insert(id: 'travel', displayOrder: 3));
+          .insert(CategoriesCompanion.insert(id: const Value(13), displayOrder: 3));
       for (int id = 1; id <= 5; id++) {
         await db
             .into(db.idiomCategories)
             .insert(
               IdiomCategoriesCompanion.insert(
                 idiomId: id,
-                categoryId: 'travel',
+                categoryId: 13,
               ),
             );
       }
@@ -196,11 +199,11 @@ void main() {
         8,
       );
 
-      // Fill from 'travel' (which has 5 idioms) -> picks all 5 without setting categoryId.
+      // Fill from category 13 (which has 5 idioms) -> picks all 5 without setting categoryId.
       final catGroup = await flashcardsDataSource.createGroup(
         name: 'Travel Sample',
         fillIdiomCount: 8,
-        fillCategoryId: 'travel',
+        fillCategoryId: 13,
       );
       expect(catGroup.idiomCount, 5);
       expect(catGroup.categoryId, isNull);
@@ -214,10 +217,23 @@ void main() {
           .addIdiomToDefaultCategoryGroup(
             idiomId: 6,
             groupName: 'Travel',
-            categoryId: 'travel',
+            categoryId: 13,
           );
       expect(defaultAssigned.group.id, isNot(catGroup.id));
-      expect(defaultAssigned.group.categoryId, 'travel');
+      expect(defaultAssigned.group.categoryId, 13);
+
+      // Fill by fillType + fillRegion without category -> matches idiom 2 (slang + us).
+      final slangUsGroup = await flashcardsDataSource.createGroup(
+        name: 'US Slang',
+        fillIdiomCount: 8,
+        fillType: IdiomType.slang,
+        fillRegion: IdiomRegion.us,
+      );
+      expect(slangUsGroup.idiomCount, 1);
+      final slangUsIdioms = await flashcardsDataSource
+          .watchGroupIdioms(slangUsGroup.id)
+          .first;
+      expect(slangUsIdioms.map((e) => e.id).toList(), [2]);
     },
   );
 }

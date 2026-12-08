@@ -1,14 +1,18 @@
 import 'package:idiomer/features/idioms/domain/entities/category_entity.dart';
 import 'package:idiomer/features/idioms/domain/entities/idiom_detail_entity.dart';
 import 'package:idiomer/features/idioms/domain/entities/idiom_entity.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_region.dart';
 import 'package:idiomer/features/idioms/domain/entities/idiom_sort_option.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_type.dart';
 
 abstract class IdiomsRepository {
   Stream<List<CategoryEntity>> watchCategories();
 
   Stream<List<IdiomEntity>> watchIdioms({
     String query = '',
-    String? categoryId,
+    int? categoryId,
+    IdiomType? type,
+    IdiomRegion? region,
     int limit = 50,
     bool favoritesOnly = false,
     IdiomSortOption sortOption = IdiomSortOption.mostPopular,

@@ -6,13 +6,13 @@ import 'package:idiomer/core/utils/extensions/responsive_size.dart';
 import 'package:idiomer/core/utils/extensions/responsive_values.dart';
 import 'package:idiomer/core/utils/helpers/settings_helper.dart';
 import 'package:idiomer/features/idioms/domain/entities/idiom_detail_entity.dart';
+import 'package:idiomer/features/idioms/presentation/utils/idiom_metadata_l10n.dart';
 import 'package:idiomer/features/settings/domain/entities/app_settings.dart';
 import 'package:idiomer/shared/widgets/buttons/my_favorite_button.dart';
 import 'package:idiomer/shared/widgets/cards/my_card.dart';
 import 'package:idiomer/shared/widgets/misc/my_icon.dart';
-import 'package:idiomer/shared/widgets/texts/highlighted_markup_text.dart';
 
-/// Featured editorial card on Home showcasing the daily idiom and an example.
+/// Featured editorial card on Home showcasing the daily idiom.
 class IdiomOfTheDayCard extends StatelessWidget {
   final IdiomDetailEntity idiom;
   final VoidCallback onTap;
@@ -36,8 +36,6 @@ class IdiomOfTheDayCard extends StatelessWidget {
 
     final primary = colorScheme.primary;
     final onPrimary = colorScheme.onPrimary;
-    final primaryExample = idiom.examples.firstOrNull;
-    final primaryDefinition = idiom.definitions.firstOrNull;
     final categoryName = idiom.categories.firstOrNull?.localizedName(
       isArabic: isArabic,
     );
@@ -79,10 +77,10 @@ class IdiomOfTheDayCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 _buildTopRow(context, l10n, textTheme, onPrimary),
-                context.verticalSpace(4),
+                context.verticalSpace(18),
                 Text(
                   idiom.englishText,
-                  textDirection: TextDirection.ltr,
+                  textAlign: .center,
                   style: textTheme.displaySmall?.copyWith(
                     fontWeight: FontWeight.w800,
                     color: onPrimary,
@@ -93,33 +91,14 @@ class IdiomOfTheDayCard extends StatelessWidget {
                   context.verticalSpace(4),
                   Text(
                     idiom.arabicText,
-                    textDirection: TextDirection.rtl,
+                    textAlign: .center,
                     style: textTheme.bodyMedium?.copyWith(
                       fontWeight: FontWeight.w600,
                       color: onPrimary.withValues(alpha: 0.9),
                     ),
                   ),
                 ],
-                if (primaryExample != null) ...[
-                  context.verticalSpace(14),
-                  _buildExamplePanel(
-                    context,
-                    primaryExample,
-                    textTheme,
-                    onPrimary,
-                    l10n,
-                  ),
-                ] else if (primaryDefinition != null) ...[
-                  context.verticalSpace(14),
-                  _buildMeaningFallbackPanel(
-                    context,
-                    primaryDefinition,
-                    textTheme,
-                    onPrimary,
-                    l10n,
-                  ),
-                ],
-                context.verticalSpace(14),
+                context.verticalSpace(18),
                 _buildFooterRow(
                   context,
                   l10n,
@@ -142,17 +121,23 @@ class IdiomOfTheDayCard extends StatelessWidget {
     TextTheme textTheme,
     Color onPrimary,
   ) {
+    final metadataLabel = idiomTypeRegionLabel(l10n, idiom.type, idiom.region);
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(
-          child: Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: _buildBadgePill(
-              context,
-              l10n.idiomOfTheDay,
-              textTheme,
-              onPrimary,
-            ),
+          child: Wrap(
+            spacing: context.spaceXs,
+            runSpacing: context.spaceXs,
+            children: [
+              _buildBadgePill(
+                context,
+                l10n.idiomOfTheDay,
+                textTheme,
+                onPrimary,
+              ),
+              _buildBadgePill(context, metadataLabel, textTheme, onPrimary),
+            ],
           ),
         ),
         context.horizontalSpace(8),
@@ -164,107 +149,6 @@ class IdiomOfTheDayCard extends StatelessWidget {
           onChanged: (_) => onToggleFavorite(),
         ),
       ],
-    );
-  }
-
-  Widget _buildExamplePanel(
-    BuildContext context,
-    IdiomExampleEntity example,
-    TextTheme textTheme,
-    Color onPrimary,
-    AppLocalizations l10n,
-  ) {
-    return _buildFrostedPanel(
-      context: context,
-      watermarkLabel: l10n.exampleLabel,
-      englishText: '"${example.englishSentence}"',
-      italicEnglish: true,
-      textTheme: textTheme,
-      onPrimary: onPrimary,
-    );
-  }
-
-  Widget _buildMeaningFallbackPanel(
-    BuildContext context,
-    IdiomDefinitionEntity definition,
-    TextTheme textTheme,
-    Color onPrimary,
-    AppLocalizations l10n,
-  ) {
-    return _buildFrostedPanel(
-      context: context,
-      watermarkLabel: l10n.meaningLabel,
-      englishText: definition.englishMeaning,
-      italicEnglish: false,
-      textTheme: textTheme,
-      onPrimary: onPrimary,
-    );
-  }
-
-  Widget _buildFrostedPanel({
-    required BuildContext context,
-    required String watermarkLabel,
-    required String englishText,
-    required bool italicEnglish,
-    required TextTheme textTheme,
-    required Color onPrimary,
-  }) {
-    final fontStyle = italicEnglish ? FontStyle.italic : FontStyle.normal;
-    final highlightColor = onPrimary.withValues(alpha: 0.7);
-
-    return MyCard.bordered(
-      color: onPrimary.withValues(alpha: 0.11),
-      borderColor: onPrimary.withValues(alpha: 0.2),
-      borderRadius: context.brL,
-      padding: EdgeInsets.zero,
-      child: Stack(
-        children: [
-          Positioned(
-            bottom: -context.setSize(6),
-            left: context.setSize(10),
-            child: IgnorePointer(
-              child: ExcludeSemantics(
-                child: SelectionContainer.disabled(
-                  child: Text(
-                    watermarkLabel,
-                    maxLines: 1,
-                    softWrap: false,
-                    overflow: TextOverflow.visible,
-                    style: textTheme.displayLarge?.copyWith(
-                      fontSize: context.setSize(42),
-                      fontWeight: FontWeight.w800,
-                      height: 1.0,
-                      color: onPrimary.withValues(alpha: 0.06),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-          Padding(
-            padding: context.insetsAllM,
-            child: HighlightedMarkupText(
-              englishText,
-              textDirection: TextDirection.ltr,
-              maxLines: 3,
-              overflow: TextOverflow.ellipsis,
-              style: textTheme.bodySmall?.copyWith(
-                fontStyle: fontStyle,
-                color: onPrimary.withValues(alpha: 0.92),
-                height: 1.4,
-              ),
-              highlightStyle: textTheme.bodyMedium?.copyWith(
-                fontStyle: fontStyle,
-                color: onPrimary,
-                fontWeight: FontWeight.w800,
-                decoration: TextDecoration.underline,
-                decorationColor: highlightColor,
-                height: 1.4,
-              ),
-            ),
-          ),
-        ],
-      ),
     );
   }
 

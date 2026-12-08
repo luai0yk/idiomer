@@ -1,5 +1,22 @@
 import 'package:equatable/equatable.dart';
 import 'package:idiomer/features/idioms/domain/entities/category_entity.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_region.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_type.dart';
+
+class IdiomVariantEntity extends Equatable {
+  final int id;
+  final String variantText;
+  final IdiomRegion? region;
+
+  const IdiomVariantEntity({
+    required this.id,
+    required this.variantText,
+    this.region,
+  });
+
+  @override
+  List<Object?> get props => [id, variantText, region];
+}
 
 class IdiomDefinitionEntity extends Equatable {
   final int id;
@@ -49,6 +66,9 @@ class IdiomDetailEntity extends Equatable {
   final String arabicText;
   final String? englishNotes;
   final String? arabicNotes;
+  final IdiomType type;
+  final IdiomRegion region;
+  final List<IdiomVariantEntity> variants;
   final List<IdiomDefinitionEntity> definitions;
   final List<IdiomExampleEntity> examples;
   final List<CategoryEntity> categories;
@@ -60,6 +80,9 @@ class IdiomDetailEntity extends Equatable {
     required this.arabicText,
     this.englishNotes,
     this.arabicNotes,
+    this.type = IdiomType.idiom,
+    this.region = IdiomRegion.both,
+    this.variants = const [],
     required this.definitions,
     required this.examples,
     required this.categories,
@@ -73,6 +96,9 @@ class IdiomDetailEntity extends Equatable {
     arabicText,
     englishNotes,
     arabicNotes,
+    type,
+    region,
+    variants,
     definitions,
     examples,
     categories,

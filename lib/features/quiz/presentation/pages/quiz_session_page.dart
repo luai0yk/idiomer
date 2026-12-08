@@ -11,6 +11,8 @@ import 'package:idiomer/core/utils/extensions/context_extension.dart';
 import 'package:idiomer/core/utils/extensions/responsive_size.dart';
 import 'package:idiomer/core/utils/extensions/responsive_values.dart';
 import 'package:idiomer/core/utils/helpers/ui/dialog_helper.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_region.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_type.dart';
 import 'package:idiomer/features/quiz/domain/entities/quiz_question_entity.dart';
 import 'package:idiomer/features/quiz/presentation/cubit/quiz_session_cubit.dart';
 import 'package:idiomer/features/quiz/presentation/cubit/quiz_session_state.dart';
@@ -23,18 +25,23 @@ import 'package:idiomer/shared/widgets/buttons/my_icon_button.dart';
 import 'package:idiomer/shared/widgets/cards/my_card.dart';
 import 'package:idiomer/shared/widgets/dialogs/my_dialog.dart';
 import 'package:idiomer/shared/widgets/misc/my_empty_state.dart';
-import 'package:idiomer/shared/widgets/misc/my_icon.dart';
 import 'package:idiomer/shared/widgets/misc/my_loading_state.dart';
 
 /// Optional launch arguments for [QuizSessionPage].
 class QuizSessionArgs {
   final int? flashcardGroupId;
+  final int? categoryId;
+  final IdiomType? type;
+  final IdiomRegion? region;
   final String? title;
   final List<QuizQuestionEntity>? repeatQuestions;
   final int? retryAttemptId;
 
   const QuizSessionArgs({
     this.flashcardGroupId,
+    this.categoryId,
+    this.type,
+    this.region,
     this.title,
     this.repeatQuestions,
     this.retryAttemptId,
@@ -174,30 +181,20 @@ class _Timer extends StatelessWidget {
       badgeColor = colorScheme.primary;
     }
 
-    final mins = (remainingSeconds ~/ 60).toString().padLeft(2, '0');
+    final mins = (remainingSeconds ~/ 60).toString().padLeft(2);
     final secs = (remainingSeconds % 60).toString().padLeft(2, '0');
 
-    return MyCard.filled(
-      color: badgeColor.withValues(alpha: 0.12),
-      borderRadius: context.brCircular,
-      padding: EdgeInsets.symmetric(
-        horizontal: context.spaceM,
-        vertical: context.spaceXs,
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          MyIcon(icon: AppIcons.time, size: context.iconS, color: badgeColor),
-          context.horizontalSpace(6),
-          Text(
-            '$mins:$secs',
-            style: textTheme.labelLarge?.copyWith(
-              fontWeight: FontWeight.w800,
-              color: badgeColor,
-            ),
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          '$mins:$secs',
+          style: textTheme.labelLarge?.copyWith(
+            fontWeight: FontWeight.w800,
+            color: badgeColor,
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

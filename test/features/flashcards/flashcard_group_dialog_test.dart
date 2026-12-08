@@ -6,19 +6,21 @@ import 'package:idiomer/core/constants/app_icons.dart';
 import 'package:idiomer/core/utils/helpers/ui/app_navigator.dart';
 import 'package:idiomer/features/flashcards/presentation/widgets/flashcard_group_dialog.dart';
 import 'package:idiomer/features/idioms/domain/entities/category_entity.dart';
-import 'package:idiomer/features/idioms/presentation/widgets/select_category_sheet.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_region.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_type.dart';
+import 'package:idiomer/features/idioms/presentation/widgets/idiom_filter_sheet.dart';
 import 'package:idiomer/shared/widgets/tiles/my_checkbox_tile.dart';
 
 void main() {
   const categories = [
     CategoryEntity(
-      id: 'daily_life',
+      id: 1,
       displayOrder: 1,
       englishName: 'Daily Life',
       arabicName: 'الحياة اليومية',
     ),
     CategoryEntity(
-      id: 'business',
+      id: 2,
       displayOrder: 2,
       englishName: 'Business',
       arabicName: 'الأعمال',
@@ -73,7 +75,9 @@ void main() {
     (tester) async {
       String? createdName;
       bool? filled;
-      String? pickedCategoryId;
+      int? pickedCategoryId;
+      IdiomType? pickedType;
+      IdiomRegion? pickedRegion;
 
       await tester.pumpWidget(
         wrapWithApp(
@@ -82,10 +86,12 @@ void main() {
               onPressed: () => FlashcardGroupDialog.showCreate(
                 context: context,
                 categories: categories,
-                onCreate: (name, {fillWithIdioms = false, categoryId}) async {
+                onCreate: (name, {fillWithIdioms = false, categoryId, type, region}) async {
                   createdName = name;
                   filled = fillWithIdioms;
                   pickedCategoryId = categoryId;
+                  pickedType = type;
+                  pickedRegion = region;
                 },
               ),
               child: const Text('Open'),
@@ -100,34 +106,42 @@ void main() {
       expect(find.byIcon(AppIcons.flashcards), findsOneWidget);
       expect(find.byType(MyCheckboxTile), findsOneWidget);
       expect(find.text('Fill with 8 idioms'), findsOneWidget);
-      expect(find.byIcon(AppIcons.category), findsNothing);
+      expect(find.byIcon(AppIcons.filter), findsNothing);
 
       await tester.enterText(find.byType(TextFormField), 'Business Deck');
       await tester.tap(find.byType(MyCheckboxTile));
       await tester.pumpAndSettle();
 
-      // Category selector appears with "All" selected by default.
-      expect(find.byIcon(AppIcons.category), findsOneWidget);
+      // Filter selector appears with "All" selected by default.
+      expect(find.byIcon(AppIcons.filter), findsOneWidget);
       expect(find.text('All'), findsOneWidget);
 
-      await tester.ensureVisible(find.text('Category'));
+      await tester.ensureVisible(find.text('Filters'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Category'));
+      await tester.tap(find.text('Filters'));
       await tester.pumpAndSettle();
 
-      expect(find.byType(SelectCategorySheet), findsOneWidget);
+      expect(find.byType(IdiomFilterSheet), findsOneWidget);
+      await tester.tap(find.text('Slang'));
+      await tester.tap(find.text('US'));
       await tester.tap(find.text('Business'));
       await tester.pumpAndSettle();
+      // Filters are not applied until Apply is tapped.
+      expect(find.text('Slang • US • Business'), findsNothing);
+      await tester.tap(find.text('Apply'));
+      await tester.pumpAndSettle();
 
-      expect(find.byType(SelectCategorySheet), findsNothing);
-      expect(find.text('Business'), findsOneWidget);
+      expect(find.byType(IdiomFilterSheet), findsNothing);
+      expect(find.text('Slang • US • Business'), findsOneWidget);
 
       await tester.tap(find.text('Create'));
       await tester.pumpAndSettle();
 
       expect(createdName, 'Business Deck');
       expect(filled, isTrue);
-      expect(pickedCategoryId, 'business');
+      expect(pickedCategoryId, 2);
+      expect(pickedType, IdiomType.slang);
+      expect(pickedRegion, IdiomRegion.us);
     },
   );
 }

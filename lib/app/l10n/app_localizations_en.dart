@@ -281,9 +281,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get collapseCategories => 'Collapse categories';
 
   @override
-  String get clearFilters => 'Clear Filters';
-
-  @override
   String get loadErrorTitle => 'Something Went Wrong';
 
   @override
@@ -730,6 +727,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get browseCategories => 'Browse Categories';
 
   @override
+  String get browseIdioms => 'Browse Idioms';
+
+  @override
   String get behaviorSettings => 'Content & Behavior';
 
   @override
@@ -824,14 +824,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'Receive idiom notifications on your schedule';
 
   @override
-  String get reminderCategoryTitle => 'Category';
+  String get reminderCategoryTitle => 'Filters';
 
   @override
-  String get reminderCategoryRequiredHint => 'Choose a category (Required)';
+  String get reminderCategoryRequiredHint =>
+      'Choose at least one filter (Required)';
 
   @override
   String get reminderCategoryRequiredError =>
-      'Please choose a category for your reminder notifications';
+      'Please choose at least one filter for your reminder notifications';
 
   @override
   String get reminderScheduleTitle => 'Schedule';
@@ -913,7 +914,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reminderNoIdiomsInCategory =>
-      'No idioms found in the selected category';
+      'No idioms found matching the selected filters';
 
   @override
   String get reminderChannelName => 'Idiom Reminders';
@@ -924,7 +925,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reminderDisabledSummary =>
-      'Turn on reminders and choose a category to get started';
+      'Turn on reminders and choose your filters to get started';
 
   @override
   String reminderDailySummary(
@@ -954,7 +955,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fillGroupWithIdiomsSubtitle =>
-      'Seed this group with random idioms from a category';
+      'Seed this group with random idioms matching your filters';
 
   @override
   String get deleteQuizTitle => 'Delete Quiz?';
@@ -1012,4 +1013,67 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sortLeastPopular => 'Least popular';
+
+  @override
+  String get idiomTypeAll => 'All types';
+
+  @override
+  String get idiomTypeIdiom => 'Idiom';
+
+  @override
+  String get idiomTypeExpression => 'Expression';
+
+  @override
+  String get idiomTypeSlang => 'Slang';
+
+  @override
+  String get idiomTypeProverb => 'Proverb';
+
+  @override
+  String get idiomTypesIdioms => 'Idioms';
+
+  @override
+  String get idiomTypesExpressions => 'Expressions';
+
+  @override
+  String get idiomTypesSlang => 'Slang';
+
+  @override
+  String get idiomTypesProverbs => 'Proverbs';
+
+  @override
+  String get idiomRegionAll => 'All regions';
+
+  @override
+  String get idiomRegionUs => 'US';
+
+  @override
+  String get idiomRegionUk => 'UK';
+
+  @override
+  String get idiomRegionBoth => 'US • UK';
+
+  @override
+  String get filterByType => 'Type';
+
+  @override
+  String get filterByRegion => 'Region';
+
+  @override
+  String get filterIdioms => 'Filter Idioms';
+
+  @override
+  String get done => 'Done';
+
+  @override
+  String get apply => 'Apply';
+
+  @override
+  String get variantsLabel => 'Also phrased as';
+
+  @override
+  String get selectQuizSections => 'Choose Quiz Sections';
+
+  @override
+  String get customQuiz => 'Custom Quiz';
 }

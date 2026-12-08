@@ -14,6 +14,8 @@ import 'package:idiomer/features/flashcards/presentation/pages/flashcard_study_p
 import 'package:idiomer/features/flashcards/presentation/pages/flashcards_page.dart';
 import 'package:idiomer/features/home/presentation/cubit/home_cubit.dart';
 import 'package:idiomer/features/home/presentation/pages/home_page.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_region.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_type.dart';
 import 'package:idiomer/features/idioms/presentation/bloc/idioms_bloc.dart';
 import 'package:idiomer/features/idioms/presentation/bloc/idioms_event.dart';
 import 'package:idiomer/features/idioms/presentation/cubit/idiom_detail_cubit.dart';
@@ -70,14 +72,31 @@ class AppRouter {
                   path: AppRoutes.idioms,
                   name: AppRoutes.idioms,
                   builder: (context, state) {
-                    final categoryId = state.uri.queryParameters['categoryId'];
+                    final categoryId = int.tryParse(
+                      state.uri.queryParameters['categoryId'] ?? '',
+                    );
+                    final rawType = state.uri.queryParameters['type'];
+                    final type = (rawType != null && rawType.isNotEmpty)
+                        ? IdiomType.fromDb(rawType)
+                        : null;
+                    final rawRegion = state.uri.queryParameters['region'];
+                    final region = (rawRegion != null && rawRegion.isNotEmpty)
+                        ? IdiomRegion.fromDb(rawRegion)
+                        : null;
                     return BlocProvider(
-                      create: (_) =>
-                          sl<IdiomsBloc>()
-                            ..add(IdiomsStarted(categoryId: categoryId)),
+                      create: (_) => sl<IdiomsBloc>()
+                        ..add(
+                          IdiomsStarted(
+                            categoryId: categoryId,
+                            type: type,
+                            region: region,
+                          ),
+                        ),
                       child: IdiomsPage(
                         initialCategoryId: categoryId,
-                        categoryTrigger: state.extra,
+                        initialType: type,
+                        initialRegion: region,
+                        filterTrigger: state.extra,
                       ),
                     );
                   },
@@ -165,12 +184,30 @@ class AppRouter {
             final groupId =
                 args?.flashcardGroupId ??
                 int.tryParse(state.uri.queryParameters['groupId'] ?? '');
+            final categoryId =
+                args?.categoryId ??
+                int.tryParse(state.uri.queryParameters['categoryId'] ?? '');
+            final rawType = state.uri.queryParameters['type'];
+            final type =
+                args?.type ??
+                ((rawType != null && rawType.isNotEmpty)
+                    ? IdiomType.fromDb(rawType)
+                    : null);
+            final rawRegion = state.uri.queryParameters['region'];
+            final region =
+                args?.region ??
+                ((rawRegion != null && rawRegion.isNotEmpty)
+                    ? IdiomRegion.fromDb(rawRegion)
+                    : null);
             final groupName =
                 args?.title ?? state.uri.queryParameters['groupName'];
             return BlocProvider(
               create: (_) => sl<QuizSessionCubit>()
                 ..startQuiz(
                   flashcardGroupId: groupId,
+                  categoryId: categoryId,
+                  type: type,
+                  region: region,
                   repeatQuestions: args?.repeatQuestions,
                   retryAttemptId: args?.retryAttemptId,
                 ),

@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_region.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_type.dart';
 import 'package:idiomer/features/quiz/domain/entities/quiz_answer_submission.dart';
 import 'package:idiomer/features/quiz/domain/entities/quiz_attempt_entity.dart';
 import 'package:idiomer/features/quiz/domain/entities/quiz_question_entity.dart';
@@ -16,6 +18,9 @@ class QuizSessionCubit extends Cubit<QuizSessionState> {
   final Random _random;
   Timer? _timer;
   int? _activeFlashcardGroupId;
+  int? _activeCategoryId;
+  IdiomType? _activeType;
+  IdiomRegion? _activeRegion;
   List<QuizQuestionEntity>? _repeatQuestions;
   int? _retryAttemptId;
 
@@ -30,10 +35,16 @@ class QuizSessionCubit extends Cubit<QuizSessionState> {
 
   Future<void> startQuiz({
     int? flashcardGroupId,
+    int? categoryId,
+    IdiomType? type,
+    IdiomRegion? region,
     List<QuizQuestionEntity>? repeatQuestions,
     int? retryAttemptId,
   }) async {
     _activeFlashcardGroupId = flashcardGroupId;
+    _activeCategoryId = categoryId;
+    _activeType = type;
+    _activeRegion = region;
     _repeatQuestions = repeatQuestions;
     _retryAttemptId = retryAttemptId;
     _timer?.cancel();
@@ -52,6 +63,9 @@ class QuizSessionCubit extends Cubit<QuizSessionState> {
         questions = await _generateQuiz(
           questionCount: QuizSessionState.totalQuestionsLimit,
           flashcardGroupId: flashcardGroupId,
+          categoryId: categoryId,
+          type: type,
+          region: region,
         );
       }
       if (isClosed) return;
@@ -242,6 +256,9 @@ class QuizSessionCubit extends Cubit<QuizSessionState> {
 
   Future<void> restartQuiz() => startQuiz(
     flashcardGroupId: _activeFlashcardGroupId,
+    categoryId: _activeCategoryId,
+    type: _activeType,
+    region: _activeRegion,
     repeatQuestions: _repeatQuestions,
     retryAttemptId: _retryAttemptId,
   );

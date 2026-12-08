@@ -280,9 +280,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get collapseCategories => 'طيّ التصنيفات';
 
   @override
-  String get clearFilters => 'مسح الفلاتر';
-
-  @override
   String get loadErrorTitle => 'حدث خطأ ما';
 
   @override
@@ -737,6 +734,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get browseCategories => 'تصفح التصنيفات';
 
   @override
+  String get browseIdioms => 'تصفح المصطلحات';
+
+  @override
   String get behaviorSettings => 'المحتوى والسلوك';
 
   @override
@@ -830,14 +830,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get enableReminderSubtitle => 'استلام إشعارات التعابير حسب جدولك';
 
   @override
-  String get reminderCategoryTitle => 'التصنيف';
+  String get reminderCategoryTitle => 'الفلاتر';
 
   @override
-  String get reminderCategoryRequiredHint => 'اختر تصنيفاً (مطلوب)';
+  String get reminderCategoryRequiredHint =>
+      'اختر فلتراً واحداً على الأقل (مطلوب)';
 
   @override
   String get reminderCategoryRequiredError =>
-      'يرجى اختيار تصنيف لإشعارات التذكير';
+      'يرجى اختيار فلتر واحد على الأقل لإشعارات التذكير';
 
   @override
   String get reminderScheduleTitle => 'الجدول';
@@ -922,7 +923,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get reminderNoIdiomsInCategory =>
-      'لم يتم العثور على تعابير في التصنيف المحدد';
+      'لم يتم العثور على تعابير تطابق الفلاتر المحددة';
 
   @override
   String get reminderChannelName => 'تذكيرات التعابير';
@@ -932,7 +933,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'تذكيرات مجدولة لتعلّم التعابير الإنجليزية والعربية';
 
   @override
-  String get reminderDisabledSummary => 'فعّل التذكير واختر تصنيفاً للبدء';
+  String get reminderDisabledSummary => 'فعّل التذكير واختر الفلاتر للبدء';
 
   @override
   String reminderDailySummary(
@@ -962,7 +963,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get fillGroupWithIdiomsSubtitle =>
-      'إضافة تعابير عشوائية تلقائياً من التصنيف المختار';
+      'إضافة تعابير عشوائية تلقائياً حسب الفلاتر المختارة';
 
   @override
   String get deleteQuizTitle => 'حذف الاختبار؟';
@@ -1023,4 +1024,67 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get sortLeastPopular => 'الأقل شيوعاً';
+
+  @override
+  String get idiomTypeAll => 'كل الأنواع';
+
+  @override
+  String get idiomTypeIdiom => 'مصطلح';
+
+  @override
+  String get idiomTypeExpression => 'عبارة';
+
+  @override
+  String get idiomTypeSlang => 'عامية';
+
+  @override
+  String get idiomTypeProverb => 'مثل';
+
+  @override
+  String get idiomTypesIdioms => 'مصطلحات';
+
+  @override
+  String get idiomTypesExpressions => 'عبارات';
+
+  @override
+  String get idiomTypesSlang => 'عامية';
+
+  @override
+  String get idiomTypesProverbs => 'أمثال';
+
+  @override
+  String get idiomRegionAll => 'كل اللهجات';
+
+  @override
+  String get idiomRegionUs => 'أمريكي';
+
+  @override
+  String get idiomRegionUk => 'بريطاني';
+
+  @override
+  String get idiomRegionBoth => 'أمريكي • بريطاني';
+
+  @override
+  String get filterByType => 'النوع';
+
+  @override
+  String get filterByRegion => 'المنطقة';
+
+  @override
+  String get filterIdioms => 'تصفية المصطلحات';
+
+  @override
+  String get done => 'تم';
+
+  @override
+  String get apply => 'تطبيق';
+
+  @override
+  String get variantsLabel => 'صيغ بديلة';
+
+  @override
+  String get selectQuizSections => 'اختر أقسام الاختبار';
+
+  @override
+  String get customQuiz => 'اختبار مخصص';
 }

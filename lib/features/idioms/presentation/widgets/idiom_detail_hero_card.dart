@@ -6,6 +6,7 @@ import 'package:idiomer/core/utils/extensions/responsive_size.dart';
 import 'package:idiomer/core/utils/extensions/responsive_values.dart';
 import 'package:idiomer/core/utils/helpers/settings_helper.dart';
 import 'package:idiomer/features/idioms/domain/entities/idiom_detail_entity.dart';
+import 'package:idiomer/features/idioms/presentation/utils/idiom_metadata_l10n.dart';
 import 'package:idiomer/shared/widgets/buttons/my_icon_button.dart';
 import 'package:idiomer/shared/widgets/cards/my_card.dart';
 import 'package:idiomer/shared/widgets/misc/my_icon.dart';
@@ -72,8 +73,8 @@ class IdiomDetailHeroCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                _buildActionsRow(l10n, onPrimary, context),
-                context.verticalSpace(4),
+                _buildActionsRow(l10n, textTheme, onPrimary, context),
+                context.verticalSpace(18),
                 Text(
                   idiom.englishText,
                   textAlign: TextAlign.center,
@@ -97,7 +98,7 @@ class IdiomDetailHeroCard extends StatelessWidget {
                   ),
                 ],
                 if (idiom.categories.isNotEmpty) ...[
-                  context.verticalSpace(16),
+                  context.verticalSpace(18),
                   Align(
                     alignment: AlignmentDirectional.centerStart,
                     child: Wrap(
@@ -125,32 +126,50 @@ class IdiomDetailHeroCard extends StatelessWidget {
 
   Widget _buildActionsRow(
     AppLocalizations l10n,
+    TextTheme textTheme,
     Color onPrimary,
     BuildContext context,
   ) {
+    final metadataLabel = idiomTypeRegionLabel(l10n, idiom.type, idiom.region);
     return Row(
-      mainAxisAlignment: MainAxisAlignment.end,
       children: [
-        MyIconButton.ghost(
-          icon: AppIcons.copy,
-          iconColor: onPrimary,
-          tooltip: l10n.copy,
-          onPressed: onCopy,
-          iconSize: context.iconS,
-          buttonSize: context.setSize(24),
-        ),
-        if (onSpeak != null) ...[
-          context.horizontalSpace(2),
-          MyIconButton.ghost(
-            icon: isSpeaking ? AppIcons.stop : AppIcons.volume,
-            iconColor: onPrimary,
-            tooltip: isSpeaking ? l10n.stopSpeaking : l10n.listen,
-            autoLoading: false,
-            onPressed: onSpeak,
-            iconSize: context.iconS,
-            buttonSize: context.setSize(24),
+        Flexible(
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: _buildCategoryChip(
+              context,
+              metadataLabel,
+              textTheme,
+              onPrimary,
+            ),
           ),
-        ],
+        ),
+        context.horizontalSpace(8),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            MyIconButton.ghost(
+              icon: AppIcons.copy,
+              iconColor: onPrimary,
+              tooltip: l10n.copy,
+              onPressed: onCopy,
+              iconSize: context.iconS,
+              buttonSize: context.setSize(24),
+            ),
+            if (onSpeak != null) ...[
+              context.horizontalSpace(2),
+              MyIconButton.ghost(
+                icon: isSpeaking ? AppIcons.stop : AppIcons.volume,
+                iconColor: onPrimary,
+                tooltip: isSpeaking ? l10n.stopSpeaking : l10n.listen,
+                autoLoading: false,
+                onPressed: onSpeak,
+                iconSize: context.iconS,
+                buttonSize: context.setSize(24),
+              ),
+            ],
+          ],
+        ),
       ],
     );
   }

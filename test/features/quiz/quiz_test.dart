@@ -4,6 +4,8 @@ import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:idiomer/core/database/app_database.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_region.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_type.dart';
 import 'package:idiomer/features/quiz/data/datasources/quiz_local_datasource.dart';
 import 'package:idiomer/features/quiz/data/repositories/quiz_repository_impl.dart';
 import 'package:idiomer/features/quiz/domain/entities/quiz_answer_submission.dart';
@@ -380,6 +382,43 @@ void main() {
       expect(review.attemptLogs.last.attemptNumber, 1);
       expect(review.attemptLogs.last.correctAnswers, 0);
       expect(review.attemptLogs.last.status, QuizAttemptStatus.timedOut);
+    },
+  );
+
+  test(
+    'generateQuiz filters questions by categoryId, type, and region and falls back to full pool for distractors',
+    () async {
+      // Idiom 2 in seedTestDatabase has type='slang', region='us'.
+      // Tag idiom 2 with category 2 ('Business') and verify filtering targets only idiom 2.
+      await db
+          .into(db.idiomCategories)
+          .insert(
+            IdiomCategoriesCompanion.insert(idiomId: 2, categoryId: 2),
+            mode: InsertMode.insertOrIgnore,
+          );
+
+      final filtered = await dataSource.generateQuiz(
+        questionCount: 8,
+        categoryId: 2,
+        type: IdiomType.slang,
+        region: IdiomRegion.us,
+      );
+
+      expect(filtered.length, 1);
+      expect(filtered.single.idiomId, 2);
+      expect(filtered.single.options.length, 4);
+      expect(
+        filtered.single.options.any((o) => o.idiomId == 2),
+        isTrue,
+      );
+
+      final emptyFiltered = await dataSource.generateQuiz(
+        questionCount: 8,
+        categoryId: 2,
+        type: IdiomType.proverb,
+        region: IdiomRegion.uk,
+      );
+      expect(emptyFiltered, isEmpty);
     },
   );
 }

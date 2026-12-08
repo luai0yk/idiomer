@@ -366,6 +366,7 @@ void _initQuiz() {
         clearAllQuizAttempts: sl(),
         getQuizAttemptReview: sl(),
         getQuizAttemptLogs: sl(),
+        watchCategories: sl(),
       ),
     )
     ..registerFactory<QuizSessionCubit>(

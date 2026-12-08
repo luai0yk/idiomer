@@ -258,6 +258,7 @@ class _MyBottomSheetState extends State<MyBottomSheet> {
 
               if (widget.primaryButton != null ||
                   widget.secondaryButton != null) ...[
+                context.verticalSpace(30),
                 Padding(
                   padding: context.insetsAllM,
                   child: Row(

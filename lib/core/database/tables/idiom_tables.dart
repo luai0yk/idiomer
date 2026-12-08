@@ -12,17 +12,24 @@ class Languages extends Table {
 
 /// Idiom categories ordered by `display_order`.
 class Categories extends Table {
-  TextColumn get id => text()();
+  IntColumn get id => integer()();
   IntColumn get displayOrder => integer().unique()();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
+
+  @override
+  List<String> get customConstraints => ['CHECK (id >= 1)'];
 }
 
 /// Localized category names and descriptions.
+@TableIndex(
+  name: 'idx_category_translations_lang',
+  columns: {#languageCode, #categoryId},
+)
 class CategoryTranslations extends Table {
   IntColumn get id => integer().autoIncrement()();
-  TextColumn get categoryId => text().references(
+  IntColumn get categoryId => integer().references(
     Categories,
     #id,
     onDelete: KeyAction.cascade,
@@ -45,15 +52,30 @@ class CategoryTranslations extends Table {
 }
 
 /// Root idiom records.
+@TableIndex(name: 'idx_idioms_popularity_score', columns: {#popularityScore})
+@TableIndex(
+  name: 'idx_idioms_type_region',
+  columns: {#type, #region, #popularityScore},
+)
 class Idioms extends Table {
   IntColumn get id => integer()();
   IntColumn get popularityScore => integer().nullable()();
+  TextColumn get type => text().withDefault(const Constant('idiom'))();
+  TextColumn get region => text().withDefault(const Constant('both'))();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
+
+  @override
+  List<String> get customConstraints => [
+    'CHECK (popularity_score BETWEEN 1 AND 100)',
+    "CHECK (type IN ('idiom', 'slang', 'expression', 'proverb'))",
+    "CHECK (region IN ('us', 'uk', 'both'))",
+  ];
 }
 
-/// Alternative surface phrasings for an idiom in a specific language.
+/// Alternative English surface phrasings for an idiom with optional region.
+@TableIndex(name: 'idx_idiom_variants_idiom_id', columns: {#idiomId})
 class IdiomVariants extends Table {
   IntColumn get id => integer().autoIncrement()();
   IntColumn get idiomId => integer().references(
@@ -62,19 +84,17 @@ class IdiomVariants extends Table {
     onDelete: KeyAction.cascade,
     onUpdate: KeyAction.cascade,
   )();
-  TextColumn get languageCode => text()
-      .withDefault(const Constant('en'))
-      .references(
-        Languages,
-        #code,
-        onDelete: KeyAction.restrict,
-        onUpdate: KeyAction.cascade,
-      )();
   TextColumn get variantText => text()();
+  TextColumn get region => text().nullable()();
 
   @override
   List<Set<Column<Object>>> get uniqueKeys => [
-    {idiomId, languageCode, variantText},
+    {idiomId, variantText},
+  ];
+
+  @override
+  List<String> get customConstraints => [
+    "CHECK (region IS NULL OR region IN ('us', 'uk', 'both'))",
   ];
 }
 
@@ -189,6 +209,10 @@ class ExampleTranslations extends Table {
 }
 
 /// Many-to-many join table linking idioms and categories.
+@TableIndex(
+  name: 'idx_idiom_categories_category_idiom',
+  columns: {#categoryId, #idiomId},
+)
 class IdiomCategories extends Table {
   IntColumn get idiomId => integer().references(
     Idioms,
@@ -196,7 +220,7 @@ class IdiomCategories extends Table {
     onDelete: KeyAction.cascade,
     onUpdate: KeyAction.cascade,
   )();
-  TextColumn get categoryId => text().references(
+  IntColumn get categoryId => integer().references(
     Categories,
     #id,
     onDelete: KeyAction.cascade,

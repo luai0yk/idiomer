@@ -3,14 +3,18 @@ import 'package:idiomer/core/database/app_database.dart';
 import 'package:idiomer/features/idioms/domain/entities/category_entity.dart';
 import 'package:idiomer/features/idioms/domain/entities/idiom_detail_entity.dart';
 import 'package:idiomer/features/idioms/domain/entities/idiom_entity.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_region.dart';
 import 'package:idiomer/features/idioms/domain/entities/idiom_sort_option.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_type.dart';
 
 abstract class IdiomsLocalDataSource {
   Stream<List<CategoryEntity>> watchCategories();
 
   Stream<List<IdiomEntity>> watchIdioms({
     String query = '',
-    String? categoryId,
+    int? categoryId,
+    IdiomType? type,
+    IdiomRegion? region,
     int limit = 50,
     bool favoritesOnly = false,
     IdiomSortOption sortOption = IdiomSortOption.mostPopular,
@@ -59,8 +63,8 @@ class IdiomsLocalDataSourceImpl implements IdiomsLocalDataSource {
         return CategoryEntity(
           id: cat.id,
           displayOrder: cat.displayOrder,
-          englishName: en?.name ?? cat.id,
-          arabicName: ar?.name ?? en?.name ?? cat.id,
+          englishName: en?.name ?? cat.id.toString(),
+          arabicName: ar?.name ?? en?.name ?? cat.id.toString(),
           englishDescription: en?.description,
           arabicDescription: ar?.description,
         );
@@ -71,7 +75,9 @@ class IdiomsLocalDataSourceImpl implements IdiomsLocalDataSource {
   @override
   Stream<List<IdiomEntity>> watchIdioms({
     String query = '',
-    String? categoryId,
+    int? categoryId,
+    IdiomType? type,
+    IdiomRegion? region,
     int limit = 50,
     bool favoritesOnly = false,
     IdiomSortOption sortOption = IdiomSortOption.mostPopular,
@@ -114,7 +120,7 @@ class IdiomsLocalDataSourceImpl implements IdiomsLocalDataSource {
           _db.favoriteIdioms,
           _db.favoriteIdioms.idiomId.equalsExp(_db.idioms.id),
         ),
-      if (categoryId != null && categoryId.isNotEmpty)
+      if (categoryId != null)
         innerJoin(
           _db.idiomCategories,
           _db.idiomCategories.idiomId.equalsExp(_db.idioms.id) &
@@ -124,6 +130,13 @@ class IdiomsLocalDataSourceImpl implements IdiomsLocalDataSource {
     ];
 
     final statement = _db.select(_db.idioms).join(joins);
+
+    if (type != null) {
+      statement.where(_db.idioms.type.equals(type.dbValue));
+    }
+    if (region != null) {
+      statement.where(_db.idioms.region.equals(region.dbValue));
+    }
 
     final trimmed = query.trim();
     if (trimmed.isNotEmpty) {
@@ -137,8 +150,6 @@ class IdiomsLocalDataSourceImpl implements IdiomsLocalDataSource {
       statement.where(
         itEn.textValue.contains(trimmed) |
             itAr.textValue.contains(trimmed) |
-            etEn.sentence.contains(trimmed) |
-            etAr.sentence.contains(trimmed) |
             existsQuery(variantMatch),
       );
     }
@@ -161,6 +172,8 @@ class IdiomsLocalDataSourceImpl implements IdiomsLocalDataSource {
           arabicText: ar?.textValue ?? '',
           englishExample: exEn?.sentence,
           arabicExample: exAr?.sentence,
+          type: IdiomType.fromDb(idiom.type),
+          region: IdiomRegion.fromDb(idiom.region),
           isFavorite: fav != null,
         );
       }).toList();
@@ -228,6 +241,7 @@ class IdiomsLocalDataSourceImpl implements IdiomsLocalDataSource {
       final definitions = await _fetchDefinitions(idiomId);
       final examples = await _fetchExamples(idiomId);
       final categories = await _fetchIdiomCategories(idiomId);
+      final variants = await _fetchVariants(idiomId);
 
       return IdiomDetailEntity(
         id: idiom.id,
@@ -235,6 +249,9 @@ class IdiomsLocalDataSourceImpl implements IdiomsLocalDataSource {
         arabicText: ar?.textValue ?? '',
         englishNotes: en?.notes,
         arabicNotes: ar?.notes,
+        type: IdiomType.fromDb(idiom.type),
+        region: IdiomRegion.fromDb(idiom.region),
+        variants: variants,
         definitions: definitions,
         examples: examples,
         categories: categories,
@@ -343,12 +360,30 @@ class IdiomsLocalDataSourceImpl implements IdiomsLocalDataSource {
       return CategoryEntity(
         id: cat.id,
         displayOrder: cat.displayOrder,
-        englishName: en?.name ?? cat.id,
-        arabicName: ar?.name ?? en?.name ?? cat.id,
+        englishName: en?.name ?? cat.id.toString(),
+        arabicName: ar?.name ?? en?.name ?? cat.id.toString(),
         englishDescription: en?.description,
         arabicDescription: ar?.description,
       );
     }).toList();
+  }
+
+  Future<List<IdiomVariantEntity>> _fetchVariants(int idiomId) async {
+    final rows =
+        await (_db.select(_db.idiomVariants)
+              ..where((t) => t.idiomId.equals(idiomId))
+              ..orderBy([(t) => OrderingTerm.asc(t.id)]))
+            .get();
+
+    return rows
+        .map(
+          (row) => IdiomVariantEntity(
+            id: row.id,
+            variantText: row.variantText,
+            region: IdiomRegion.fromNullableDb(row.region),
+          ),
+        )
+        .toList();
   }
 
   @override

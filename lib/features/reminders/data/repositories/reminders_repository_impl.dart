@@ -1,6 +1,8 @@
 import 'dart:math';
 
 import 'package:idiomer/core/services/notifications/notification_service.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_region.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_type.dart';
 import 'package:idiomer/features/reminders/data/datasources/reminders_local_datasource.dart';
 import 'package:idiomer/features/reminders/domain/entities/idiom_reminder_settings.dart';
 import 'package:idiomer/features/reminders/domain/entities/reminder_idiom_item.dart';
@@ -32,8 +34,15 @@ class RemindersRepositoryImpl implements RemindersRepository {
       _localDataSource.saveReminderSettings(settings);
 
   @override
-  Future<List<ReminderIdiomItem>> getIdiomsForCategory(String categoryId) =>
-      _localDataSource.getIdiomsForCategory(categoryId);
+  Future<List<ReminderIdiomItem>> getIdiomsForFilters({
+    int? categoryId,
+    IdiomType? type,
+    IdiomRegion? region,
+  }) => _localDataSource.getIdiomsForFilters(
+    categoryId: categoryId,
+    type: type,
+    region: region,
+  );
 
   @override
   Future<ReminderScheduleOutcome> applyReminderSettings(
@@ -49,10 +58,9 @@ class RemindersRepositoryImpl implements RemindersRepository {
       return ReminderScheduleOutcome.disabled;
     }
 
-    final categoryId = settings.categoryId;
-    if (categoryId == null || categoryId.trim().isEmpty) {
+    if (!settings.hasFilters) {
       throw ArgumentError(
-        'A categoryId must be chosen before enabling idiom reminders.',
+        'At least one filter (type, region, or categoryId) must be chosen before enabling idiom reminders.',
       );
     }
 
@@ -61,7 +69,11 @@ class RemindersRepositoryImpl implements RemindersRepository {
       return ReminderScheduleOutcome.permissionDenied;
     }
 
-    final idioms = await _localDataSource.getIdiomsForCategory(categoryId);
+    final idioms = await _localDataSource.getIdiomsForFilters(
+      categoryId: settings.categoryId,
+      type: settings.type,
+      region: settings.region,
+    );
     if (idioms.isEmpty) {
       return ReminderScheduleOutcome.noIdiomsInCategory;
     }
@@ -88,15 +100,17 @@ class RemindersRepositoryImpl implements RemindersRepository {
   }) async {
     final settings = _localDataSource.getReminderSettings();
     if (!settings.isEnabled ||
-        !settings.hasCategory ||
+        !settings.hasFilters ||
         !settings.hasValidTimes ||
         !settings.hasValidWeekdays) {
       await cancelAllReminders();
       return;
     }
 
-    final idioms = await _localDataSource.getIdiomsForCategory(
-      settings.categoryId!,
+    final idioms = await _localDataSource.getIdiomsForFilters(
+      categoryId: settings.categoryId,
+      type: settings.type,
+      region: settings.region,
     );
     if (idioms.isEmpty) {
       await cancelAllReminders();

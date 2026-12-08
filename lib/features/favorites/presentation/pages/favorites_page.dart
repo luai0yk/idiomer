@@ -11,14 +11,16 @@ import 'package:idiomer/core/utils/helpers/ui/dialog_helper.dart';
 import 'package:idiomer/core/utils/helpers/ui/toast_helper.dart';
 import 'package:idiomer/features/favorites/presentation/bloc/favorites_bloc.dart';
 import 'package:idiomer/features/idioms/domain/entities/category_entity.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_region.dart';
 import 'package:idiomer/features/idioms/domain/entities/idiom_sort_option.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_type.dart';
 import 'package:idiomer/features/idioms/presentation/bloc/idioms_event.dart';
 import 'package:idiomer/features/idioms/presentation/bloc/idioms_state.dart';
 import 'package:idiomer/features/idioms/presentation/utils/idiom_tap_helper.dart';
 import 'package:idiomer/features/idioms/presentation/widgets/explore_header.dart';
 import 'package:idiomer/features/idioms/presentation/widgets/idiom_card.dart';
-import 'package:idiomer/features/idioms/presentation/widgets/idiom_sort_menu.dart';
-import 'package:idiomer/features/idioms/presentation/widgets/select_category_sheet.dart';
+import 'package:idiomer/features/idioms/presentation/widgets/idiom_filter_bar.dart';
+import 'package:idiomer/features/idioms/presentation/widgets/idiom_filter_sheet.dart';
 import 'package:idiomer/shared/widgets/appbars/my_gradient_header.dart';
 import 'package:idiomer/shared/widgets/buttons/my_icon_button.dart';
 import 'package:idiomer/shared/widgets/dialogs/my_dialog.dart';
@@ -102,7 +104,10 @@ class _FavoritesPageState extends State<FavoritesPage> {
               ({
                 bool searchEnabled,
                 List<CategoryEntity> categories,
-                String? selectedCategoryId,
+                int? selectedCategoryId,
+                IdiomType? selectedType,
+                IdiomRegion? selectedRegion,
+                int activeFilterCount,
               })
             >(
               selector: (state) => (
@@ -113,15 +118,11 @@ class _FavoritesPageState extends State<FavoritesPage> {
                         state.isApplyingFilter),
                 categories: state.categories,
                 selectedCategoryId: state.selectedCategoryId,
+                selectedType: state.selectedType,
+                selectedRegion: state.selectedRegion,
+                activeFilterCount: state.activeFilterCount,
               ),
               builder: (context, headerState) {
-                final isArabic =
-                    Directionality.of(context) == TextDirection.rtl;
-                final selectedCategoryName = headerState.categories
-                    .where((c) => c.id == headerState.selectedCategoryId)
-                    .firstOrNull
-                    ?.localizedName(isArabic: isArabic);
-
                 return ExploreSearchHeader(
                   searchEnabled: headerState.searchEnabled,
                   searchController: _searchController,
@@ -130,23 +131,24 @@ class _FavoritesPageState extends State<FavoritesPage> {
                       IdiomsSearchChanged(value),
                     );
                   },
-                  hasCategories: headerState.categories.isNotEmpty,
-                  hasActiveCategoryFilter:
-                      headerState.selectedCategoryId != null,
-                  selectedCategoryName: selectedCategoryName,
-                  onClearCategory: () {
-                    context.read<FavoritesBloc>().add(
-                      const IdiomsCategorySelected(null, toggle: false),
-                    );
-                  },
-                  onOpenCategorySheet: () {
-                    SelectCategorySheet.show(
+                  hasFilters: true,
+                  activeFilterCount: headerState.activeFilterCount,
+                  onOpenFilterSheet: () {
+                    IdiomFilterSheet.show(
                       context,
                       categories: headerState.categories,
                       selectedCategoryId: headerState.selectedCategoryId,
-                      onCategorySelected: (categoryId) {
+                      showTypeFilter: true,
+                      selectedType: headerState.selectedType,
+                      showRegionFilter: true,
+                      selectedRegion: headerState.selectedRegion,
+                      onApply: (categoryId, type, region) {
                         context.read<FavoritesBloc>().add(
-                          IdiomsCategorySelected(categoryId),
+                          IdiomsFiltersApplied(
+                            categoryId: categoryId,
+                            type: type,
+                            region: region,
+                          ),
                         );
                       },
                     );
@@ -157,24 +159,59 @@ class _FavoritesPageState extends State<FavoritesPage> {
             BlocSelector<
               FavoritesBloc,
               IdiomsState,
-              ({bool enabled, IdiomSortOption sortOption})
+              ({
+                bool enabled,
+                IdiomSortOption sortOption,
+                IdiomType? selectedType,
+                IdiomRegion? selectedRegion,
+                String? selectedCategoryName,
+              })
             >(
-              selector: (state) => (
-                enabled:
-                    state.status == IdiomsStatus.loaded &&
-                    (state.idioms.isNotEmpty ||
-                        state.hasActiveFilters ||
-                        state.isApplyingFilter),
-                sortOption: state.sortOption,
-              ),
-              builder: (context, sortState) {
+              selector: (state) {
+                final isArabic =
+                    Directionality.of(context) == TextDirection.rtl;
+                final categoryName = state.categories
+                    .where((c) => c.id == state.selectedCategoryId)
+                    .firstOrNull
+                    ?.localizedName(isArabic: isArabic);
+                return (
+                  enabled:
+                      state.status == IdiomsStatus.loaded &&
+                      (state.idioms.isNotEmpty ||
+                          state.hasActiveFilters ||
+                          state.isApplyingFilter),
+                  sortOption: state.sortOption,
+                  selectedType: state.selectedType,
+                  selectedRegion: state.selectedRegion,
+                  selectedCategoryName: categoryName,
+                );
+              },
+              builder: (context, filterBarState) {
                 return SliverToBoxAdapter(
-                  child: IdiomSortMenu(
-                    sortOption: sortState.sortOption,
-                    enabled: sortState.enabled,
-                    onSelected: (nextSort) {
+                  child: IdiomFilterBar(
+                    sortOption: filterBarState.sortOption,
+                    selectedType: filterBarState.selectedType,
+                    selectedRegion: filterBarState.selectedRegion,
+                    selectedCategoryName: filterBarState.selectedCategoryName,
+                    enabled: filterBarState.enabled,
+                    onSortSelected: (nextSort) {
                       context.read<FavoritesBloc>().add(
                         IdiomsSortChanged(nextSort),
+                      );
+                    },
+                    onClearType: () {
+                      context.read<FavoritesBloc>().add(
+                        const IdiomsTypeSelected(null),
+                      );
+                    },
+                    onClearRegion: () {
+                      context.read<FavoritesBloc>().add(
+                        const IdiomsRegionSelected(null),
+                      );
+                    },
+                    onClearCategory: () {
+                      context.read<FavoritesBloc>().add(
+                        const IdiomsCategorySelected(null, toggle: false),
                       );
                     },
                   ),
@@ -230,7 +267,7 @@ class _FavoritesPageState extends State<FavoritesPage> {
               icon: AppIcons.searchOff,
               title: l10n.noResultsFound,
               subtitle: l10n.tryAdjustingSearch,
-              actionText: l10n.clearFilters,
+              actionText: l10n.clear,
               onAction: () {
                 _searchController.clear();
                 context.read<FavoritesBloc>().add(const IdiomsFiltersCleared());

@@ -3,6 +3,8 @@ import 'dart:math';
 
 import 'package:drift/drift.dart';
 import 'package:idiomer/core/database/app_database.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_region.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_type.dart';
 import 'package:idiomer/features/quiz/domain/entities/quiz_answer_submission.dart';
 import 'package:idiomer/features/quiz/domain/entities/quiz_attempt_entity.dart';
 import 'package:idiomer/features/quiz/domain/entities/quiz_attempt_log_entity.dart';
@@ -14,6 +16,9 @@ abstract class QuizLocalDataSource {
   Future<List<QuizQuestionEntity>> generateQuiz({
     int questionCount = 8,
     int? flashcardGroupId,
+    int? categoryId,
+    IdiomType? type,
+    IdiomRegion? region,
   });
 
   Stream<QuizStatsEntity> watchQuizStats();
@@ -48,9 +53,14 @@ class QuizLocalDataSourceImpl implements QuizLocalDataSource {
   Future<List<QuizQuestionEntity>> generateQuiz({
     int questionCount = 8,
     int? flashcardGroupId,
+    int? categoryId,
+    IdiomType? type,
+    IdiomRegion? region,
   }) async {
     final List<QuizOptionEntity> targetPool;
     List<QuizOptionEntity>? fullPool;
+    final hasSectionFilters =
+        categoryId != null || type != null || region != null;
 
     if (flashcardGroupId != null) {
       final groupItems = await (_db.select(
@@ -60,6 +70,12 @@ class QuizLocalDataSourceImpl implements QuizLocalDataSource {
       if (groupIdiomIds.length < questionCount) return const [];
 
       targetPool = (await _loadOptionPool(idiomIds: groupIdiomIds)).pool;
+    } else if (hasSectionFilters) {
+      targetPool = (await _loadOptionPool(
+        categoryId: categoryId,
+        type: type,
+        region: region,
+      )).pool;
     } else {
       fullPool = (await _loadOptionPool()).pool;
       targetPool = fullPool;
@@ -92,7 +108,8 @@ class QuizLocalDataSourceImpl implements QuizLocalDataSource {
               .toList()
             ..shuffle(_random);
 
-      if (distractorCandidates.length < 3 && flashcardGroupId != null) {
+      if (distractorCandidates.length < 3 &&
+          (flashcardGroupId != null || hasSectionFilters)) {
         fullPool ??= (await _loadOptionPool()).pool;
         distractorCandidates =
             fullPool
@@ -397,7 +414,12 @@ class QuizLocalDataSourceImpl implements QuizLocalDataSource {
   }
 
   Future<({List<QuizOptionEntity> pool, Map<int, String> idiomTexts})>
-  _loadOptionPool({List<int>? idiomIds}) async {
+  _loadOptionPool({
+    List<int>? idiomIds,
+    int? categoryId,
+    IdiomType? type,
+    IdiomRegion? region,
+  }) async {
     final itEn = _db.alias(_db.idiomTranslations, 'it_en');
     final itAr = _db.alias(_db.idiomTranslations, 'it_ar');
     final defFirst = _db.alias(_db.definitions, 'def_first');
@@ -405,6 +427,13 @@ class QuizLocalDataSourceImpl implements QuizLocalDataSource {
     final dtAr = _db.alias(_db.definitionTranslations, 'dt_ar');
 
     final query = _db.select(_db.idioms).join([
+      if (categoryId != null)
+        innerJoin(
+          _db.idiomCategories,
+          _db.idiomCategories.idiomId.equalsExp(_db.idioms.id) &
+              _db.idiomCategories.categoryId.equals(categoryId),
+          useColumns: false,
+        ),
       innerJoin(
         itEn,
         itEn.idiomId.equalsExp(_db.idioms.id) & itEn.languageCode.equals('en'),
@@ -435,6 +464,12 @@ class QuizLocalDataSourceImpl implements QuizLocalDataSource {
         return (pool: const <QuizOptionEntity>[], idiomTexts: <int, String>{});
       }
       query.where(_db.idioms.id.isIn(idiomIds));
+    }
+    if (type != null) {
+      query.where(_db.idioms.type.equals(type.dbValue));
+    }
+    if (region != null) {
+      query.where(_db.idioms.region.equals(region.dbValue));
     }
 
     final rows = await query.get();

@@ -49,7 +49,7 @@ class AppDatabase extends _$AppDatabase {
   }
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -82,6 +82,9 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 6) {
         await _ensureQuizAttemptLogsTable(m);
+      }
+      if (from < 7) {
+        await _ensureCoreSchemaUpgrades(m);
       }
     },
     beforeOpen: (details) async {
@@ -122,11 +125,17 @@ class AppDatabase extends _$AppDatabase {
 
   Future<void> _ensureCoreSchemaUpgrades(Migrator m) async {
     final idiomColumns = await customSelect("PRAGMA table_info('idioms')").get();
-    final hasPopularityScore = idiomColumns.any(
-      (row) => row.read<String>('name') == 'popularity_score',
-    );
-    if (!hasPopularityScore) {
+    final idiomColumnNames = idiomColumns
+        .map((row) => row.read<String>('name'))
+        .toSet();
+    if (!idiomColumnNames.contains('popularity_score')) {
       await m.addColumn(idioms, idioms.popularityScore);
+    }
+    if (!idiomColumnNames.contains('type')) {
+      await m.addColumn(idioms, idioms.type);
+    }
+    if (!idiomColumnNames.contains('region')) {
+      await m.addColumn(idioms, idioms.region);
     }
 
     final variantTable = await customSelect(
@@ -160,7 +169,8 @@ class AppDatabase extends _$AppDatabase {
     }
   }
 
-  /// Verifies that the database is readable, contains the core schema,
+  /// Verifies that the database is readable, contains the core schema
+  /// (including `type`, `region`, integer category IDs, and updated `idiom_variants`),
   /// and has at least one idiom record.
   Future<bool> verifyReady() async {
     try {
@@ -173,6 +183,36 @@ class AppDatabase extends _$AppDatabase {
       ).get();
 
       if (tables.length < 16) return false;
+
+      final idiomCols = await customSelect("PRAGMA table_info('idioms')").get();
+      final idiomColNames = idiomCols
+          .map((row) => row.read<String>('name'))
+          .toSet();
+      if (!idiomColNames.contains('type') ||
+          !idiomColNames.contains('region') ||
+          idiomColNames.contains('slug')) {
+        return false;
+      }
+
+      final catCols = await customSelect("PRAGMA table_info('categories')").get();
+      final catIdCol = catCols
+          .where((row) => row.read<String>('name') == 'id')
+          .firstOrNull;
+      if (catIdCol == null ||
+          catIdCol.read<String>('type').toUpperCase() != 'INTEGER') {
+        return false;
+      }
+
+      final variantCols = await customSelect(
+        "PRAGMA table_info('idiom_variants')",
+      ).get();
+      final variantColNames = variantCols
+          .map((row) => row.read<String>('name'))
+          .toSet();
+      if (!variantColNames.contains('region') ||
+          variantColNames.contains('language_code')) {
+        return false;
+      }
 
       final countExpr = idioms.id.count();
       final count = await (selectOnly(idioms)..addColumns([countExpr]))

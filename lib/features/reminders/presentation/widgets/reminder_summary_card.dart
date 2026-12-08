@@ -24,7 +24,7 @@ class ReminderSummaryCard extends StatelessWidget {
     final colorScheme = context.colorScheme;
     final textTheme = context.textTheme;
 
-    final isReady = settings.isEnabled && settings.hasCategory;
+    final isReady = settings.isEnabled && settings.hasFilters;
     final summary = ReminderSummaryFormatter.formatScheduleSummary(
       context,
       settings: settings,

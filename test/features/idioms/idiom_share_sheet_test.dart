@@ -19,7 +19,7 @@ void main() {
     arabicText: 'يكسر الجمود',
     categories: [
       CategoryEntity(
-        id: 'social',
+        id: 1,
         displayOrder: 1,
         englishName: 'Social',
         arabicName: 'اجتماعي',

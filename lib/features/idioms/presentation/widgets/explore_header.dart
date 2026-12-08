@@ -7,7 +7,6 @@ import 'package:idiomer/shared/widgets/animations/my_animated_scale_fade_switche
 import 'package:idiomer/shared/widgets/appbars/my_gradient_header.dart';
 import 'package:idiomer/shared/widgets/appbars/sliver_header_delegate.dart';
 import 'package:idiomer/shared/widgets/buttons/my_icon_button.dart';
-import 'package:idiomer/shared/widgets/chips/animated_chip.dart';
 import 'package:idiomer/shared/widgets/input/my_text_field.dart';
 
 /// Fixed title bar for Explore and Favorites pages, positioned above the
@@ -44,27 +43,24 @@ class ExploreSearchHeader extends StatelessWidget {
   final bool searchEnabled;
   final TextEditingController searchController;
   final ValueChanged<String> onSearchChanged;
-  final bool hasCategories;
-  final bool hasActiveCategoryFilter;
-  final String? selectedCategoryName;
-  final VoidCallback? onClearCategory;
-  final VoidCallback onOpenCategorySheet;
+  final bool hasFilters;
+  final int activeFilterCount;
+  final VoidCallback onOpenFilterSheet;
 
   const ExploreSearchHeader({
     super.key,
     this.searchEnabled = true,
     required this.searchController,
     required this.onSearchChanged,
-    required this.hasCategories,
-    required this.hasActiveCategoryFilter,
-    this.selectedCategoryName,
-    this.onClearCategory,
-    required this.onOpenCategorySheet,
+    this.hasFilters = true,
+    this.activeFilterCount = 0,
+    required this.onOpenFilterSheet,
   });
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = context.colorScheme;
+    final textTheme = context.textTheme;
     final l10n = context.l10n;
     final primary = colorScheme.primary;
     final totalHeight = barHeight(context);
@@ -90,7 +86,12 @@ class ExploreSearchHeader extends StatelessWidget {
             enabled: searchEnabled,
             hintText: l10n.search,
             onChanged: onSearchChanged,
-            suffixWidget: _buildSuffixWidget(context, primary, colorScheme),
+            suffixWidget: _buildSuffixWidget(
+              context,
+              primary,
+              colorScheme,
+              textTheme,
+            ),
           ),
         ),
       ),
@@ -101,58 +102,60 @@ class ExploreSearchHeader extends StatelessWidget {
     BuildContext context,
     Color primary,
     ColorScheme colorScheme,
+    TextTheme textTheme,
   ) {
     final l10n = context.l10n;
-    final hasChip =
-        selectedCategoryName != null && selectedCategoryName!.trim().isNotEmpty;
+    if (!hasFilters) return null;
 
-    if (!hasCategories && !hasChip) return null;
+    final hasActiveFilters = activeFilterCount > 0;
 
-    return Row(
-      mainAxisSize: MainAxisSize.min,
+    return Stack(
+      clipBehavior: Clip.none,
+      alignment: Alignment.center,
       children: [
-        MyAnimatedScaleFadeSwitcher(
-          child: hasChip
-              ? Padding(
-                  key: ValueKey(selectedCategoryName),
-                  padding: EdgeInsetsDirectional.only(end: context.spaceXs),
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      maxWidth: context.screenWidth * 0.25,
-                    ),
-                    child: AnimatedChip(
-                      text: selectedCategoryName!,
-                      isSelected: true,
-                      borderRadius: context.brCircular,
-                      padding: EdgeInsets.symmetric(
-                        horizontal: context.spaceS,
-                        vertical: context.spaceXs,
-                      ),
-                      fontSize: context.setSize(11),
-                      iconSize: context.iconXs,
-                      suffixIcon: AppIcons.close,
-                      onTap: () {
-                        if (searchEnabled) {
-                          onClearCategory?.call();
-                        }
-                      },
-                    ),
-                  ),
-                )
-              : const SizedBox.shrink(key: ValueKey('no_category_chip')),
+        MyIconButton.ghost(
+          icon: AppIcons.filter,
+          tooltip: l10n.filterIdioms,
+          buttonSize: context.setSize(38),
+          iconSize: context.iconM,
+          disabled: !searchEnabled,
+          iconColor: hasActiveFilters ? primary : colorScheme.onSurfaceVariant,
+          onPressed: searchEnabled ? onOpenFilterSheet : null,
         ),
-        if (hasCategories)
-          MyIconButton.ghost(
-            icon: AppIcons.filter,
-            tooltip: l10n.selectCategory,
-            buttonSize: context.setSize(38),
-            iconSize: context.iconM,
-            disabled: !searchEnabled,
-            iconColor: hasActiveCategoryFilter
-                ? primary
-                : colorScheme.onSurfaceVariant,
-            onPressed: searchEnabled ? onOpenCategorySheet : null,
+        PositionedDirectional(
+          top: context.setSize(2),
+          end: context.setSize(2),
+          child: IgnorePointer(
+            child: MyAnimatedScaleFadeSwitcher(
+              child: hasActiveFilters
+                  ? Container(
+                      key: ValueKey<int>(activeFilterCount),
+                      constraints: BoxConstraints(
+                        minWidth: context.setSize(16),
+                        minHeight: context.setSize(16),
+                      ),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: context.spaceXxs,
+                      ),
+                      decoration: BoxDecoration(
+                        color: primary,
+                        borderRadius: context.brCircular,
+                      ),
+                      alignment: Alignment.center,
+                      child: Text(
+                        '$activeFilterCount',
+                        style: textTheme.labelSmall?.copyWith(
+                          color: colorScheme.onPrimary,
+                          fontSize: context.setSize(10),
+                          fontWeight: FontWeight.w700,
+                          height: 1.0,
+                        ),
+                      ),
+                    )
+                  : const SizedBox.shrink(key: ValueKey<int>(0)),
+            ),
           ),
+        ),
       ],
     );
   }

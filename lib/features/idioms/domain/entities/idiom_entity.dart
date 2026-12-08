@@ -1,4 +1,6 @@
 import 'package:equatable/equatable.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_region.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_type.dart';
 
 class IdiomEntity extends Equatable {
   final int id;
@@ -6,6 +8,8 @@ class IdiomEntity extends Equatable {
   final String arabicText;
   final String? englishExample;
   final String? arabicExample;
+  final IdiomType type;
+  final IdiomRegion region;
   final bool isFavorite;
 
   const IdiomEntity({
@@ -14,6 +18,8 @@ class IdiomEntity extends Equatable {
     required this.arabicText,
     this.englishExample,
     this.arabicExample,
+    this.type = IdiomType.idiom,
+    this.region = IdiomRegion.both,
     this.isFavorite = false,
   });
 
@@ -24,6 +30,8 @@ class IdiomEntity extends Equatable {
     arabicText,
     englishExample,
     arabicExample,
+    type,
+    region,
     isFavorite,
   ];
 }

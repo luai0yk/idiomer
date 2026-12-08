@@ -10,10 +10,12 @@ import 'package:idiomer/core/utils/helpers/ui/app_navigator.dart';
 import 'package:idiomer/features/idioms/domain/entities/category_entity.dart';
 import 'package:idiomer/features/idioms/domain/entities/idiom_detail_entity.dart';
 import 'package:idiomer/features/idioms/domain/entities/idiom_entity.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_region.dart';
 import 'package:idiomer/features/idioms/domain/entities/idiom_sort_option.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_type.dart';
 import 'package:idiomer/features/idioms/domain/repositories/idioms_repository.dart';
 import 'package:idiomer/features/idioms/domain/usecases/watch_categories_usecase.dart';
-import 'package:idiomer/features/idioms/presentation/widgets/select_category_sheet.dart';
+import 'package:idiomer/features/idioms/presentation/widgets/idiom_filter_sheet.dart';
 import 'package:idiomer/features/reminders/domain/entities/idiom_reminder_settings.dart';
 import 'package:idiomer/features/reminders/domain/entities/reminder_idiom_item.dart';
 import 'package:idiomer/features/reminders/domain/repositories/reminders_repository.dart';
@@ -59,7 +61,9 @@ class _FakeIdiomsRepository implements IdiomsRepository {
   @override
   Stream<List<IdiomEntity>> watchIdioms({
     String query = '',
-    String? categoryId,
+    int? categoryId,
+    IdiomType? type,
+    IdiomRegion? region,
     int limit = 50,
     bool favoritesOnly = false,
     IdiomSortOption sortOption = IdiomSortOption.mostPopular,
@@ -91,9 +95,11 @@ class _FakeRemindersRepository implements RemindersRepository {
   Future<void> cancelAllReminders() async {}
 
   @override
-  Future<List<ReminderIdiomItem>> getIdiomsForCategory(
-    String categoryId,
-  ) async => const [];
+  Future<List<ReminderIdiomItem>> getIdiomsForFilters({
+    int? categoryId,
+    IdiomType? type,
+    IdiomRegion? region,
+  }) async => const [];
 
   @override
   IdiomReminderSettings getReminderSettings() => savedSettings;
@@ -115,13 +121,13 @@ class _FakeRemindersRepository implements RemindersRepository {
 void main() {
   const testCategories = [
     CategoryEntity(
-      id: 'business',
+      id: 2,
       displayOrder: 1,
       englishName: 'Business',
       arabicName: 'الأعمال',
     ),
     CategoryEntity(
-      id: 'emotions',
+      id: 5,
       displayOrder: 2,
       englishName: 'Emotions',
       arabicName: 'المشاعر',
@@ -170,7 +176,7 @@ void main() {
     test(
       'supports daily once/twice and weekly once/twice/three times',
       () async {
-        cubit.selectCategory('business');
+        cubit.selectCategory(2);
         cubit.setEnabled(true);
 
         // Daily twice -> 2 time slots
@@ -199,7 +205,7 @@ void main() {
 
         expect(cubit.state.feedback, IdiomReminderFeedback.saved);
         expect(remindersRepo.applyCount, 1);
-        expect(remindersRepo.savedSettings.categoryId, 'business');
+        expect(remindersRepo.savedSettings.categoryId, 2);
         expect(
           remindersRepo.savedSettings.cadence,
           ReminderCadence.weeklyThreeTimes,
@@ -208,7 +214,7 @@ void main() {
     );
 
     test('rejects identical times when dailyTwice is selected', () async {
-      cubit.selectCategory('business');
+      cubit.selectCategory(2);
       cubit.setEnabled(true);
       cubit.changeTimesPerPeriod(2);
       cubit.updateTimeAt(0, const ReminderTime(hour: 9, minute: 0));
@@ -268,7 +274,22 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('Idiom Reminder'), findsOneWidget);
-        expect(find.text('Choose a category (Required)'), findsOneWidget);
+        expect(
+          find.text('Choose at least one filter (Required)'),
+          findsOneWidget,
+        );
+
+        // Save button is disabled until the reminder switch is enabled.
+        final saveButtonBeforeEnable = tester.widget<MyButton>(
+          find.ancestor(
+            of: find.text('Save Reminder'),
+            matching: find.byType(MyButton),
+          ),
+        );
+        expect(saveButtonBeforeEnable.isDisabled, isTrue);
+        await tester.tap(find.text('Save Reminder'));
+        await tester.pump();
+        expect(remindersRepo.applyCount, 0);
         expect(find.byType(MySegmentButton<ReminderFrequency>), findsNothing);
         expect(find.byType(MySegmentButton<int>), findsNothing);
         expect(find.byType(MyExpansionTile), findsNWidgets(2));
@@ -292,23 +313,34 @@ void main() {
         expect(timeTile.subtitle, isNotNull);
         expect(timeTile.trailing, isNull);
 
-        // Enable switch opens category picker automatically when no category is chosen.
+        // Enable switch opens filter picker automatically when no filters are chosen.
         await tester.tap(find.text('Enable Reminder'));
         await tester.pumpAndSettle();
 
-        expect(find.byType(SelectCategorySheet), findsOneWidget);
-        // Should NOT include the 'All' option since a specific category is required.
-        expect(find.text('All'), findsNothing);
+        expect(find.byType(IdiomFilterSheet), findsOneWidget);
+        expect(find.text('Type'), findsOneWidget);
+        expect(find.text('Region'), findsOneWidget);
         expect(find.text('Business'), findsOneWidget);
         expect(find.text('Emotions'), findsOneWidget);
 
+        await tester.tap(find.text('Slang'));
         await tester.tap(find.text('Emotions'));
+        await tester.pumpAndSettle();
+        // Filters stay pending until Apply is tapped.
+        expect(
+          find.descendant(
+            of: find.byType(ReminderCategoryCard),
+            matching: find.text('Slang • Emotions'),
+          ),
+          findsNothing,
+        );
+        await tester.tap(find.text('Apply'));
         await tester.pumpAndSettle();
 
         expect(
           find.descendant(
             of: find.byType(ReminderCategoryCard),
-            matching: find.text('Emotions'),
+            matching: find.text('Slang • Emotions'),
           ),
           findsOneWidget,
         );
@@ -344,7 +376,8 @@ void main() {
         await tester.pump(const Duration(milliseconds: 250));
 
         expect(remindersRepo.applyCount, 1);
-        expect(remindersRepo.savedSettings.categoryId, 'emotions');
+        expect(remindersRepo.savedSettings.categoryId, 5);
+        expect(remindersRepo.savedSettings.type, IdiomType.slang);
         expect(
           remindersRepo.savedSettings.cadence,
           ReminderCadence.weeklyThreeTimes,
@@ -363,6 +396,26 @@ void main() {
         expect(toastPositioned.bottom, isNull);
 
         // Advance past ToastHelper auto-dismiss duration so no pending timers remain.
+        await tester.pump(const Duration(seconds: 3));
+        await tester.pumpAndSettle();
+
+        // Toggling switch off disables Save Reminder and cancels active reminders.
+        await tester.drag(find.byType(ListView), const Offset(0, 500));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Enable Reminder'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 250));
+
+        final saveButtonAfterDisable = tester.widget<MyButton>(
+          find.ancestor(
+            of: find.text('Save Reminder'),
+            matching: find.byType(MyButton),
+          ),
+        );
+        expect(saveButtonAfterDisable.isDisabled, isTrue);
+        expect(remindersRepo.applyCount, 2);
+        expect(remindersRepo.savedSettings.isEnabled, isFalse);
+
         await tester.pump(const Duration(seconds: 3));
         await tester.pumpAndSettle();
       },

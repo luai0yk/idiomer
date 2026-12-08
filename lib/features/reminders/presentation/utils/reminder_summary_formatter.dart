@@ -3,6 +3,7 @@ import 'package:idiomer/core/utils/extensions/context_extension.dart';
 import 'package:idiomer/core/utils/formatters/date_time_formatter.dart';
 import 'package:idiomer/core/utils/helpers/settings_helper.dart';
 import 'package:idiomer/features/idioms/domain/entities/category_entity.dart';
+import 'package:idiomer/features/idioms/presentation/utils/idiom_metadata_l10n.dart';
 import 'package:idiomer/features/reminders/domain/entities/idiom_reminder_settings.dart';
 import 'package:intl/intl.dart';
 
@@ -29,20 +30,30 @@ class ReminderSummaryFormatter {
     final l10n = context.l10n;
     final isArabic = SettingsHelper.isArabic;
 
-    if (!settings.isEnabled || !settings.hasCategory) {
+    if (!settings.isEnabled || !settings.hasFilters) {
       return l10n.reminderDisabledSummary;
     }
 
-    final categoryName =
-        category?.localizedName(isArabic: isArabic) ??
-        settings.localizedCategoryName(isArabic: isArabic);
+    final categoryName = settings.hasCategory
+        ? (category?.localizedName(isArabic: isArabic) ??
+              settings.localizedCategoryName(isArabic: isArabic))
+        : null;
+
+    final filterLabel =
+        idiomFilterSummaryLabel(
+          l10n,
+          type: settings.type,
+          region: settings.region,
+          categoryName: categoryName,
+        ) ??
+        '';
 
     if (settings.cadence.isDaily) {
       final countLabel = settings.cadence == ReminderCadence.dailyTwice
           ? '${l10n.daily} (${l10n.twice})'
           : '${l10n.daily} (${l10n.once})';
       final timesText = settings.times.map(formatTime).join(' • ');
-      return l10n.reminderDailySummary(countLabel, timesText, categoryName);
+      return l10n.reminderDailySummary(countLabel, timesText, filterLabel);
     }
 
     final sortedWeekdays = List<int>.from(settings.weekdays)..sort();
@@ -51,6 +62,6 @@ class ReminderSummaryFormatter {
         ? formatTime(settings.times.first)
         : '';
 
-    return l10n.reminderWeeklySummary(daysText, timeText, categoryName);
+    return l10n.reminderWeeklySummary(daysText, timeText, filterLabel);
   }
 }

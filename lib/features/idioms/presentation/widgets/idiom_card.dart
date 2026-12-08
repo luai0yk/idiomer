@@ -1,15 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:idiomer/core/constants/app_icons.dart';
 import 'package:idiomer/core/utils/extensions/context_extension.dart';
+import 'package:idiomer/core/utils/extensions/responsive_size.dart';
 import 'package:idiomer/core/utils/extensions/responsive_values.dart';
 import 'package:idiomer/core/utils/helpers/settings_helper.dart';
 import 'package:idiomer/features/idioms/domain/entities/idiom_entity.dart';
+import 'package:idiomer/features/idioms/presentation/utils/idiom_metadata_l10n.dart';
 import 'package:idiomer/shared/widgets/cards/my_card.dart';
 import 'package:idiomer/shared/widgets/misc/my_icon.dart';
 import 'package:idiomer/shared/widgets/texts/highlighted_markup_text.dart';
 
-/// List card displaying an idiom, its Arabic translation, favorite indicator,
-/// and an optional highlighted usage example.
+/// List card displaying an idiom, its Arabic translation, an optional
+/// highlighted usage example, and a bottom metadata row with type/region and
+/// favorite status.
 class IdiomCard extends StatelessWidget {
   final IdiomEntity idiom;
   final VoidCallback onTap;
@@ -21,13 +24,16 @@ class IdiomCard extends StatelessWidget {
     final textTheme = context.textTheme;
     final colorScheme = context.colorScheme;
     final extendedColors = context.extendedColors;
+    final l10n = context.l10n;
+    final appDirection = Directionality.of(context);
     final showTranslation = SettingsHelper.watchShowTranslation(context);
 
     final example = idiom.englishExample?.trim();
     final hasExample = example != null && example.isNotEmpty;
+    final metadataLabel = idiomTypeRegionLabel(l10n, idiom.type, idiom.region);
 
     return Directionality(
-      textDirection: .ltr,
+      textDirection: TextDirection.ltr,
       child: MyCard.filled(
         borderRadius: context.brXl,
         padding: context.insetsAllL,
@@ -35,44 +41,26 @@ class IdiomCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        idiom.englishText,
-                        textDirection: TextDirection.ltr,
-                        style: textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w800,
-                          color: colorScheme.onSurface,
-                          height: 1.3,
-                        ),
-                      ),
-                    ),
-                    if (idiom.isFavorite) ...[
-                      MyIcon(
-                        icon: AppIcons.favoriteFilled,
-                        size: context.iconXs,
-                        color: extendedColors.danger.color,
-                      ),
-                    ],
-                  ],
-                ),
-                if (showTranslation && idiom.arabicText.trim().isNotEmpty) ...[
-                  context.verticalSpace(4),
-                  Text(
-                    idiom.arabicText,
-                    textDirection: TextDirection.rtl,
-                    style: textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: colorScheme.primary,
-                    ),
-                  ),
-                ],
-              ],
+            Text(
+              idiom.englishText,
+              textDirection: TextDirection.ltr,
+              style: textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w800,
+                color: colorScheme.onSurface,
+                height: 1.3,
+              ),
             ),
+            if (showTranslation && idiom.arabicText.trim().isNotEmpty) ...[
+              context.verticalSpace(4),
+              Text(
+                idiom.arabicText,
+                textDirection: TextDirection.rtl,
+                style: textTheme.bodyMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: colorScheme.primary,
+                ),
+              ),
+            ],
             if (hasExample) ...[
               context.verticalSpace(12),
               MyCard.bordered(
@@ -121,6 +109,36 @@ class IdiomCard extends StatelessWidget {
                 ),
               ),
             ],
+            context.verticalSpace(8),
+            Directionality(
+              textDirection: appDirection,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      metadataLabel,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: textTheme.labelSmall?.copyWith(
+                        fontSize: context.setSize(10.5),
+                        fontWeight: FontWeight.w500,
+                        color: colorScheme.onSurfaceVariant.withValues(
+                          alpha: 0.85,
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (idiom.isFavorite) ...[
+                    context.horizontalSpace(8),
+                    MyIcon(
+                      icon: AppIcons.favoriteFilled,
+                      size: context.iconXs,
+                      color: extendedColors.danger.color,
+                    ),
+                  ],
+                ],
+              ),
+            ),
           ],
         ),
       ),

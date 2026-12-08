@@ -14,12 +14,14 @@ class IdiomSortMenu extends StatelessWidget {
   final IdiomSortOption sortOption;
   final bool enabled;
   final ValueChanged<IdiomSortOption> onSelected;
+  final EdgeInsetsGeometry? padding;
 
   const IdiomSortMenu({
     super.key,
     required this.sortOption,
     this.enabled = true,
     required this.onSelected,
+    this.padding,
   });
 
   @override
@@ -39,12 +41,14 @@ class IdiomSortMenu extends StatelessWidget {
         : colorScheme.onSurfaceVariant.withValues(alpha: 0.45);
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(
-        context.spaceM,
-        0,
-        context.spaceM,
-        context.spaceXs,
-      ),
+      padding:
+          padding ??
+          EdgeInsets.fromLTRB(
+            context.spaceM,
+            0,
+            context.spaceM,
+            context.spaceXs,
+          ),
       child: Align(
         alignment: AlignmentDirectional.centerStart,
         child: MyPopupMenu<IdiomSortOption>(

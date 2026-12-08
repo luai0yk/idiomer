@@ -8,15 +8,17 @@ import 'package:idiomer/core/utils/extensions/context_extension.dart';
 import 'package:idiomer/core/utils/extensions/responsive_size.dart';
 import 'package:idiomer/core/utils/extensions/responsive_values.dart';
 import 'package:idiomer/features/idioms/domain/entities/category_entity.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_region.dart';
 import 'package:idiomer/features/idioms/domain/entities/idiom_sort_option.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_type.dart';
 import 'package:idiomer/features/idioms/presentation/bloc/idioms_bloc.dart';
 import 'package:idiomer/features/idioms/presentation/bloc/idioms_event.dart';
 import 'package:idiomer/features/idioms/presentation/bloc/idioms_state.dart';
 import 'package:idiomer/features/idioms/presentation/utils/idiom_tap_helper.dart';
 import 'package:idiomer/features/idioms/presentation/widgets/explore_header.dart';
 import 'package:idiomer/features/idioms/presentation/widgets/idiom_card.dart';
-import 'package:idiomer/features/idioms/presentation/widgets/idiom_sort_menu.dart';
-import 'package:idiomer/features/idioms/presentation/widgets/select_category_sheet.dart';
+import 'package:idiomer/features/idioms/presentation/widgets/idiom_filter_bar.dart';
+import 'package:idiomer/features/idioms/presentation/widgets/idiom_filter_sheet.dart';
 import 'package:idiomer/shared/widgets/appbars/my_gradient_header.dart';
 import 'package:idiomer/shared/widgets/buttons/my_icon_button.dart';
 import 'package:idiomer/shared/widgets/misc/my_empty_state.dart';
@@ -24,10 +26,18 @@ import 'package:idiomer/shared/widgets/misc/my_loading_state.dart';
 import 'package:idiomer/shared/widgets/misc/my_progress_indicator.dart';
 
 class IdiomsPage extends StatefulWidget {
-  final String? initialCategoryId;
-  final Object? categoryTrigger;
+  final int? initialCategoryId;
+  final IdiomType? initialType;
+  final IdiomRegion? initialRegion;
+  final Object? filterTrigger;
 
-  const IdiomsPage({super.key, this.initialCategoryId, this.categoryTrigger});
+  const IdiomsPage({
+    super.key,
+    this.initialCategoryId,
+    this.initialType,
+    this.initialRegion,
+    this.filterTrigger,
+  });
 
   @override
   State<IdiomsPage> createState() => _IdiomsPageState();
@@ -46,11 +56,16 @@ class _IdiomsPageState extends State<IdiomsPage> {
   @override
   void didUpdateWidget(covariant IdiomsPage oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.categoryTrigger != oldWidget.categoryTrigger ||
-        (widget.initialCategoryId != null &&
-            widget.initialCategoryId != oldWidget.initialCategoryId)) {
+    if (widget.filterTrigger != oldWidget.filterTrigger ||
+        widget.initialCategoryId != oldWidget.initialCategoryId ||
+        widget.initialType != oldWidget.initialType ||
+        widget.initialRegion != oldWidget.initialRegion) {
       context.read<IdiomsBloc>().add(
-        IdiomsCategorySelected(widget.initialCategoryId, toggle: false),
+        IdiomsFiltersApplied(
+          categoryId: widget.initialCategoryId,
+          type: widget.initialType,
+          region: widget.initialRegion,
+        ),
       );
     }
   }
@@ -94,42 +109,45 @@ class _IdiomsPageState extends State<IdiomsPage> {
             BlocSelector<
               IdiomsBloc,
               IdiomsState,
-              ({List<CategoryEntity> categories, String? selectedCategoryId})
+              ({
+                List<CategoryEntity> categories,
+                int? selectedCategoryId,
+                IdiomType? selectedType,
+                IdiomRegion? selectedRegion,
+                int activeFilterCount,
+              })
             >(
               selector: (state) => (
                 categories: state.categories,
                 selectedCategoryId: state.selectedCategoryId,
+                selectedType: state.selectedType,
+                selectedRegion: state.selectedRegion,
+                activeFilterCount: state.activeFilterCount,
               ),
               builder: (context, filterState) {
-                final isArabic =
-                    Directionality.of(context) == TextDirection.rtl;
-                final selectedCategoryName = filterState.categories
-                    .where((c) => c.id == filterState.selectedCategoryId)
-                    .firstOrNull
-                    ?.localizedName(isArabic: isArabic);
-
                 return ExploreSearchHeader(
                   searchController: _searchController,
                   onSearchChanged: (value) {
                     context.read<IdiomsBloc>().add(IdiomsSearchChanged(value));
                   },
-                  hasCategories: filterState.categories.isNotEmpty,
-                  hasActiveCategoryFilter:
-                      filterState.selectedCategoryId != null,
-                  selectedCategoryName: selectedCategoryName,
-                  onClearCategory: () {
-                    context.read<IdiomsBloc>().add(
-                      const IdiomsCategorySelected(null, toggle: false),
-                    );
-                  },
-                  onOpenCategorySheet: () {
-                    SelectCategorySheet.show(
+                  hasFilters: true,
+                  activeFilterCount: filterState.activeFilterCount,
+                  onOpenFilterSheet: () {
+                    IdiomFilterSheet.show(
                       context,
                       categories: filterState.categories,
                       selectedCategoryId: filterState.selectedCategoryId,
-                      onCategorySelected: (categoryId) {
+                      showTypeFilter: true,
+                      selectedType: filterState.selectedType,
+                      showRegionFilter: true,
+                      selectedRegion: filterState.selectedRegion,
+                      onApply: (categoryId, type, region) {
                         context.read<IdiomsBloc>().add(
-                          IdiomsCategorySelected(categoryId),
+                          IdiomsFiltersApplied(
+                            categoryId: categoryId,
+                            type: type,
+                            region: region,
+                          ),
                         );
                       },
                     );
@@ -137,15 +155,55 @@ class _IdiomsPageState extends State<IdiomsPage> {
                 );
               },
             ),
-            BlocSelector<IdiomsBloc, IdiomsState, IdiomSortOption>(
-              selector: (state) => state.sortOption,
-              builder: (context, sortOption) {
+            BlocSelector<
+              IdiomsBloc,
+              IdiomsState,
+              ({
+                IdiomSortOption sortOption,
+                IdiomType? selectedType,
+                IdiomRegion? selectedRegion,
+                String? selectedCategoryName,
+              })
+            >(
+              selector: (state) {
+                final isArabic =
+                    Directionality.of(context) == TextDirection.rtl;
+                final categoryName = state.categories
+                    .where((c) => c.id == state.selectedCategoryId)
+                    .firstOrNull
+                    ?.localizedName(isArabic: isArabic);
+                return (
+                  sortOption: state.sortOption,
+                  selectedType: state.selectedType,
+                  selectedRegion: state.selectedRegion,
+                  selectedCategoryName: categoryName,
+                );
+              },
+              builder: (context, filterBarState) {
                 return SliverToBoxAdapter(
-                  child: IdiomSortMenu(
-                    sortOption: sortOption,
-                    onSelected: (nextSort) {
+                  child: IdiomFilterBar(
+                    sortOption: filterBarState.sortOption,
+                    selectedType: filterBarState.selectedType,
+                    selectedRegion: filterBarState.selectedRegion,
+                    selectedCategoryName: filterBarState.selectedCategoryName,
+                    onSortSelected: (nextSort) {
                       context.read<IdiomsBloc>().add(
                         IdiomsSortChanged(nextSort),
+                      );
+                    },
+                    onClearType: () {
+                      context.read<IdiomsBloc>().add(
+                        const IdiomsTypeSelected(null),
+                      );
+                    },
+                    onClearRegion: () {
+                      context.read<IdiomsBloc>().add(
+                        const IdiomsRegionSelected(null),
+                      );
+                    },
+                    onClearCategory: () {
+                      context.read<IdiomsBloc>().add(
+                        const IdiomsCategorySelected(null, toggle: false),
                       );
                     },
                   ),
@@ -201,7 +259,7 @@ class _IdiomsPageState extends State<IdiomsPage> {
               icon: AppIcons.searchOff,
               title: l10n.noResultsFound,
               subtitle: l10n.tryAdjustingSearch,
-              actionText: l10n.clearFilters,
+              actionText: l10n.clear,
               onAction: () {
                 _searchController.clear();
                 context.read<IdiomsBloc>().add(const IdiomsFiltersCleared());

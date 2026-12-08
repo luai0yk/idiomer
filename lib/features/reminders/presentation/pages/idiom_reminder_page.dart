@@ -6,7 +6,7 @@ import 'package:idiomer/core/utils/extensions/context_extension.dart';
 import 'package:idiomer/core/utils/extensions/responsive_values.dart';
 import 'package:idiomer/core/utils/helpers/settings_helper.dart';
 import 'package:idiomer/core/utils/helpers/ui/toast_helper.dart';
-import 'package:idiomer/features/idioms/presentation/widgets/select_category_sheet.dart';
+import 'package:idiomer/features/idioms/presentation/widgets/idiom_filter_sheet.dart';
 import 'package:idiomer/features/reminders/presentation/cubit/idiom_reminder_cubit.dart';
 import 'package:idiomer/features/reminders/presentation/cubit/idiom_reminder_state.dart';
 import 'package:idiomer/features/reminders/presentation/widgets/reminder_category_card.dart';
@@ -67,12 +67,19 @@ class IdiomReminderPage extends StatelessWidget {
                                 ? extendedColors.success.color
                                 : colorScheme.onSurfaceVariant,
                           ),
-                          onChanged: (value) {
+                          onChanged: (value) async {
+                            final showTranslation =
+                                SettingsHelper.readShowTranslation(context);
                             cubit.setEnabled(value);
-                            if (value &&
-                                state.categoryId == null &&
-                                state.categories.isNotEmpty) {
-                              _openCategoryPicker(context, state);
+                            if (value && !state.hasFilters) {
+                              _openFilterPicker(context, state);
+                            } else if (!value) {
+                              await cubit.disableIfCurrentlyScheduled(
+                                showTranslation: showTranslation,
+                                channelName: l10n.reminderChannelName,
+                                channelDescription:
+                                    l10n.reminderChannelDescription,
+                              );
                             }
                           },
                         ),
@@ -80,8 +87,10 @@ class IdiomReminderPage extends StatelessWidget {
                       context.verticalSpace(12),
                       ReminderCategoryCard(
                         selectedCategory: state.selectedCategory,
+                        selectedType: state.type,
+                        selectedRegion: state.region,
                         hasError: state.categoryError,
-                        onTap: () => _openCategoryPicker(context, state),
+                        onTap: () => _openFilterPicker(context, state),
                       ),
                       context.verticalSpace(20),
                       ReminderScheduleSection(
@@ -113,6 +122,7 @@ class IdiomReminderPage extends StatelessWidget {
                     ),
                     child: MyButton.primary(
                       text: l10n.saveReminder,
+                      isDisabled: !state.isEnabled,
                       onPressed: () async => await cubit.save(
                         showTranslation: SettingsHelper.readShowTranslation(
                           context,
@@ -128,18 +138,18 @@ class IdiomReminderPage extends StatelessWidget {
     );
   }
 
-  void _openCategoryPicker(BuildContext context, IdiomReminderState state) {
-    if (state.categories.isEmpty) return;
-    SelectCategorySheet.show(
+  void _openFilterPicker(BuildContext context, IdiomReminderState state) {
+    final cubit = context.read<IdiomReminderCubit>();
+    IdiomFilterSheet.show(
       context,
       categories: state.categories,
       selectedCategoryId: state.categoryId,
-      includeAllOption: false,
-      onCategorySelected: (categoryId) {
-        if (categoryId != null) {
-          context.read<IdiomReminderCubit>().selectCategory(categoryId);
-        }
-      },
+      includeAllOption: true,
+      showTypeFilter: true,
+      selectedType: state.type,
+      showRegionFilter: true,
+      selectedRegion: state.region,
+      onApply: cubit.applyFilters,
     );
   }
 

@@ -5,7 +5,9 @@ import 'package:idiomer/core/database/app_database.dart';
 import 'package:idiomer/features/favorites/presentation/bloc/favorites_bloc.dart';
 import 'package:idiomer/features/idioms/data/datasources/idioms_local_datasource.dart';
 import 'package:idiomer/features/idioms/data/repositories/idioms_repository_impl.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_region.dart';
 import 'package:idiomer/features/idioms/domain/entities/idiom_sort_option.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_type.dart';
 import 'package:idiomer/features/idioms/domain/usecases/clear_all_favorites_usecase.dart';
 import 'package:idiomer/features/idioms/domain/usecases/toggle_favorite_usecase.dart';
 import 'package:idiomer/features/idioms/domain/usecases/watch_categories_usecase.dart';
@@ -42,7 +44,7 @@ void main() {
     act: (bloc) async {
       bloc.add(const IdiomsStarted());
       await Future<void>.delayed(const Duration(milliseconds: 50));
-      bloc.add(const IdiomsCategorySelected('business'));
+      bloc.add(const IdiomsCategorySelected(2));
       await Future<void>.delayed(const Duration(milliseconds: 50));
       bloc.add(const IdiomsFavoriteToggled(2));
       await Future<void>.delayed(const Duration(milliseconds: 50));
@@ -50,7 +52,7 @@ void main() {
     verify: (bloc) {
       expect(bloc.state.status, IdiomsStatus.loaded);
       expect(bloc.state.categories.length, 2);
-      expect(bloc.state.selectedCategoryId, 'business');
+      expect(bloc.state.selectedCategoryId, 2);
       expect(bloc.state.idioms.length, 1);
       expect(bloc.state.idioms.first.id, 2);
       expect(bloc.state.idioms.first.isFavorite, isTrue);
@@ -163,6 +165,23 @@ void main() {
         (s) => s.query == 'shatter' && !s.isApplyingFilter,
       );
       expect(bloc.state.idioms.map((e) => e.id).toList(), [1]);
+
+      bloc.add(const IdiomsFiltersCleared());
+      await bloc.stream.firstWhere(
+        (s) => !s.hasActiveFilters && !s.isApplyingFilter,
+      );
+
+      bloc.add(const IdiomsTypeSelected(IdiomType.slang));
+      await bloc.stream.firstWhere(
+        (s) => s.selectedType == IdiomType.slang && !s.isApplyingFilter,
+      );
+      expect(bloc.state.idioms.map((e) => e.id).toList(), [2]);
+
+      bloc.add(const IdiomsRegionSelected(IdiomRegion.uk));
+      await bloc.stream.firstWhere(
+        (s) => s.selectedRegion == IdiomRegion.uk && !s.isApplyingFilter,
+      );
+      expect(bloc.state.idioms, isEmpty);
     },
   );
 }

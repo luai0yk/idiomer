@@ -8,6 +8,8 @@ import 'package:idiomer/app/theme/material_theme.dart';
 import 'package:idiomer/core/constants/app_icons.dart';
 import 'package:idiomer/core/services/tts/tts_service.dart';
 import 'package:idiomer/features/idioms/domain/entities/idiom_detail_entity.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_region.dart';
+import 'package:idiomer/features/idioms/domain/entities/idiom_type.dart';
 import 'package:idiomer/features/idioms/presentation/cubit/idiom_detail_cubit.dart';
 import 'package:idiomer/features/idioms/presentation/cubit/idiom_detail_state.dart';
 import 'package:idiomer/features/idioms/presentation/pages/idiom_detail_page.dart';
@@ -210,6 +212,83 @@ void main() {
       expect(arNote.style!.height, 1.4);
       expect(arDef.style!.color, arEx.style!.color);
       expect(arEx.style!.color, arNote.style!.color);
+    },
+  );
+
+  testWidgets(
+    'IdiomDetailPage renders variants section with region tags and speaks variant on tap',
+    (tester) async {
+      final settingsCubit = sl<SettingsCubit>();
+      addTearDown(settingsCubit.close);
+
+      const detail = IdiomDetailEntity(
+        id: 9,
+        englishText: 'Knock on wood',
+        arabicText: 'يدق الخشب',
+        type: IdiomType.expression,
+        region: IdiomRegion.us,
+        variants: [
+          IdiomVariantEntity(
+            id: 101,
+            variantText: 'Touch wood',
+            region: IdiomRegion.uk,
+          ),
+          IdiomVariantEntity(
+            id: 102,
+            variantText: 'Knock wood',
+            region: IdiomRegion.both,
+          ),
+        ],
+        definitions: [],
+        examples: [],
+        categories: [],
+        isFavorite: false,
+      );
+
+      final detailCubit = _FakeIdiomDetailCubit(
+        const IdiomDetailState(
+          status: IdiomDetailStatus.loaded,
+          idiom: detail,
+        ),
+      );
+      addTearDown(detailCubit.close);
+
+      await tester.pumpWidget(
+        MultiBlocProvider(
+          providers: [
+            BlocProvider<SettingsCubit>.value(value: settingsCubit),
+            BlocProvider<IdiomDetailCubit>.value(value: detailCubit),
+          ],
+          child: MaterialApp(
+            theme: const MaterialTheme().light(),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: const IdiomDetailPage(idiomId: 9),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Expression / US'), findsOneWidget);
+      expect(find.text('Also phrased as'), findsOneWidget);
+      expect(
+        find.ancestor(
+          of: find.text('Touch wood'),
+          matching: find.byWidgetPredicate(
+            (w) =>
+                w is SingleChildScrollView &&
+                w.scrollDirection == Axis.horizontal,
+          ),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Touch wood'), findsOneWidget);
+      expect(find.text('UK'), findsOneWidget);
+      expect(find.text('Knock wood'), findsOneWidget);
+
+      await tester.tap(find.text('Touch wood'));
+      await tester.pump();
+      verify(() => mockFlutterTts.speak('Touch wood')).called(1);
     },
   );
 }

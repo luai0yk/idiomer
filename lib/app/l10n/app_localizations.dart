@@ -626,12 +626,6 @@ abstract class AppLocalizations {
   /// **'Collapse categories'**
   String get collapseCategories;
 
-  /// No description provided for @clearFilters.
-  ///
-  /// In en, this message translates to:
-  /// **'Clear Filters'**
-  String get clearFilters;
-
   /// No description provided for @loadErrorTitle.
   ///
   /// In en, this message translates to:
@@ -1418,6 +1412,12 @@ abstract class AppLocalizations {
   /// **'Browse Categories'**
   String get browseCategories;
 
+  /// No description provided for @browseIdioms.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse Idioms'**
+  String get browseIdioms;
+
   /// No description provided for @behaviorSettings.
   ///
   /// In en, this message translates to:
@@ -1595,19 +1595,19 @@ abstract class AppLocalizations {
   /// No description provided for @reminderCategoryTitle.
   ///
   /// In en, this message translates to:
-  /// **'Category'**
+  /// **'Filters'**
   String get reminderCategoryTitle;
 
   /// No description provided for @reminderCategoryRequiredHint.
   ///
   /// In en, this message translates to:
-  /// **'Choose a category (Required)'**
+  /// **'Choose at least one filter (Required)'**
   String get reminderCategoryRequiredHint;
 
   /// No description provided for @reminderCategoryRequiredError.
   ///
   /// In en, this message translates to:
-  /// **'Please choose a category for your reminder notifications'**
+  /// **'Please choose at least one filter for your reminder notifications'**
   String get reminderCategoryRequiredError;
 
   /// No description provided for @reminderScheduleTitle.
@@ -1733,7 +1733,7 @@ abstract class AppLocalizations {
   /// No description provided for @reminderNoIdiomsInCategory.
   ///
   /// In en, this message translates to:
-  /// **'No idioms found in the selected category'**
+  /// **'No idioms found matching the selected filters'**
   String get reminderNoIdiomsInCategory;
 
   /// No description provided for @reminderChannelName.
@@ -1751,7 +1751,7 @@ abstract class AppLocalizations {
   /// No description provided for @reminderDisabledSummary.
   ///
   /// In en, this message translates to:
-  /// **'Turn on reminders and choose a category to get started'**
+  /// **'Turn on reminders and choose your filters to get started'**
   String get reminderDisabledSummary;
 
   /// No description provided for @reminderDailySummary.
@@ -1787,7 +1787,7 @@ abstract class AppLocalizations {
   /// No description provided for @fillGroupWithIdiomsSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Seed this group with random idioms from a category'**
+  /// **'Seed this group with random idioms matching your filters'**
   String get fillGroupWithIdiomsSubtitle;
 
   /// No description provided for @deleteQuizTitle.
@@ -1879,6 +1879,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Least popular'**
   String get sortLeastPopular;
+
+  /// No description provided for @idiomTypeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All types'**
+  String get idiomTypeAll;
+
+  /// No description provided for @idiomTypeIdiom.
+  ///
+  /// In en, this message translates to:
+  /// **'Idiom'**
+  String get idiomTypeIdiom;
+
+  /// No description provided for @idiomTypeExpression.
+  ///
+  /// In en, this message translates to:
+  /// **'Expression'**
+  String get idiomTypeExpression;
+
+  /// No description provided for @idiomTypeSlang.
+  ///
+  /// In en, this message translates to:
+  /// **'Slang'**
+  String get idiomTypeSlang;
+
+  /// No description provided for @idiomTypeProverb.
+  ///
+  /// In en, this message translates to:
+  /// **'Proverb'**
+  String get idiomTypeProverb;
+
+  /// No description provided for @idiomTypesIdioms.
+  ///
+  /// In en, this message translates to:
+  /// **'Idioms'**
+  String get idiomTypesIdioms;
+
+  /// No description provided for @idiomTypesExpressions.
+  ///
+  /// In en, this message translates to:
+  /// **'Expressions'**
+  String get idiomTypesExpressions;
+
+  /// No description provided for @idiomTypesSlang.
+  ///
+  /// In en, this message translates to:
+  /// **'Slang'**
+  String get idiomTypesSlang;
+
+  /// No description provided for @idiomTypesProverbs.
+  ///
+  /// In en, this message translates to:
+  /// **'Proverbs'**
+  String get idiomTypesProverbs;
+
+  /// No description provided for @idiomRegionAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All regions'**
+  String get idiomRegionAll;
+
+  /// No description provided for @idiomRegionUs.
+  ///
+  /// In en, this message translates to:
+  /// **'US'**
+  String get idiomRegionUs;
+
+  /// No description provided for @idiomRegionUk.
+  ///
+  /// In en, this message translates to:
+  /// **'UK'**
+  String get idiomRegionUk;
+
+  /// No description provided for @idiomRegionBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'US • UK'**
+  String get idiomRegionBoth;
+
+  /// No description provided for @filterByType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get filterByType;
+
+  /// No description provided for @filterByRegion.
+  ///
+  /// In en, this message translates to:
+  /// **'Region'**
+  String get filterByRegion;
+
+  /// No description provided for @filterIdioms.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter Idioms'**
+  String get filterIdioms;
+
+  /// No description provided for @done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get done;
+
+  /// No description provided for @apply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get apply;
+
+  /// No description provided for @variantsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Also phrased as'**
+  String get variantsLabel;
+
+  /// No description provided for @selectQuizSections.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose Quiz Sections'**
+  String get selectQuizSections;
+
+  /// No description provided for @customQuiz.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom Quiz'**
+  String get customQuiz;
 }
 
 class _AppLocalizationsDelegate

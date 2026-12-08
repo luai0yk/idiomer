@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:idiomer/features/idioms/domain/entities/category_entity.dart';
+import 'package:idiomer/features/idioms/domain/usecases/watch_categories_usecase.dart';
 import 'package:idiomer/features/quiz/domain/entities/quiz_attempt_log_entity.dart';
 import 'package:idiomer/features/quiz/domain/entities/quiz_question_entity.dart';
 import 'package:idiomer/features/quiz/domain/entities/quiz_stats_entity.dart';
@@ -18,7 +20,9 @@ class QuizOverviewCubit extends Cubit<QuizOverviewState> {
   final ClearAllQuizAttemptsUseCase _clearAllQuizAttempts;
   final GetQuizAttemptReviewUseCase _getQuizAttemptReview;
   final GetQuizAttemptLogsUseCase _getQuizAttemptLogs;
+  final WatchCategoriesUseCase? _watchCategories;
   StreamSubscription<QuizStatsEntity>? _subscription;
+  StreamSubscription<List<CategoryEntity>>? _categoriesSubscription;
 
   QuizOverviewCubit({
     required WatchQuizStatsUseCase watchQuizStats,
@@ -26,20 +30,29 @@ class QuizOverviewCubit extends Cubit<QuizOverviewState> {
     required ClearAllQuizAttemptsUseCase clearAllQuizAttempts,
     required GetQuizAttemptReviewUseCase getQuizAttemptReview,
     required GetQuizAttemptLogsUseCase getQuizAttemptLogs,
+    WatchCategoriesUseCase? watchCategories,
   }) : _watchQuizStats = watchQuizStats,
        _deleteQuizAttempt = deleteQuizAttempt,
        _clearAllQuizAttempts = clearAllQuizAttempts,
        _getQuizAttemptReview = getQuizAttemptReview,
        _getQuizAttemptLogs = getQuizAttemptLogs,
+       _watchCategories = watchCategories,
        super(const QuizOverviewState());
 
   Future<void> watchStats() async {
     await _subscription?.cancel();
+    await _categoriesSubscription?.cancel();
     if (isClosed) return;
 
     emit(
       state.copyWith(status: QuizOverviewStatus.loading, errorMessage: null),
     );
+
+    _categoriesSubscription = _watchCategories?.call().listen((categories) {
+      if (!isClosed) {
+        emit(state.copyWith(categories: categories));
+      }
+    }, onError: (_, _) {});
 
     _subscription = _watchQuizStats().listen(
       (stats) {
@@ -90,6 +103,7 @@ class QuizOverviewCubit extends Cubit<QuizOverviewState> {
   @override
   Future<void> close() async {
     await _subscription?.cancel();
+    await _categoriesSubscription?.cancel();
     return super.close();
   }
 }

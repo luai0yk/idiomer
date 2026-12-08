@@ -35,7 +35,7 @@ void main() {
         isFavorite: false,
         categories: [
           CategoryEntity(
-            id: 'courage',
+            id: 1,
             displayOrder: 1,
             englishName: 'Courage',
             arabicName: 'الشجاعة',
