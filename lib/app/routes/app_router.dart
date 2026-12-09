@@ -16,21 +16,21 @@ import 'package:idiomer/features/flashcards/presentation/pages/flashcard_study_p
 import 'package:idiomer/features/flashcards/presentation/pages/flashcards_page.dart';
 import 'package:idiomer/features/home/presentation/cubit/home_cubit.dart';
 import 'package:idiomer/features/home/presentation/pages/home_page.dart';
-import 'package:idiomer/features/idioms/domain/entities/idiom_region.dart';
-import 'package:idiomer/features/idioms/domain/entities/idiom_type.dart';
-import 'package:idiomer/features/idioms/presentation/bloc/idioms_bloc.dart';
-import 'package:idiomer/features/idioms/presentation/bloc/idioms_event.dart';
-import 'package:idiomer/features/idioms/presentation/cubit/idiom_detail_cubit.dart';
-import 'package:idiomer/features/idioms/presentation/pages/idiom_detail_page.dart';
-import 'package:idiomer/features/idioms/presentation/pages/idioms_page.dart';
+import 'package:idiomer/features/content/domain/entities/content_region.dart';
+import 'package:idiomer/features/content/domain/entities/content_type.dart';
+import 'package:idiomer/features/content/presentation/bloc/content_bloc.dart';
+import 'package:idiomer/features/content/presentation/bloc/content_event.dart';
+import 'package:idiomer/features/content/presentation/cubit/content_detail_cubit.dart';
+import 'package:idiomer/features/content/presentation/pages/content_detail_page.dart';
+import 'package:idiomer/features/content/presentation/pages/explore_page.dart';
 import 'package:idiomer/features/quiz/presentation/cubit/quiz_overview_cubit.dart';
 import 'package:idiomer/features/quiz/presentation/cubit/quiz_review_cubit.dart';
 import 'package:idiomer/features/quiz/presentation/cubit/quiz_session_cubit.dart';
 import 'package:idiomer/features/quiz/presentation/pages/quiz_overview_page.dart';
 import 'package:idiomer/features/quiz/presentation/pages/quiz_review_page.dart';
 import 'package:idiomer/features/quiz/presentation/pages/quiz_session_page.dart';
-import 'package:idiomer/features/reminders/presentation/cubit/idiom_reminder_cubit.dart';
-import 'package:idiomer/features/reminders/presentation/pages/idiom_reminder_page.dart';
+import 'package:idiomer/features/reminders/presentation/cubit/reminder_cubit.dart';
+import 'package:idiomer/features/reminders/presentation/pages/reminder_page.dart';
 import 'package:idiomer/features/settings/presentation/pages/settings_page.dart';
 
 import 'app_routes.dart';
@@ -79,30 +79,30 @@ class AppRouter {
               preload: true,
               routes: [
                 GoRoute(
-                  path: AppRoutes.idioms,
-                  name: AppRoutes.idioms,
+                  path: AppRoutes.explore,
+                  name: AppRoutes.explore,
                   builder: (context, state) {
                     final categoryId = int.tryParse(
                       state.uri.queryParameters['categoryId'] ?? '',
                     );
                     final rawType = state.uri.queryParameters['type'];
                     final type = (rawType != null && rawType.isNotEmpty)
-                        ? IdiomType.fromDb(rawType)
+                        ? ContentType.fromDb(rawType)
                         : null;
                     final rawRegion = state.uri.queryParameters['region'];
                     final region = (rawRegion != null && rawRegion.isNotEmpty)
-                        ? IdiomRegion.fromDb(rawRegion)
+                        ? ContentRegion.fromDb(rawRegion)
                         : null;
                     return BlocProvider(
-                      create: (_) => sl<IdiomsBloc>()
+                      create: (_) => sl<ContentBloc>()
                         ..add(
-                          IdiomsStarted(
+                          ContentStarted(
                             categoryId: categoryId,
                             type: type,
                             region: region,
                           ),
                         ),
-                      child: IdiomsPage(
+                      child: ExplorePage(
                         initialCategoryId: categoryId,
                         initialType: type,
                         initialRegion: region,
@@ -134,7 +134,7 @@ class AppRouter {
                   name: AppRoutes.favorites,
                   builder: (context, state) => BlocProvider(
                     create: (_) =>
-                        sl<FavoritesBloc>()..add(const IdiomsStarted()),
+                        sl<FavoritesBloc>()..add(const ContentStarted()),
                     child: const FavoritesPage(),
                   ),
                 ),
@@ -151,18 +151,19 @@ class AppRouter {
           path: AppRoutes.reminder,
           name: AppRoutes.reminder,
           builder: (context, state) => BlocProvider(
-            create: (_) => sl<IdiomReminderCubit>()..load(),
-            child: const IdiomReminderPage(),
+            create: (_) => sl<ReminderCubit>()..load(),
+            child: const ReminderPage(),
           ),
         ),
         GoRoute(
-          path: '${AppRoutes.idiomDetail}/:id',
-          name: AppRoutes.idiomDetail,
+          path: '${AppRoutes.contentDetail}/:id',
+          name: AppRoutes.contentDetail,
           builder: (context, state) {
-            final idiomId = int.tryParse(state.pathParameters['id'] ?? '') ?? 0;
+            final contentId =
+                int.tryParse(state.pathParameters['id'] ?? '') ?? 0;
             return BlocProvider(
-              create: (_) => sl<IdiomDetailCubit>(),
-              child: IdiomDetailPage(idiomId: idiomId),
+              create: (_) => sl<ContentDetailCubit>(),
+              child: ContentDetailPage(contentId: contentId),
             );
           },
         ),
@@ -204,13 +205,13 @@ class AppRouter {
             final type =
                 args?.type ??
                 ((rawType != null && rawType.isNotEmpty)
-                    ? IdiomType.fromDb(rawType)
+                    ? ContentType.fromDb(rawType)
                     : null);
             final rawRegion = state.uri.queryParameters['region'];
             final region =
                 args?.region ??
                 ((rawRegion != null && rawRegion.isNotEmpty)
-                    ? IdiomRegion.fromDb(rawRegion)
+                    ? ContentRegion.fromDb(rawRegion)
                     : null);
             final groupName =
                 args?.title ?? state.uri.queryParameters['groupName'];

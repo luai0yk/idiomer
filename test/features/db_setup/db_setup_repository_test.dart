@@ -40,15 +40,18 @@ void main() {
     }
   });
 
-  test('isDatabaseReady delegates to local data source validity check', () async {
-    final useCase = CheckDatabaseReadyUseCase(repository);
+  test(
+    'isDatabaseReady delegates to local data source validity check',
+    () async {
+      final useCase = CheckDatabaseReadyUseCase(repository);
 
-    when(() => local.isDatabaseValid()).thenAnswer((_) async => true);
-    expect(await useCase(), isTrue);
+      when(() => local.isDatabaseValid()).thenAnswer((_) async => true);
+      expect(await useCase(), isTrue);
 
-    when(() => local.isDatabaseValid()).thenAnswer((_) async => false);
-    expect(await useCase(), isFalse);
-  });
+      when(() => local.isDatabaseValid()).thenAnswer((_) async => false);
+      expect(await useCase(), isFalse);
+    },
+  );
 
   test('skips download when local database is already valid', () async {
     when(() => local.isDatabaseValid()).thenAnswer((_) async => true);
@@ -74,8 +77,8 @@ void main() {
   test(
     'downloads, extracts, and verifies database with progress updates',
     () async {
-      final partFile = File('${tempDir.path}/english_idioms.7z.part');
-      final archiveFile = File('${tempDir.path}/english_idioms.7z');
+      final partFile = File('${tempDir.path}/idiomer.7z.part');
+      final archiveFile = File('${tempDir.path}/idiomer.7z');
 
       when(() => local.isDatabaseValid()).thenAnswer((_) async => false);
       when(() => local.cleanupTempFiles()).thenAnswer((_) async {});
@@ -124,8 +127,8 @@ void main() {
   );
 
   test('cleans up temp files and emits error when download fails', () async {
-    final partFile = File('${tempDir.path}/english_idioms.7z.part');
-    final archiveFile = File('${tempDir.path}/english_idioms.7z');
+    final partFile = File('${tempDir.path}/idiomer.7z.part');
+    final archiveFile = File('${tempDir.path}/idiomer.7z');
 
     when(() => local.isDatabaseValid()).thenAnswer((_) async => false);
     when(() => local.cleanupTempFiles()).thenAnswer((_) async {});
@@ -141,7 +144,7 @@ void main() {
       ),
     ).thenThrow(
       DioException(
-        requestOptions: RequestOptions(path: '/english_idioms.7z'),
+        requestOptions: RequestOptions(path: '/idiomer.7z'),
         type: DioExceptionType.connectionTimeout,
       ),
     );
@@ -165,10 +168,10 @@ void main() {
       when(() => local.cleanupTempFiles()).thenAnswer((_) async {});
       when(
         () => local.getTempArchiveFile(),
-      ).thenAnswer((_) async => File('${tempDir.path}/english_idioms.7z.part'));
+      ).thenAnswer((_) async => File('${tempDir.path}/idiomer.7z.part'));
       when(
         () => local.getArchiveFile(),
-      ).thenAnswer((_) async => File('${tempDir.path}/english_idioms.7z'));
+      ).thenAnswer((_) async => File('${tempDir.path}/idiomer.7z'));
       when(
         () => remote.downloadDatabase(
           url: any(named: 'url'),

@@ -5,8 +5,8 @@ class AppIcons {
   AppIcons._();
 
   // Navigation
-  static const idioms = Iconsax.book_1_copy;
-  static const idiomsFilled = Iconsax.book_1;
+  static const content = Iconsax.book_1_copy;
+  static const contentFilled = Iconsax.book_1;
   static const flashcards = Iconsax.additem_copy;
   static const flashcardsFilled = Iconsax.additem;
   static const home = Iconsax.home_2_copy;

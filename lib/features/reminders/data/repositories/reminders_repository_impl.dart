@@ -1,11 +1,11 @@
 import 'dart:math';
 
 import 'package:idiomer/core/services/notifications/notification_service.dart';
-import 'package:idiomer/features/idioms/domain/entities/idiom_region.dart';
-import 'package:idiomer/features/idioms/domain/entities/idiom_type.dart';
+import 'package:idiomer/features/content/domain/entities/content_region.dart';
+import 'package:idiomer/features/content/domain/entities/content_type.dart';
 import 'package:idiomer/features/reminders/data/datasources/reminders_local_datasource.dart';
-import 'package:idiomer/features/reminders/domain/entities/idiom_reminder_settings.dart';
-import 'package:idiomer/features/reminders/domain/entities/reminder_idiom_item.dart';
+import 'package:idiomer/features/reminders/domain/entities/reminder_content_item.dart';
+import 'package:idiomer/features/reminders/domain/entities/reminder_settings.dart';
 import 'package:idiomer/features/reminders/domain/repositories/reminders_repository.dart';
 import 'package:idiomer/shared/widgets/texts/highlighted_markup_text.dart';
 
@@ -26,19 +26,19 @@ class RemindersRepositoryImpl implements RemindersRepository {
        _random = random ?? Random();
 
   @override
-  IdiomReminderSettings getReminderSettings() =>
+  ReminderSettings getReminderSettings() =>
       _localDataSource.getReminderSettings();
 
   @override
-  Future<void> saveReminderSettings(IdiomReminderSettings settings) =>
+  Future<void> saveReminderSettings(ReminderSettings settings) =>
       _localDataSource.saveReminderSettings(settings);
 
   @override
-  Future<List<ReminderIdiomItem>> getIdiomsForFilters({
+  Future<List<ReminderContentItem>> getContentsForFilters({
     int? categoryId,
-    IdiomType? type,
-    IdiomRegion? region,
-  }) => _localDataSource.getIdiomsForFilters(
+    ContentType? type,
+    ContentRegion? region,
+  }) => _localDataSource.getContentsForFilters(
     categoryId: categoryId,
     type: type,
     region: region,
@@ -46,7 +46,7 @@ class RemindersRepositoryImpl implements RemindersRepository {
 
   @override
   Future<ReminderScheduleOutcome> applyReminderSettings(
-    IdiomReminderSettings settings, {
+    ReminderSettings settings, {
     required bool showTranslation,
     required String channelName,
     required String channelDescription,
@@ -60,7 +60,7 @@ class RemindersRepositoryImpl implements RemindersRepository {
 
     if (!settings.hasFilters) {
       throw ArgumentError(
-        'At least one filter (type, region, or categoryId) must be chosen before enabling idiom reminders.',
+        'At least one filter (type, region, or categoryId) must be chosen before enabling reminders.',
       );
     }
 
@@ -69,19 +69,19 @@ class RemindersRepositoryImpl implements RemindersRepository {
       return ReminderScheduleOutcome.permissionDenied;
     }
 
-    final idioms = await _localDataSource.getIdiomsForFilters(
+    final items = await _localDataSource.getContentsForFilters(
       categoryId: settings.categoryId,
       type: settings.type,
       region: settings.region,
     );
-    if (idioms.isEmpty) {
-      return ReminderScheduleOutcome.noIdiomsInCategory;
+    if (items.isEmpty) {
+      return ReminderScheduleOutcome.noMatchingItems;
     }
 
     await _localDataSource.saveReminderSettings(settings);
-    await _scheduleForIdioms(
+    await _scheduleForItems(
       settings: settings,
-      idioms: idioms,
+      items: items,
       showTranslation: showTranslation,
       channelName: channelName,
       channelDescription: channelDescription,
@@ -107,19 +107,19 @@ class RemindersRepositoryImpl implements RemindersRepository {
       return;
     }
 
-    final idioms = await _localDataSource.getIdiomsForFilters(
+    final items = await _localDataSource.getContentsForFilters(
       categoryId: settings.categoryId,
       type: settings.type,
       region: settings.region,
     );
-    if (idioms.isEmpty) {
+    if (items.isEmpty) {
       await cancelAllReminders();
       return;
     }
 
-    await _scheduleForIdioms(
+    await _scheduleForItems(
       settings: settings,
-      idioms: idioms,
+      items: items,
       showTranslation: showTranslation,
       channelName: channelName,
       channelDescription: channelDescription,
@@ -135,9 +135,9 @@ class RemindersRepositoryImpl implements RemindersRepository {
     );
   }
 
-  Future<void> _scheduleForIdioms({
-    required IdiomReminderSettings settings,
-    required List<ReminderIdiomItem> idioms,
+  Future<void> _scheduleForItems({
+    required ReminderSettings settings,
+    required List<ReminderContentItem> items,
     required bool showTranslation,
     required String channelName,
     required String channelDescription,
@@ -152,41 +152,41 @@ class RemindersRepositoryImpl implements RemindersRepository {
     );
     if (occurrences.isEmpty) return;
 
-    final pickedIdioms = _pickIdiomsForOccurrences(
-      idioms: idioms,
+    final pickedItems = _pickItemsForOccurrences(
+      items: items,
       count: occurrences.length,
     );
 
     for (int i = 0; i < occurrences.length; i++) {
-      final idiom = pickedIdioms[i];
+      final item = pickedItems[i];
       final body = formatNotificationBody(
-        idiom,
+        item,
         showTranslation: showTranslation,
       );
       await _notificationService.scheduleNotification(
         id: reminderBaseNotificationId + i,
-        title: idiom.englishText.trim(),
+        title: item.englishText.trim(),
         body: body,
         scheduledAt: occurrences[i],
         channelName: channelName,
         channelDescription: channelDescription,
-        payload: idiom.id.toString(),
+        payload: item.id.toString(),
       );
     }
   }
 
-  List<ReminderIdiomItem> _pickIdiomsForOccurrences({
-    required List<ReminderIdiomItem> idioms,
+  List<ReminderContentItem> _pickItemsForOccurrences({
+    required List<ReminderContentItem> items,
     required int count,
   }) {
-    final result = <ReminderIdiomItem>[];
-    var pool = List<ReminderIdiomItem>.from(idioms)..shuffle(_random);
+    final result = <ReminderContentItem>[];
+    var pool = List<ReminderContentItem>.from(items)..shuffle(_random);
     var poolIndex = 0;
     int? lastId;
 
     while (result.length < count) {
       if (poolIndex >= pool.length) {
-        pool = List<ReminderIdiomItem>.from(idioms)..shuffle(_random);
+        pool = List<ReminderContentItem>.from(items)..shuffle(_random);
         if (pool.length > 1 && pool.first.id == lastId) {
           final swap = pool.removeAt(0);
           pool.add(swap);
@@ -203,14 +203,14 @@ class RemindersRepositoryImpl implements RemindersRepository {
   }
 
   static String formatNotificationBody(
-    ReminderIdiomItem idiom, {
+    ReminderContentItem item, {
     required bool showTranslation,
   }) {
-    final meaning = idiom.englishMeaning.trim();
-    final arabic = idiom.arabicText.trim();
+    final meaning = item.englishMeaning.trim();
+    final arabic = item.arabicText.trim();
 
     final example = HighlightedMarkupText.stripMarkers(
-      idiom.englishExample ?? '',
+      item.englishExample ?? '',
     ).trim();
 
     final detailText = meaning.isNotEmpty ? meaning : example;
@@ -227,14 +227,14 @@ class RemindersRepositoryImpl implements RemindersRepository {
       return detailText;
     }
 
-    return idiom.englishText.trim();
+    return item.englishText.trim();
   }
 
   /// Generates chronological upcoming notification timestamps strictly after
   /// [now] according to [settings.cadence], [settings.times], and
   /// [settings.weekdays].
   static List<DateTime> buildUpcomingOccurrences({
-    required IdiomReminderSettings settings,
+    required ReminderSettings settings,
     required DateTime now,
     int maxCount = maxScheduledNotifications,
   }) {

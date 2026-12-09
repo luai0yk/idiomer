@@ -47,7 +47,7 @@ class QuizSessionState extends Equatable {
   int get correctAnswersCount {
     var count = 0;
     for (var i = 0; i < questions.length; i++) {
-      if (selectedAnswers[i] == questions[i].correctIdiomId) {
+      if (selectedAnswers[i] == questions[i].correctContentId) {
         count++;
       }
     }

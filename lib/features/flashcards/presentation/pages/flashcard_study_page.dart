@@ -14,16 +14,16 @@ import 'package:idiomer/core/utils/extensions/responsive_values.dart';
 import 'package:idiomer/core/utils/helpers/settings_helper.dart';
 import 'package:idiomer/core/utils/helpers/ui/dialog_helper.dart';
 import 'package:idiomer/core/utils/helpers/ui/toast_helper.dart';
+import 'package:idiomer/features/content/domain/entities/content_detail_entity.dart';
 import 'package:idiomer/features/flashcards/domain/entities/flashcard_group_entity.dart';
 import 'package:idiomer/features/flashcards/domain/usecases/delete_flashcard_group_usecase.dart';
 import 'package:idiomer/features/flashcards/domain/usecases/get_group_study_cards_usecase.dart';
 import 'package:idiomer/features/flashcards/domain/usecases/watch_flashcard_group_usecase.dart';
 import 'package:idiomer/features/flashcards/presentation/widgets/flashcard_back_card.dart';
 import 'package:idiomer/features/flashcards/presentation/widgets/flashcard_front_card.dart';
-import 'package:idiomer/features/flashcards/presentation/widgets/flashcard_group_idioms_sheet.dart';
+import 'package:idiomer/features/flashcards/presentation/widgets/flashcard_group_items_sheet.dart';
 import 'package:idiomer/features/flashcards/presentation/widgets/flashcards_header.dart';
 import 'package:idiomer/features/flashcards/presentation/widgets/flippable_flashcard.dart';
-import 'package:idiomer/features/idioms/domain/entities/idiom_detail_entity.dart';
 import 'package:idiomer/shared/widgets/buttons/my_button.dart';
 import 'package:idiomer/shared/widgets/buttons/my_icon_button.dart';
 import 'package:idiomer/shared/widgets/buttons/my_popup_menu.dart';
@@ -33,7 +33,7 @@ import 'package:idiomer/shared/widgets/misc/my_loading_state.dart';
 import 'package:idiomer/shared/widgets/misc/my_progress_bar.dart';
 import 'package:idiomer/shared/widgets/misc/my_toast.dart';
 
-enum _StudyMenuAction { showIdioms, takeQuiz, delete }
+enum _StudyMenuAction { showCards, takeQuiz, delete }
 
 class FlashcardStudyPage extends StatefulWidget {
   final int groupId;
@@ -61,7 +61,7 @@ class _FlashcardStudyPageState extends State<FlashcardStudyPage> {
   DeleteFlashcardGroupUseCase? _deleteGroup;
   TtsService? _ttsService;
   String? _groupName;
-  List<IdiomDetailEntity> _cards = const [];
+  List<ContentDetailEntity> _cards = const [];
   bool _isLoading = true;
   bool _hasError = false;
   int _currentIndex = 0;
@@ -155,14 +155,14 @@ class _FlashcardStudyPageState extends State<FlashcardStudyPage> {
     final card = _cards[_currentIndex];
     _speakText(
       card.englishText,
-      utteranceId: FlashcardBackCard.idiomUtteranceId(card.id),
+      utteranceId: FlashcardBackCard.contentUtteranceId(card.id),
     );
   }
 
   void _shuffleCards() {
     if (_cards.length < 2) return;
     _stopTts();
-    final shuffled = List<IdiomDetailEntity>.from(_cards)..shuffle();
+    final shuffled = List<ContentDetailEntity>.from(_cards)..shuffle();
     setState(() {
       _cards = shuffled;
       _currentIndex = 0;
@@ -200,9 +200,9 @@ class _FlashcardStudyPageState extends State<FlashcardStudyPage> {
     }
   }
 
-  void _showIdiomsSheet(AppLocalizations l10n) {
+  void _showCardsSheet(AppLocalizations l10n) {
     if (_cards.isEmpty) return;
-    FlashcardGroupIdiomsSheet.show(
+    FlashcardGroupItemsSheet.show(
       context: context,
       title: _groupName ?? l10n.flashcards,
       cards: _cards,
@@ -303,9 +303,9 @@ class _FlashcardStudyPageState extends State<FlashcardStudyPage> {
                         iconColor: colorScheme.primary,
                         items: [
                           MyPopupMenuItem(
-                            value: _StudyMenuAction.showIdioms,
+                            value: _StudyMenuAction.showCards,
                             label: l10n.showCards,
-                            icon: AppIcons.idioms,
+                            icon: AppIcons.content,
                             enabled: _cards.isNotEmpty,
                           ),
                           MyPopupMenuItem(
@@ -324,8 +324,8 @@ class _FlashcardStudyPageState extends State<FlashcardStudyPage> {
                         ],
                         onSelected: (action) {
                           switch (action) {
-                            case _StudyMenuAction.showIdioms:
-                              _showIdiomsSheet(l10n);
+                            case _StudyMenuAction.showCards:
+                              _showCardsSheet(l10n);
                             case _StudyMenuAction.takeQuiz:
                               _startGroupQuiz();
                             case _StudyMenuAction.delete:
@@ -447,7 +447,9 @@ class _FlashcardStudyPageState extends State<FlashcardStudyPage> {
       },
       itemBuilder: (context, index) {
         final card = _cards[index];
-        final idiomUtteranceId = FlashcardBackCard.idiomUtteranceId(card.id);
+        final contentUtteranceId = FlashcardBackCard.contentUtteranceId(
+          card.id,
+        );
         return Padding(
           padding: EdgeInsets.symmetric(
             horizontal: context.spaceM,
@@ -463,12 +465,12 @@ class _FlashcardStudyPageState extends State<FlashcardStudyPage> {
             },
             front: FlashcardFrontCard(
               card: card,
-              isSpeaking: activeUtteranceId == idiomUtteranceId,
+              isSpeaking: activeUtteranceId == contentUtteranceId,
               onSpeak: _ttsService == null
                   ? null
                   : () => _speakText(
                       card.englishText,
-                      utteranceId: idiomUtteranceId,
+                      utteranceId: contentUtteranceId,
                     ),
             ),
             back: FlashcardBackCard(

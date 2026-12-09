@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:idiomer/features/idioms/domain/entities/idiom_detail_entity.dart';
-import 'package:idiomer/features/idioms/presentation/utils/idiom_share_formatter.dart';
+import 'package:idiomer/core/utils/formatters/content_share_formatter.dart';
+import 'package:idiomer/features/content/domain/entities/content_detail_entity.dart';
 import 'package:idiomer/shared/widgets/texts/highlighted_markup_text.dart';
 
 void main() {
@@ -28,9 +28,7 @@ void main() {
   });
 
   group('HighlightedMarkupText widget', () {
-    testWidgets('renders highlighted spans without ** markers', (
-      tester,
-    ) async {
+    testWidgets('renders highlighted spans without ** markers', (tester) async {
       const highlightColor = Colors.deepOrange;
 
       await tester.pumpWidget(
@@ -78,16 +76,16 @@ void main() {
     });
   });
 
-  group('IdiomShareFormatter', () {
+  group('ContentShareFormatter', () {
     test('strips **...** markers from definitions and examples', () {
-      const idiom = IdiomDetailEntity(
+      const content = ContentDetailEntity(
         id: 1,
         englishText: 'bite the bullet',
         arabicText: 'يتحمل المشقة',
         categories: [],
         isFavorite: false,
         definitions: [
-          IdiomDefinitionEntity(
+          ContentDefinitionEntity(
             id: 1,
             displayOrder: 1,
             englishMeaning:
@@ -96,7 +94,7 @@ void main() {
           ),
         ],
         examples: [
-          IdiomExampleEntity(
+          ContentExampleEntity(
             id: 1,
             displayOrder: 1,
             englishSentence: 'We had to **bite the bullet** and cut costs.',
@@ -105,7 +103,7 @@ void main() {
         ],
       );
 
-      final formatted = IdiomShareFormatter.format(idiom);
+      final formatted = ContentShareFormatter.format(content);
 
       expect(formatted.contains('**'), isFalse);
       expect(

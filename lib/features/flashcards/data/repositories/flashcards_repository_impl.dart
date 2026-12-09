@@ -1,11 +1,11 @@
+import 'package:idiomer/features/content/domain/entities/content_detail_entity.dart';
+import 'package:idiomer/features/content/domain/entities/content_entity.dart';
+import 'package:idiomer/features/content/domain/entities/content_region.dart';
+import 'package:idiomer/features/content/domain/entities/content_type.dart';
 import 'package:idiomer/features/flashcards/data/datasources/flashcards_local_datasource.dart';
 import 'package:idiomer/features/flashcards/domain/entities/flashcard_assignment_result.dart';
 import 'package:idiomer/features/flashcards/domain/entities/flashcard_group_entity.dart';
 import 'package:idiomer/features/flashcards/domain/repositories/flashcards_repository.dart';
-import 'package:idiomer/features/idioms/domain/entities/idiom_detail_entity.dart';
-import 'package:idiomer/features/idioms/domain/entities/idiom_entity.dart';
-import 'package:idiomer/features/idioms/domain/entities/idiom_region.dart';
-import 'package:idiomer/features/idioms/domain/entities/idiom_type.dart';
 
 class FlashcardsRepositoryImpl implements FlashcardsRepository {
   final FlashcardsLocalDataSource _localDataSource;
@@ -23,29 +23,29 @@ class FlashcardsRepositoryImpl implements FlashcardsRepository {
       _localDataSource.watchGroup(groupId);
 
   @override
-  Stream<List<IdiomEntity>> watchGroupIdioms(int groupId) =>
-      _localDataSource.watchGroupIdioms(groupId);
+  Stream<List<ContentEntity>> watchGroupContents(int groupId) =>
+      _localDataSource.watchGroupContents(groupId);
 
   @override
-  Future<List<IdiomDetailEntity>> getGroupStudyCards(int groupId) =>
+  Future<List<ContentDetailEntity>> getGroupStudyCards(int groupId) =>
       _localDataSource.getGroupStudyCards(groupId);
 
   @override
-  Stream<List<FlashcardGroupEntity>> watchGroupsForIdiom(int idiomId) =>
-      _localDataSource.watchGroupsForIdiom(idiomId);
+  Stream<List<FlashcardGroupEntity>> watchGroupsForContent(int contentId) =>
+      _localDataSource.watchGroupsForContent(contentId);
 
   @override
   Future<FlashcardGroupEntity> createGroup({
     required String name,
     int? categoryId,
-    int fillIdiomCount = 0,
+    int fillContentCount = 0,
     int? fillCategoryId,
-    IdiomType? fillType,
-    IdiomRegion? fillRegion,
+    ContentType? fillType,
+    ContentRegion? fillRegion,
   }) => _localDataSource.createGroup(
     name: name,
     categoryId: categoryId,
-    fillIdiomCount: fillIdiomCount,
+    fillContentCount: fillContentCount,
     fillCategoryId: fillCategoryId,
     fillType: fillType,
     fillRegion: fillRegion,
@@ -63,35 +63,42 @@ class FlashcardsRepositoryImpl implements FlashcardsRepository {
   Future<void> clearAllGroups() => _localDataSource.clearAllGroups();
 
   @override
-  Future<bool> addIdiomToGroup({required int groupId, required int idiomId}) =>
-      _localDataSource.addIdiomToGroup(groupId: groupId, idiomId: idiomId);
+  Future<bool> addContentToGroup({
+    required int groupId,
+    required int contentId,
+  }) => _localDataSource.addContentToGroup(
+    groupId: groupId,
+    contentId: contentId,
+  );
 
   @override
-  Future<FlashcardAssignmentResult> addIdiomToDefaultCategoryGroup({
-    required int idiomId,
+  Future<FlashcardAssignmentResult> addContentToDefaultCategoryGroup({
+    required int contentId,
     required String groupName,
     int? categoryId,
-  }) => _localDataSource.addIdiomToDefaultCategoryGroup(
-    idiomId: idiomId,
+  }) => _localDataSource.addContentToDefaultCategoryGroup(
+    contentId: contentId,
     groupName: groupName,
     categoryId: categoryId,
   );
 
   @override
-  Future<void> moveIdiomToGroup({
-    required int idiomId,
+  Future<void> moveContentToGroup({
+    required int contentId,
     required int fromGroupId,
     required int toGroupId,
-  }) => _localDataSource.moveIdiomToGroup(
-    idiomId: idiomId,
+  }) => _localDataSource.moveContentToGroup(
+    contentId: contentId,
     fromGroupId: fromGroupId,
     toGroupId: toGroupId,
   );
 
   @override
-  Future<void> removeIdiomFromGroup({
+  Future<void> removeContentFromGroup({
     required int groupId,
-    required int idiomId,
-  }) =>
-      _localDataSource.removeIdiomFromGroup(groupId: groupId, idiomId: idiomId);
+    required int contentId,
+  }) => _localDataSource.removeContentFromGroup(
+    groupId: groupId,
+    contentId: contentId,
+  );
 }

@@ -14,35 +14,35 @@ import 'package:idiomer/features/flashcards/domain/repositories/flashcards_repos
 import 'package:idiomer/features/flashcards/domain/usecases/watch_flashcard_groups_usecase.dart';
 import 'package:idiomer/features/home/presentation/cubit/home_cubit.dart';
 import 'package:idiomer/features/home/presentation/pages/home_page.dart';
-import 'package:idiomer/features/home/presentation/widgets/home_categories_section.dart';
+import 'package:idiomer/features/content/domain/entities/category_entity.dart';
+import 'package:idiomer/features/content/domain/entities/content_detail_entity.dart';
+import 'package:idiomer/features/content/domain/entities/content_type.dart';
+import 'package:idiomer/features/content/domain/repositories/content_repository.dart';
+import 'package:idiomer/features/content/domain/usecases/toggle_favorite_usecase.dart';
+import 'package:idiomer/features/content/domain/usecases/watch_categories_usecase.dart';
+import 'package:idiomer/features/content/domain/usecases/watch_daily_content_usecase.dart';
+import 'package:idiomer/features/home/presentation/widgets/home_content_types_section.dart';
 import 'package:idiomer/features/home/presentation/widgets/home_flashcards_section.dart';
 import 'package:idiomer/features/home/presentation/widgets/home_quiz_card.dart';
-import 'package:idiomer/features/idioms/domain/entities/category_entity.dart';
-import 'package:idiomer/features/idioms/domain/entities/idiom_detail_entity.dart';
-import 'package:idiomer/features/idioms/domain/entities/idiom_type.dart';
-import 'package:idiomer/features/idioms/domain/repositories/idioms_repository.dart';
-import 'package:idiomer/features/idioms/domain/usecases/toggle_favorite_usecase.dart';
-import 'package:idiomer/features/idioms/domain/usecases/watch_categories_usecase.dart';
-import 'package:idiomer/features/idioms/domain/usecases/watch_idiom_of_the_day_usecase.dart';
-import 'package:idiomer/features/idioms/presentation/widgets/explore_header.dart';
-import 'package:idiomer/features/idioms/presentation/widgets/idiom_filter_sheet.dart';
 import 'package:idiomer/features/quiz/domain/entities/quiz_stats_entity.dart';
 import 'package:idiomer/features/quiz/domain/repositories/quiz_repository.dart';
 import 'package:idiomer/features/quiz/domain/usecases/watch_quiz_stats_usecase.dart';
 import 'package:idiomer/features/quiz/presentation/pages/quiz_session_page.dart';
+import 'package:idiomer/shared/widgets/appbars/explore_header.dart';
 import 'package:idiomer/shared/widgets/appbars/my_gradient_header.dart';
 import 'package:idiomer/shared/widgets/chips/animated_chip.dart';
+import 'package:idiomer/shared/widgets/content/content_filter_sheet.dart';
 import 'package:idiomer/shared/widgets/misc/my_bottom_navigation_bar.dart';
 import 'package:idiomer/shared/widgets/misc/my_icon.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-class _StubIdiomsRepository implements IdiomsRepository {
+class _StubContentRepository implements ContentRepository {
   final List<CategoryEntity> categories;
 
-  _StubIdiomsRepository({required this.categories});
+  _StubContentRepository({required this.categories});
 
   @override
-  Stream<IdiomDetailEntity?> watchIdiomOfTheDay({DateTime? date}) =>
+  Stream<ContentDetailEntity?> watchDailyContent({DateTime? date}) =>
       Stream.value(null);
 
   @override
@@ -107,22 +107,22 @@ void main() {
   testWidgets(
     'HomePage hides Continue Studying when no studyable decks exist and renders only the 4 type cards without counts',
     (tester) async {
-      final idiomsRepo = _StubIdiomsRepository(categories: categories);
+      final contentRepo = _StubContentRepository(categories: categories);
       final flashcardsRepo = _StubFlashcardsRepository([
         FlashcardGroupEntity(
           id: 1,
           name: 'Empty Deck',
-          idiomCount: 0,
+          contentCount: 0,
           createdAt: DateTime(2026),
           updatedAt: DateTime(2026),
         ),
       ]);
       final cubit = HomeCubit(
-        watchIdiomOfTheDay: WatchIdiomOfTheDayUseCase(idiomsRepo),
+        watchDailyContent: WatchDailyContentUseCase(contentRepo),
         watchQuizStats: WatchQuizStatsUseCase(_StubQuizRepository()),
         watchFlashcardGroups: WatchFlashcardGroupsUseCase(flashcardsRepo),
-        watchCategories: WatchCategoriesUseCase(idiomsRepo),
-        toggleFavorite: ToggleFavoriteUseCase(idiomsRepo),
+        watchCategories: WatchCategoriesUseCase(contentRepo),
+        toggleFavorite: ToggleFavoriteUseCase(contentRepo),
       )..watchHome();
 
       await tester.pumpWidget(buildHome(cubit));
@@ -131,20 +131,20 @@ void main() {
 
       expect(find.byType(HomeFlashcardsSection), findsNothing);
       expect(find.text('Flashcards'), findsNothing);
-      expect(find.byType(HomeCategoriesSection), findsOneWidget);
+      expect(find.byType(HomeContentTypesSection), findsOneWidget);
       expect(find.text('Browse Idioms'), findsNothing);
       expect(find.text('View All'), findsNothing);
       expect(
         find.descendant(
-          of: find.byType(HomeCategoriesSection),
+          of: find.byType(HomeContentTypesSection),
           matching: find.byType(AnimatedChip),
         ),
         findsNothing,
       );
-      // Only 4 arrow icons exist inside HomeCategoriesSection (no leading badges).
+      // Only 4 arrow icons exist inside HomeContentTypesSection (no leading badges).
       expect(
         find.descendant(
-          of: find.byType(HomeCategoriesSection),
+          of: find.byType(HomeContentTypesSection),
           matching: find.byType(MyIcon),
         ),
         findsNWidgets(4),
@@ -159,7 +159,7 @@ void main() {
       expect(find.text('Daily Life'), findsNothing);
       expect(
         find.descendant(
-          of: find.byType(HomeCategoriesSection),
+          of: find.byType(HomeContentTypesSection),
           matching: find.textContaining('idioms'),
         ),
         findsNothing,
@@ -170,29 +170,29 @@ void main() {
   testWidgets(
     'HomePage displays Continue Studying decks when studyable groups are available',
     (tester) async {
-      final idiomsRepo = _StubIdiomsRepository(categories: categories);
+      final contentRepo = _StubContentRepository(categories: categories);
       final flashcardsRepo = _StubFlashcardsRepository([
         FlashcardGroupEntity(
           id: 1,
           name: 'Travel Idioms',
-          idiomCount: 5,
+          contentCount: 5,
           createdAt: DateTime(2026),
           updatedAt: DateTime(2026),
         ),
         FlashcardGroupEntity(
           id: 2,
           name: 'Empty Deck',
-          idiomCount: 0,
+          contentCount: 0,
           createdAt: DateTime(2026),
           updatedAt: DateTime(2026),
         ),
       ]);
       final cubit = HomeCubit(
-        watchIdiomOfTheDay: WatchIdiomOfTheDayUseCase(idiomsRepo),
+        watchDailyContent: WatchDailyContentUseCase(contentRepo),
         watchQuizStats: WatchQuizStatsUseCase(_StubQuizRepository()),
         watchFlashcardGroups: WatchFlashcardGroupsUseCase(flashcardsRepo),
-        watchCategories: WatchCategoriesUseCase(idiomsRepo),
-        toggleFavorite: ToggleFavoriteUseCase(idiomsRepo),
+        watchCategories: WatchCategoriesUseCase(contentRepo),
+        toggleFavorite: ToggleFavoriteUseCase(contentRepo),
       )..watchHome();
 
       await tester.pumpWidget(buildHome(cubit));
@@ -207,10 +207,10 @@ void main() {
 
       final quizBottom = tester.getBottomLeft(find.byType(HomeQuizCard)).dy;
       final categoriesTop = tester
-          .getTopLeft(find.byType(HomeCategoriesSection))
+          .getTopLeft(find.byType(HomeContentTypesSection))
           .dy;
       final categoriesBottom = tester
-          .getBottomLeft(find.byType(HomeCategoriesSection))
+          .getBottomLeft(find.byType(HomeContentTypesSection))
           .dy;
       final flashcardsTop = tester
           .getTopLeft(find.byType(HomeFlashcardsSection))
@@ -233,7 +233,7 @@ void main() {
 
     expect(branchPaths, [
       AppRoutes.home,
-      AppRoutes.idioms,
+      AppRoutes.explore,
       AppRoutes.flashcards,
       AppRoutes.favorites,
     ]);
@@ -241,9 +241,9 @@ void main() {
   });
 
   testWidgets(
-    'HomeCategoriesSection renders plural labels in Arabic and triggers onTapType',
+    'HomeContentTypesSection renders plural labels in Arabic and triggers onTapType',
     (tester) async {
-      IdiomType? tappedType;
+      ContentType? tappedType;
 
       await tester.pumpWidget(
         MaterialApp(
@@ -252,7 +252,7 @@ void main() {
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
-            body: HomeCategoriesSection(
+            body: HomeContentTypesSection(
               onTapType: (type) => tappedType = type,
             ),
           ),
@@ -267,7 +267,7 @@ void main() {
 
       await tester.tap(find.text('أمثال'));
       await tester.pump();
-      expect(tappedType, IdiomType.proverb);
+      expect(tappedType, ContentType.proverb);
     },
   );
 
@@ -465,14 +465,14 @@ void main() {
   testWidgets(
     'HomePage first-time quiz starts a random quiz directly for quick start',
     (tester) async {
-      final idiomsRepo = _StubIdiomsRepository(categories: categories);
+      final contentRepo = _StubContentRepository(categories: categories);
       final flashcardsRepo = _StubFlashcardsRepository(const []);
       final cubit = HomeCubit(
-        watchIdiomOfTheDay: WatchIdiomOfTheDayUseCase(idiomsRepo),
+        watchDailyContent: WatchDailyContentUseCase(contentRepo),
         watchQuizStats: WatchQuizStatsUseCase(_StubQuizRepository()),
         watchFlashcardGroups: WatchFlashcardGroupsUseCase(flashcardsRepo),
-        watchCategories: WatchCategoriesUseCase(idiomsRepo),
-        toggleFavorite: ToggleFavoriteUseCase(idiomsRepo),
+        watchCategories: WatchCategoriesUseCase(contentRepo),
+        toggleFavorite: ToggleFavoriteUseCase(contentRepo),
       )..watchHome();
 
       QuizSessionArgs? capturedArgs;
@@ -512,7 +512,7 @@ void main() {
       await tester.tap(find.text('Quick Quiz'));
       await tester.pumpAndSettle();
 
-      expect(find.byType(IdiomFilterSheet), findsNothing);
+      expect(find.byType(ContentFilterSheet), findsNothing);
       expect(sessionVisited, isTrue);
       expect(find.text('Session Target'), findsOneWidget);
       expect(capturedArgs, isNull);

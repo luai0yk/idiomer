@@ -6,7 +6,7 @@ import 'package:idiomer/features/settings/domain/entities/app_settings.dart';
 import 'package:idiomer/features/settings/domain/usecases/get_settings_usecase.dart';
 import 'package:idiomer/features/settings/domain/usecases/update_default_tab_usecase.dart';
 import 'package:idiomer/features/settings/domain/usecases/update_flashcard_autoplay_usecase.dart';
-import 'package:idiomer/features/settings/domain/usecases/update_idiom_tap_action_usecase.dart';
+import 'package:idiomer/features/settings/domain/usecases/update_content_tap_action_usecase.dart';
 import 'package:idiomer/features/settings/domain/usecases/update_language_usecase.dart';
 import 'package:idiomer/features/settings/domain/usecases/update_show_translation_usecase.dart';
 import 'package:idiomer/features/settings/domain/usecases/update_theme_mode_usecase.dart';
@@ -21,7 +21,7 @@ class SettingsCubit extends Cubit<SettingsState> {
   final UpdateThemeModeUseCase _updateThemeMode;
   final UpdateLanguageUseCase _updateLanguage;
   final UpdateShowTranslationUseCase _updateShowTranslation;
-  final UpdateIdiomTapActionUseCase _updateIdiomTapAction;
+  final UpdateContentTapActionUseCase _updateContentTapAction;
   final UpdateDefaultTabUseCase _updateDefaultTab;
   final UpdateTtsAccentUseCase _updateTtsAccent;
   final UpdateTtsVoiceUseCase _updateTtsVoice;
@@ -34,7 +34,7 @@ class SettingsCubit extends Cubit<SettingsState> {
     required UpdateThemeModeUseCase updateThemeMode,
     required UpdateLanguageUseCase updateLanguage,
     required UpdateShowTranslationUseCase updateShowTranslation,
-    required UpdateIdiomTapActionUseCase updateIdiomTapAction,
+    required UpdateContentTapActionUseCase updateContentTapAction,
     required UpdateDefaultTabUseCase updateDefaultTab,
     required UpdateTtsAccentUseCase updateTtsAccent,
     required UpdateTtsVoiceUseCase updateTtsVoice,
@@ -45,7 +45,7 @@ class SettingsCubit extends Cubit<SettingsState> {
        _updateThemeMode = updateThemeMode,
        _updateLanguage = updateLanguage,
        _updateShowTranslation = updateShowTranslation,
-       _updateIdiomTapAction = updateIdiomTapAction,
+       _updateContentTapAction = updateContentTapAction,
        _updateDefaultTab = updateDefaultTab,
        _updateTtsAccent = updateTtsAccent,
        _updateTtsVoice = updateTtsVoice,
@@ -63,7 +63,7 @@ class SettingsCubit extends Cubit<SettingsState> {
         themeMode: settings.themeMode,
         langCode: settings.langCode,
         showTranslation: settings.showTranslation,
-        idiomTapAction: settings.idiomTapAction,
+        contentTapAction: settings.contentTapAction,
         defaultTab: settings.defaultTab,
         ttsAccent: settings.ttsAccent,
         ttsVoiceName: settings.ttsVoiceName,
@@ -95,11 +95,11 @@ class SettingsCubit extends Cubit<SettingsState> {
     emit(state.copyWith(showTranslation: showTranslation));
   }
 
-  Future<void> changeIdiomTapAction(IdiomTapAction action) async {
-    if (action == state.idiomTapAction) return;
-    await _updateIdiomTapAction(action);
+  Future<void> changeContentTapAction(ContentTapAction action) async {
+    if (action == state.contentTapAction) return;
+    await _updateContentTapAction(action);
     if (isClosed) return;
-    emit(state.copyWith(idiomTapAction: action));
+    emit(state.copyWith(contentTapAction: action));
   }
 
   Future<void> changeDefaultTab(DefaultAppTab tab) async {

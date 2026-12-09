@@ -10,7 +10,7 @@ class SettingsState extends Equatable {
   final ThemeMode themeMode;
   final LangCode langCode;
   final bool showTranslation;
-  final IdiomTapAction idiomTapAction;
+  final ContentTapAction contentTapAction;
   final DefaultAppTab defaultTab;
   final TtsAccent ttsAccent;
   final String? ttsVoiceName;
@@ -22,7 +22,7 @@ class SettingsState extends Equatable {
     this.themeMode = ThemeMode.system,
     this.langCode = LangCode.system,
     this.showTranslation = true,
-    this.idiomTapAction = IdiomTapAction.details,
+    this.contentTapAction = ContentTapAction.details,
     this.defaultTab = DefaultAppTab.home,
     this.ttsAccent = TtsAccent.us,
     this.ttsVoiceName,
@@ -38,7 +38,7 @@ class SettingsState extends Equatable {
     ThemeMode? themeMode,
     LangCode? langCode,
     bool? showTranslation,
-    IdiomTapAction? idiomTapAction,
+    ContentTapAction? contentTapAction,
     DefaultAppTab? defaultTab,
     TtsAccent? ttsAccent,
     Object? ttsVoiceName = _sentinel,
@@ -50,7 +50,7 @@ class SettingsState extends Equatable {
       themeMode: themeMode ?? this.themeMode,
       langCode: langCode ?? this.langCode,
       showTranslation: showTranslation ?? this.showTranslation,
-      idiomTapAction: idiomTapAction ?? this.idiomTapAction,
+      contentTapAction: contentTapAction ?? this.contentTapAction,
       defaultTab: defaultTab ?? this.defaultTab,
       ttsAccent: ttsAccent ?? this.ttsAccent,
       ttsVoiceName: identical(ttsVoiceName, _sentinel)
@@ -69,7 +69,7 @@ class SettingsState extends Equatable {
     themeMode,
     langCode,
     showTranslation,
-    idiomTapAction,
+    contentTapAction,
     defaultTab,
     ttsAccent,
     ttsVoiceName,

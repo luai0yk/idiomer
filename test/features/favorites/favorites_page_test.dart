@@ -11,36 +11,36 @@ import 'package:idiomer/core/constants/app_icons.dart';
 import 'package:idiomer/core/services/cash/cash_service.dart';
 import 'package:idiomer/features/favorites/presentation/bloc/favorites_bloc.dart';
 import 'package:idiomer/features/favorites/presentation/pages/favorites_page.dart';
-import 'package:idiomer/features/idioms/domain/entities/category_entity.dart';
-import 'package:idiomer/features/idioms/domain/entities/idiom_entity.dart';
-import 'package:idiomer/features/idioms/domain/entities/idiom_region.dart';
-import 'package:idiomer/features/idioms/domain/entities/idiom_sort_option.dart';
-import 'package:idiomer/features/idioms/domain/entities/idiom_type.dart';
-import 'package:idiomer/features/idioms/domain/repositories/idioms_repository.dart';
-import 'package:idiomer/features/idioms/domain/usecases/clear_all_favorites_usecase.dart';
-import 'package:idiomer/features/idioms/domain/usecases/toggle_favorite_usecase.dart';
-import 'package:idiomer/features/idioms/domain/usecases/watch_categories_usecase.dart';
-import 'package:idiomer/features/idioms/domain/usecases/watch_idioms_usecase.dart';
-import 'package:idiomer/features/idioms/presentation/bloc/idioms_event.dart';
+import 'package:idiomer/features/content/domain/entities/category_entity.dart';
+import 'package:idiomer/features/content/domain/entities/content_entity.dart';
+import 'package:idiomer/features/content/domain/entities/content_region.dart';
+import 'package:idiomer/features/content/domain/entities/content_sort_option.dart';
+import 'package:idiomer/features/content/domain/entities/content_type.dart';
+import 'package:idiomer/features/content/domain/repositories/content_repository.dart';
+import 'package:idiomer/features/content/domain/usecases/clear_all_favorites_usecase.dart';
+import 'package:idiomer/features/content/domain/usecases/toggle_favorite_usecase.dart';
+import 'package:idiomer/features/content/domain/usecases/watch_categories_usecase.dart';
+import 'package:idiomer/features/content/domain/usecases/watch_contents_usecase.dart';
+import 'package:idiomer/features/content/presentation/bloc/content_event.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-class _StubIdiomsRepository implements IdiomsRepository {
-  final List<IdiomEntity> favorites;
+class _StubContentRepository implements ContentRepository {
+  final List<ContentEntity> favorites;
 
-  _StubIdiomsRepository(this.favorites);
+  _StubContentRepository(this.favorites);
 
   @override
   Stream<List<CategoryEntity>> watchCategories() => Stream.value(const []);
 
   @override
-  Stream<List<IdiomEntity>> watchIdioms({
+  Stream<List<ContentEntity>> watchContents({
     String query = '',
     int? categoryId,
-    IdiomType? type,
-    IdiomRegion? region,
+    ContentType? type,
+    ContentRegion? region,
     int limit = 50,
     bool favoritesOnly = false,
-    IdiomSortOption sortOption = IdiomSortOption.mostPopular,
+    ContentSortOption sortOption = ContentSortOption.mostPopular,
   }) => Stream.value(favorites);
 
   @override
@@ -57,13 +57,13 @@ void main() {
   testWidgets(
     'FavoritesPage shows settings icon in empty and populated states and navigates to settings',
     (tester) async {
-      final emptyRepo = _StubIdiomsRepository(const []);
+      final emptyRepo = _StubContentRepository(const []);
       final emptyBloc = FavoritesBloc(
-        watchIdioms: WatchIdiomsUseCase(emptyRepo),
+        watchContents: WatchContentsUseCase(emptyRepo),
         watchCategories: WatchCategoriesUseCase(emptyRepo),
         toggleFavorite: ToggleFavoriteUseCase(emptyRepo),
         clearAllFavorites: ClearAllFavoritesUseCase(emptyRepo),
-      )..add(const IdiomsStarted());
+      )..add(const ContentStarted());
       addTearDown(emptyBloc.close);
 
       final emptyRouter = GoRouter(
@@ -96,8 +96,8 @@ void main() {
       expect(find.byIcon(AppIcons.settings), findsOneWidget);
       expect(find.byIcon(AppIcons.clear), findsNothing);
 
-      final populatedRepo = _StubIdiomsRepository(const [
-        IdiomEntity(
+      final populatedRepo = _StubContentRepository(const [
+        ContentEntity(
           id: 1,
           englishText: 'Break the ice',
           arabicText: 'كسر الجليد',
@@ -105,11 +105,11 @@ void main() {
         ),
       ]);
       final populatedBloc = FavoritesBloc(
-        watchIdioms: WatchIdiomsUseCase(populatedRepo),
+        watchContents: WatchContentsUseCase(populatedRepo),
         watchCategories: WatchCategoriesUseCase(populatedRepo),
         toggleFavorite: ToggleFavoriteUseCase(populatedRepo),
         clearAllFavorites: ClearAllFavoritesUseCase(populatedRepo),
-      )..add(const IdiomsStarted());
+      )..add(const ContentStarted());
       addTearDown(populatedBloc.close);
 
       final populatedRouter = GoRouter(

@@ -2,13 +2,13 @@ import 'dart:math';
 
 import 'package:drift/drift.dart';
 import 'package:idiomer/core/database/app_database.dart';
+import 'package:idiomer/features/content/data/datasources/content_local_datasource.dart';
+import 'package:idiomer/features/content/domain/entities/content_detail_entity.dart';
+import 'package:idiomer/features/content/domain/entities/content_entity.dart';
+import 'package:idiomer/features/content/domain/entities/content_region.dart';
+import 'package:idiomer/features/content/domain/entities/content_type.dart';
 import 'package:idiomer/features/flashcards/domain/entities/flashcard_assignment_result.dart';
 import 'package:idiomer/features/flashcards/domain/entities/flashcard_group_entity.dart';
-import 'package:idiomer/features/idioms/data/datasources/idioms_local_datasource.dart';
-import 'package:idiomer/features/idioms/domain/entities/idiom_detail_entity.dart';
-import 'package:idiomer/features/idioms/domain/entities/idiom_entity.dart';
-import 'package:idiomer/features/idioms/domain/entities/idiom_region.dart';
-import 'package:idiomer/features/idioms/domain/entities/idiom_type.dart';
 
 class DuplicateFlashcardGroupException implements Exception {
   final String name;
@@ -28,19 +28,19 @@ abstract class FlashcardsLocalDataSource {
 
   Stream<FlashcardGroupEntity?> watchGroup(int groupId);
 
-  Stream<List<IdiomEntity>> watchGroupIdioms(int groupId);
+  Stream<List<ContentEntity>> watchGroupContents(int groupId);
 
-  Future<List<IdiomDetailEntity>> getGroupStudyCards(int groupId);
+  Future<List<ContentDetailEntity>> getGroupStudyCards(int groupId);
 
-  Stream<List<FlashcardGroupEntity>> watchGroupsForIdiom(int idiomId);
+  Stream<List<FlashcardGroupEntity>> watchGroupsForContent(int contentId);
 
   Future<FlashcardGroupEntity> createGroup({
     required String name,
     int? categoryId,
-    int fillIdiomCount = 0,
+    int fillContentCount = 0,
     int? fillCategoryId,
-    IdiomType? fillType,
-    IdiomRegion? fillRegion,
+    ContentType? fillType,
+    ContentRegion? fillRegion,
   });
 
   Future<void> renameGroup({required int groupId, required String newName});
@@ -49,37 +49,40 @@ abstract class FlashcardsLocalDataSource {
 
   Future<void> clearAllGroups();
 
-  Future<bool> addIdiomToGroup({required int groupId, required int idiomId});
+  Future<bool> addContentToGroup({
+    required int groupId,
+    required int contentId,
+  });
 
-  Future<FlashcardAssignmentResult> addIdiomToDefaultCategoryGroup({
-    required int idiomId,
+  Future<FlashcardAssignmentResult> addContentToDefaultCategoryGroup({
+    required int contentId,
     required String groupName,
     int? categoryId,
   });
 
-  Future<void> moveIdiomToGroup({
-    required int idiomId,
+  Future<void> moveContentToGroup({
+    required int contentId,
     required int fromGroupId,
     required int toGroupId,
   });
 
-  Future<void> removeIdiomFromGroup({
+  Future<void> removeContentFromGroup({
     required int groupId,
-    required int idiomId,
+    required int contentId,
   });
 }
 
 class FlashcardsLocalDataSourceImpl implements FlashcardsLocalDataSource {
   final AppDatabase _db;
-  final IdiomsLocalDataSource _idiomsLocalDataSource;
+  final ContentLocalDataSource _contentLocalDataSource;
   final Random _random;
 
   FlashcardsLocalDataSourceImpl({
     required AppDatabase database,
-    required IdiomsLocalDataSource idiomsLocalDataSource,
+    required ContentLocalDataSource contentLocalDataSource,
     Random? random,
   }) : _db = database,
-       _idiomsLocalDataSource = idiomsLocalDataSource,
+       _contentLocalDataSource = contentLocalDataSource,
        _random = random ?? Random();
 
   @override
@@ -133,9 +136,9 @@ class FlashcardsLocalDataSourceImpl implements FlashcardsLocalDataSource {
   }
 
   @override
-  Stream<List<IdiomEntity>> watchGroupIdioms(int groupId) {
-    final itEn = _db.alias(_db.idiomTranslations, 'it_en');
-    final itAr = _db.alias(_db.idiomTranslations, 'it_ar');
+  Stream<List<ContentEntity>> watchGroupContents(int groupId) {
+    final ctEn = _db.alias(_db.contentTranslations, 'it_en');
+    final ctAr = _db.alias(_db.contentTranslations, 'it_ar');
     final exFirst = _db.alias(_db.examples, 'ex_first');
     final etEn = _db.alias(_db.exampleTranslations, 'et_en');
     final etAr = _db.alias(_db.exampleTranslations, 'et_ar');
@@ -143,22 +146,24 @@ class FlashcardsLocalDataSourceImpl implements FlashcardsLocalDataSource {
     final query =
         _db.select(_db.flashcardGroupItems).join([
             innerJoin(
-              _db.idioms,
-              _db.idioms.id.equalsExp(_db.flashcardGroupItems.idiomId),
+              _db.contentEntries,
+              _db.contentEntries.id.equalsExp(
+                _db.flashcardGroupItems.contentId,
+              ),
             ),
             leftOuterJoin(
-              itEn,
-              itEn.idiomId.equalsExp(_db.idioms.id) &
-                  itEn.languageCode.equals('en'),
+              ctEn,
+              ctEn.contentId.equalsExp(_db.contentEntries.id) &
+                  ctEn.languageCode.equals('en'),
             ),
             leftOuterJoin(
-              itAr,
-              itAr.idiomId.equalsExp(_db.idioms.id) &
-                  itAr.languageCode.equals('ar'),
+              ctAr,
+              ctAr.contentId.equalsExp(_db.contentEntries.id) &
+                  ctAr.languageCode.equals('ar'),
             ),
             leftOuterJoin(
               exFirst,
-              exFirst.idiomId.equalsExp(_db.idioms.id) &
+              exFirst.contentId.equalsExp(_db.contentEntries.id) &
                   exFirst.displayOrder.equals(1),
             ),
             leftOuterJoin(
@@ -172,33 +177,33 @@ class FlashcardsLocalDataSourceImpl implements FlashcardsLocalDataSource {
                   etAr.languageCode.equals('ar'),
             ),
             leftOuterJoin(
-              _db.favoriteIdioms,
-              _db.favoriteIdioms.idiomId.equalsExp(_db.idioms.id),
+              _db.favoriteContents,
+              _db.favoriteContents.contentId.equalsExp(_db.contentEntries.id),
             ),
           ])
           ..where(_db.flashcardGroupItems.groupId.equals(groupId))
           ..orderBy([
             OrderingTerm.desc(_db.flashcardGroupItems.createdAt),
-            OrderingTerm.asc(itEn.textValue),
+            OrderingTerm.asc(ctEn.textValue),
           ]);
 
     return query.watch().map((rows) {
       return rows.map((row) {
-        final idiom = row.readTable(_db.idioms);
-        final en = row.readTableOrNull(itEn);
-        final ar = row.readTableOrNull(itAr);
+        final entry = row.readTable(_db.contentEntries);
+        final en = row.readTableOrNull(ctEn);
+        final ar = row.readTableOrNull(ctAr);
         final exEn = row.readTableOrNull(etEn);
         final exAr = row.readTableOrNull(etAr);
-        final fav = row.readTableOrNull(_db.favoriteIdioms);
+        final fav = row.readTableOrNull(_db.favoriteContents);
 
-        return IdiomEntity(
-          id: idiom.id,
+        return ContentEntity(
+          id: entry.id,
           englishText: en?.textValue ?? '',
           arabicText: ar?.textValue ?? '',
           englishExample: exEn?.sentence,
           arabicExample: exAr?.sentence,
-          type: IdiomType.fromDb(idiom.type),
-          region: IdiomRegion.fromDb(idiom.region),
+          type: ContentType.fromDb(entry.type),
+          region: ContentRegion.fromDb(entry.region),
           isFavorite: fav != null,
           isInFlashcards: true,
         );
@@ -207,17 +212,17 @@ class FlashcardsLocalDataSourceImpl implements FlashcardsLocalDataSource {
   }
 
   @override
-  Future<List<IdiomDetailEntity>> getGroupStudyCards(int groupId) async {
+  Future<List<ContentDetailEntity>> getGroupStudyCards(int groupId) async {
     final items =
         await (_db.select(_db.flashcardGroupItems)
               ..where((t) => t.groupId.equals(groupId))
               ..orderBy([(t) => OrderingTerm.asc(t.createdAt)]))
             .get();
 
-    final cards = <IdiomDetailEntity>[];
+    final cards = <ContentDetailEntity>[];
     for (final item in items) {
-      final detail = await _idiomsLocalDataSource
-          .watchIdiomDetail(item.idiomId)
+      final detail = await _contentLocalDataSource
+          .watchContentDetail(item.contentId)
           .first;
       if (detail != null) {
         cards.add(detail);
@@ -227,13 +232,13 @@ class FlashcardsLocalDataSourceImpl implements FlashcardsLocalDataSource {
   }
 
   @override
-  Stream<List<FlashcardGroupEntity>> watchGroupsForIdiom(int idiomId) {
+  Stream<List<FlashcardGroupEntity>> watchGroupsForContent(int contentId) {
     final query =
         _db.select(_db.flashcardGroups).join([
           innerJoin(
             _db.flashcardGroupItems,
             _db.flashcardGroupItems.groupId.equalsExp(_db.flashcardGroups.id) &
-                _db.flashcardGroupItems.idiomId.equals(idiomId),
+                _db.flashcardGroupItems.contentId.equals(contentId),
             useColumns: false,
           ),
         ])..orderBy([
@@ -253,10 +258,10 @@ class FlashcardsLocalDataSourceImpl implements FlashcardsLocalDataSource {
   Future<FlashcardGroupEntity> createGroup({
     required String name,
     int? categoryId,
-    int fillIdiomCount = 0,
+    int fillContentCount = 0,
     int? fillCategoryId,
-    IdiomType? fillType,
-    IdiomRegion? fillRegion,
+    ContentType? fillType,
+    ContentRegion? fillRegion,
   }) async {
     final trimmed = name.trim();
     if (trimmed.isEmpty) {
@@ -282,42 +287,43 @@ class FlashcardsLocalDataSourceImpl implements FlashcardsLocalDataSource {
           );
 
       var addedCount = 0;
-      if (fillIdiomCount > 0) {
-        final idQuery = _db.selectOnly(_db.idioms)..addColumns([_db.idioms.id]);
+      if (fillContentCount > 0) {
+        final idQuery = _db.selectOnly(_db.contentEntries)
+          ..addColumns([_db.contentEntries.id]);
         if (fillCategoryId != null) {
           idQuery.join([
             innerJoin(
-              _db.idiomCategories,
-              _db.idiomCategories.idiomId.equalsExp(_db.idioms.id) &
-                  _db.idiomCategories.categoryId.equals(fillCategoryId),
+              _db.contentCategories,
+              _db.contentCategories.contentId.equalsExp(_db.contentEntries.id) &
+                  _db.contentCategories.categoryId.equals(fillCategoryId),
               useColumns: false,
             ),
           ]);
         }
         if (fillType != null) {
-          idQuery.where(_db.idioms.type.equals(fillType.dbValue));
+          idQuery.where(_db.contentEntries.type.equals(fillType.dbValue));
         }
         if (fillRegion != null) {
-          idQuery.where(_db.idioms.region.equals(fillRegion.dbValue));
+          idQuery.where(_db.contentEntries.region.equals(fillRegion.dbValue));
         }
 
         final rows = await idQuery.get();
         final candidateIds =
             rows
-                .map((r) => r.read(_db.idioms.id))
+                .map((r) => r.read(_db.contentEntries.id))
                 .whereType<int>()
                 .toSet()
                 .toList()
               ..shuffle(_random);
 
-        final pickedIds = candidateIds.take(fillIdiomCount).toList();
-        for (final idiomId in pickedIds) {
+        final pickedIds = candidateIds.take(fillContentCount).toList();
+        for (final contentId in pickedIds) {
           await _db
               .into(_db.flashcardGroupItems)
               .insert(
                 FlashcardGroupItemsCompanion.insert(
                   groupId: id,
-                  idiomId: idiomId,
+                  contentId: contentId,
                 ),
               );
         }
@@ -374,14 +380,15 @@ class FlashcardsLocalDataSourceImpl implements FlashcardsLocalDataSource {
   }
 
   @override
-  Future<bool> addIdiomToGroup({
+  Future<bool> addContentToGroup({
     required int groupId,
-    required int idiomId,
+    required int contentId,
   }) async {
     return _db.transaction(() async {
       final existing =
           await (_db.select(_db.flashcardGroupItems)..where(
-                (t) => t.groupId.equals(groupId) & t.idiomId.equals(idiomId),
+                (t) =>
+                    t.groupId.equals(groupId) & t.contentId.equals(contentId),
               ))
               .getSingleOrNull();
 
@@ -394,7 +401,7 @@ class FlashcardsLocalDataSourceImpl implements FlashcardsLocalDataSource {
           .insert(
             FlashcardGroupItemsCompanion.insert(
               groupId: groupId,
-              idiomId: idiomId,
+              contentId: contentId,
             ),
           );
       await _touchGroup(groupId);
@@ -403,8 +410,8 @@ class FlashcardsLocalDataSourceImpl implements FlashcardsLocalDataSource {
   }
 
   @override
-  Future<FlashcardAssignmentResult> addIdiomToDefaultCategoryGroup({
-    required int idiomId,
+  Future<FlashcardAssignmentResult> addContentToDefaultCategoryGroup({
+    required int contentId,
     required String groupName,
     int? categoryId,
   }) async {
@@ -442,7 +449,8 @@ class FlashcardsLocalDataSourceImpl implements FlashcardsLocalDataSource {
 
       final existingItem =
           await (_db.select(_db.flashcardGroupItems)..where(
-                (t) => t.groupId.equals(group!.id) & t.idiomId.equals(idiomId),
+                (t) =>
+                    t.groupId.equals(group!.id) & t.contentId.equals(contentId),
               ))
               .getSingleOrNull();
 
@@ -453,7 +461,7 @@ class FlashcardsLocalDataSourceImpl implements FlashcardsLocalDataSource {
             .insert(
               FlashcardGroupItemsCompanion.insert(
                 groupId: group.id,
-                idiomId: idiomId,
+                contentId: contentId,
               ),
             );
         await _touchGroup(group.id);
@@ -469,8 +477,8 @@ class FlashcardsLocalDataSourceImpl implements FlashcardsLocalDataSource {
   }
 
   @override
-  Future<void> moveIdiomToGroup({
-    required int idiomId,
+  Future<void> moveContentToGroup({
+    required int contentId,
     required int fromGroupId,
     required int toGroupId,
   }) async {
@@ -479,7 +487,8 @@ class FlashcardsLocalDataSourceImpl implements FlashcardsLocalDataSource {
     await _db.transaction(() async {
       final targetExisting =
           await (_db.select(_db.flashcardGroupItems)..where(
-                (t) => t.groupId.equals(toGroupId) & t.idiomId.equals(idiomId),
+                (t) =>
+                    t.groupId.equals(toGroupId) & t.contentId.equals(contentId),
               ))
               .getSingleOrNull();
 
@@ -489,13 +498,14 @@ class FlashcardsLocalDataSourceImpl implements FlashcardsLocalDataSource {
             .insert(
               FlashcardGroupItemsCompanion.insert(
                 groupId: toGroupId,
-                idiomId: idiomId,
+                contentId: contentId,
               ),
             );
       }
 
       await (_db.delete(_db.flashcardGroupItems)..where(
-            (t) => t.groupId.equals(fromGroupId) & t.idiomId.equals(idiomId),
+            (t) =>
+                t.groupId.equals(fromGroupId) & t.contentId.equals(contentId),
           ))
           .go();
 
@@ -505,13 +515,13 @@ class FlashcardsLocalDataSourceImpl implements FlashcardsLocalDataSource {
   }
 
   @override
-  Future<void> removeIdiomFromGroup({
+  Future<void> removeContentFromGroup({
     required int groupId,
-    required int idiomId,
+    required int contentId,
   }) async {
     await _db.transaction(() async {
       await (_db.delete(_db.flashcardGroupItems)..where(
-            (t) => t.groupId.equals(groupId) & t.idiomId.equals(idiomId),
+            (t) => t.groupId.equals(groupId) & t.contentId.equals(contentId),
           ))
           .go();
       await _touchGroup(groupId);
@@ -545,7 +555,7 @@ class FlashcardsLocalDataSourceImpl implements FlashcardsLocalDataSource {
       id: row.id,
       name: row.name,
       categoryId: row.categoryId,
-      idiomCount: count,
+      contentCount: count,
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
     );

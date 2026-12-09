@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:idiomer/core/utils/extensions/context_extension.dart';
 import 'package:idiomer/core/utils/formatters/date_time_formatter.dart';
+import 'package:idiomer/core/utils/helpers/content_metadata_l10n.dart';
 import 'package:idiomer/core/utils/helpers/settings_helper.dart';
-import 'package:idiomer/features/idioms/domain/entities/category_entity.dart';
-import 'package:idiomer/features/idioms/presentation/utils/idiom_metadata_l10n.dart';
-import 'package:idiomer/features/reminders/domain/entities/idiom_reminder_settings.dart';
+import 'package:idiomer/features/content/domain/entities/category_entity.dart';
+import 'package:idiomer/features/reminders/domain/entities/reminder_settings.dart';
 import 'package:intl/intl.dart';
 
 class ReminderSummaryFormatter {
@@ -24,7 +24,7 @@ class ReminderSummaryFormatter {
 
   static String formatScheduleSummary(
     BuildContext context, {
-    required IdiomReminderSettings settings,
+    required ReminderSettings settings,
     required CategoryEntity? category,
   }) {
     final l10n = context.l10n;
@@ -40,7 +40,7 @@ class ReminderSummaryFormatter {
         : null;
 
     final filterLabel =
-        idiomFilterSummaryLabel(
+        contentFilterSummaryLabel(
           l10n,
           type: settings.type,
           region: settings.region,

@@ -1,16 +1,16 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:idiomer/features/content/domain/entities/category_entity.dart';
+import 'package:idiomer/features/content/domain/entities/content_region.dart';
+import 'package:idiomer/features/content/domain/entities/content_type.dart';
+import 'package:idiomer/features/content/domain/usecases/watch_categories_usecase.dart';
 import 'package:idiomer/features/flashcards/domain/entities/flashcard_group_entity.dart';
 import 'package:idiomer/features/flashcards/domain/usecases/clear_all_flashcard_groups_usecase.dart';
 import 'package:idiomer/features/flashcards/domain/usecases/create_flashcard_group_usecase.dart';
 import 'package:idiomer/features/flashcards/domain/usecases/delete_flashcard_group_usecase.dart';
 import 'package:idiomer/features/flashcards/domain/usecases/rename_flashcard_group_usecase.dart';
 import 'package:idiomer/features/flashcards/domain/usecases/watch_flashcard_groups_usecase.dart';
-import 'package:idiomer/features/idioms/domain/entities/category_entity.dart';
-import 'package:idiomer/features/idioms/domain/entities/idiom_region.dart';
-import 'package:idiomer/features/idioms/domain/entities/idiom_type.dart';
-import 'package:idiomer/features/idioms/domain/usecases/watch_categories_usecase.dart';
 
 import 'flashcards_state.dart';
 
@@ -82,14 +82,14 @@ class FlashcardsCubit extends Cubit<FlashcardsState> {
 
   Future<FlashcardGroupEntity> createGroup(
     String name, {
-    int fillIdiomCount = 0,
+    int fillContentCount = 0,
     int? fillCategoryId,
-    IdiomType? fillType,
-    IdiomRegion? fillRegion,
+    ContentType? fillType,
+    ContentRegion? fillRegion,
   }) {
     return _createGroup(
       name: name,
-      fillIdiomCount: fillIdiomCount,
+      fillContentCount: fillContentCount,
       fillCategoryId: fillCategoryId,
       fillType: fillType,
       fillRegion: fillRegion,

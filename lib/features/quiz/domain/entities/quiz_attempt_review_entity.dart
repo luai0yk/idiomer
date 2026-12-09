@@ -5,18 +5,18 @@ import 'package:idiomer/features/quiz/domain/entities/quiz_question_entity.dart'
 
 class QuizReviewItemEntity extends Equatable {
   final QuizQuestionEntity question;
-  final int? selectedIdiomId;
+  final int? selectedContentId;
 
   const QuizReviewItemEntity({
     required this.question,
-    required this.selectedIdiomId,
+    required this.selectedContentId,
   });
 
-  bool get isCorrect => selectedIdiomId == question.correctIdiomId;
-  bool get isUnanswered => selectedIdiomId == null;
+  bool get isCorrect => selectedContentId == question.correctContentId;
+  bool get isUnanswered => selectedContentId == null;
 
   @override
-  List<Object?> get props => [question, selectedIdiomId];
+  List<Object?> get props => [question, selectedContentId];
 }
 
 class QuizAttemptReviewEntity extends Equatable {

@@ -9,20 +9,20 @@ import 'package:idiomer/core/utils/extensions/responsive_size.dart';
 import 'package:idiomer/core/utils/extensions/responsive_values.dart';
 import 'package:idiomer/core/utils/helpers/ui/dialog_helper.dart';
 import 'package:idiomer/core/utils/helpers/ui/toast_helper.dart';
+import 'package:idiomer/features/content/domain/entities/category_entity.dart';
+import 'package:idiomer/features/content/domain/entities/content_region.dart';
+import 'package:idiomer/features/content/domain/entities/content_sort_option.dart';
+import 'package:idiomer/features/content/domain/entities/content_type.dart';
+import 'package:idiomer/features/content/presentation/bloc/content_event.dart';
+import 'package:idiomer/features/content/presentation/bloc/content_state.dart';
 import 'package:idiomer/features/favorites/presentation/bloc/favorites_bloc.dart';
-import 'package:idiomer/features/idioms/domain/entities/category_entity.dart';
-import 'package:idiomer/features/idioms/domain/entities/idiom_region.dart';
-import 'package:idiomer/features/idioms/domain/entities/idiom_sort_option.dart';
-import 'package:idiomer/features/idioms/domain/entities/idiom_type.dart';
-import 'package:idiomer/features/idioms/presentation/bloc/idioms_event.dart';
-import 'package:idiomer/features/idioms/presentation/bloc/idioms_state.dart';
-import 'package:idiomer/features/idioms/presentation/utils/idiom_tap_helper.dart';
-import 'package:idiomer/features/idioms/presentation/widgets/explore_header.dart';
-import 'package:idiomer/features/idioms/presentation/widgets/idiom_card.dart';
-import 'package:idiomer/features/idioms/presentation/widgets/idiom_filter_bar.dart';
-import 'package:idiomer/features/idioms/presentation/widgets/idiom_filter_sheet.dart';
+import 'package:idiomer/shared/helpers/content_tap_helper.dart';
+import 'package:idiomer/shared/widgets/appbars/explore_header.dart';
 import 'package:idiomer/shared/widgets/appbars/my_gradient_header.dart';
 import 'package:idiomer/shared/widgets/buttons/my_icon_button.dart';
+import 'package:idiomer/shared/widgets/content/content_card.dart';
+import 'package:idiomer/shared/widgets/content/content_filter_bar.dart';
+import 'package:idiomer/shared/widgets/content/content_filter_sheet.dart';
 import 'package:idiomer/shared/widgets/dialogs/my_dialog.dart';
 import 'package:idiomer/shared/widgets/misc/my_empty_state.dart';
 import 'package:idiomer/shared/widgets/misc/my_loading_state.dart';
@@ -50,7 +50,7 @@ class _FavoritesPageState extends State<FavoritesPage> {
     if (!_scrollController.hasClients) return;
     final position = _scrollController.position;
     if (position.pixels >= position.maxScrollExtent - 250) {
-      context.read<FavoritesBloc>().add(const IdiomsLoadMoreRequested());
+      context.read<FavoritesBloc>().add(const ContentLoadMoreRequested());
     }
   }
 
@@ -71,8 +71,8 @@ class _FavoritesPageState extends State<FavoritesPage> {
       body: ScrollUnderHeaderColumn(
         floatingBarHeight: ExploreSearchHeader.barHeight(context),
         headerBuilder: (context, showBottomBorder) =>
-            BlocSelector<FavoritesBloc, IdiomsState, bool>(
-              selector: (state) => state.idioms.isNotEmpty,
+            BlocSelector<FavoritesBloc, ContentState, bool>(
+              selector: (state) => state.contents.isNotEmpty,
               builder: (context, hasFavorites) {
                 return ExploreFixedHeader(
                   title: l10n.favorites,
@@ -100,20 +100,20 @@ class _FavoritesPageState extends State<FavoritesPage> {
           slivers: [
             BlocSelector<
               FavoritesBloc,
-              IdiomsState,
+              ContentState,
               ({
                 bool searchEnabled,
                 List<CategoryEntity> categories,
                 int? selectedCategoryId,
-                IdiomType? selectedType,
-                IdiomRegion? selectedRegion,
+                ContentType? selectedType,
+                ContentRegion? selectedRegion,
                 int activeFilterCount,
               })
             >(
               selector: (state) => (
                 searchEnabled:
-                    state.status == IdiomsStatus.loaded &&
-                    (state.idioms.isNotEmpty ||
+                    state.status == ContentStatus.loaded &&
+                    (state.contents.isNotEmpty ||
                         state.hasActiveFilters ||
                         state.isApplyingFilter),
                 categories: state.categories,
@@ -128,13 +128,13 @@ class _FavoritesPageState extends State<FavoritesPage> {
                   searchController: _searchController,
                   onSearchChanged: (value) {
                     context.read<FavoritesBloc>().add(
-                      IdiomsSearchChanged(value),
+                      ContentSearchChanged(value),
                     );
                   },
                   hasFilters: true,
                   activeFilterCount: headerState.activeFilterCount,
                   onOpenFilterSheet: () {
-                    IdiomFilterSheet.show(
+                    ContentFilterSheet.show(
                       context,
                       categories: headerState.categories,
                       selectedCategoryId: headerState.selectedCategoryId,
@@ -144,7 +144,7 @@ class _FavoritesPageState extends State<FavoritesPage> {
                       selectedRegion: headerState.selectedRegion,
                       onApply: (categoryId, type, region) {
                         context.read<FavoritesBloc>().add(
-                          IdiomsFiltersApplied(
+                          ContentFiltersApplied(
                             categoryId: categoryId,
                             type: type,
                             region: region,
@@ -158,12 +158,12 @@ class _FavoritesPageState extends State<FavoritesPage> {
             ),
             BlocSelector<
               FavoritesBloc,
-              IdiomsState,
+              ContentState,
               ({
                 bool enabled,
-                IdiomSortOption sortOption,
-                IdiomType? selectedType,
-                IdiomRegion? selectedRegion,
+                ContentSortOption sortOption,
+                ContentType? selectedType,
+                ContentRegion? selectedRegion,
                 String? selectedCategoryName,
               })
             >(
@@ -176,8 +176,8 @@ class _FavoritesPageState extends State<FavoritesPage> {
                     ?.localizedName(isArabic: isArabic);
                 return (
                   enabled:
-                      state.status == IdiomsStatus.loaded &&
-                      (state.idioms.isNotEmpty ||
+                      state.status == ContentStatus.loaded &&
+                      (state.contents.isNotEmpty ||
                           state.hasActiveFilters ||
                           state.isApplyingFilter),
                   sortOption: state.sortOption,
@@ -188,7 +188,7 @@ class _FavoritesPageState extends State<FavoritesPage> {
               },
               builder: (context, filterBarState) {
                 return SliverToBoxAdapter(
-                  child: IdiomFilterBar(
+                  child: ContentFilterBar(
                     sortOption: filterBarState.sortOption,
                     selectedType: filterBarState.selectedType,
                     selectedRegion: filterBarState.selectedRegion,
@@ -196,29 +196,29 @@ class _FavoritesPageState extends State<FavoritesPage> {
                     enabled: filterBarState.enabled,
                     onSortSelected: (nextSort) {
                       context.read<FavoritesBloc>().add(
-                        IdiomsSortChanged(nextSort),
+                        ContentSortChanged(nextSort),
                       );
                     },
                     onClearType: () {
                       context.read<FavoritesBloc>().add(
-                        const IdiomsTypeSelected(null),
+                        const ContentTypeSelected(null),
                       );
                     },
                     onClearRegion: () {
                       context.read<FavoritesBloc>().add(
-                        const IdiomsRegionSelected(null),
+                        const ContentRegionSelected(null),
                       );
                     },
                     onClearCategory: () {
                       context.read<FavoritesBloc>().add(
-                        const IdiomsCategorySelected(null, toggle: false),
+                        const ContentCategorySelected(null, toggle: false),
                       );
                     },
                   ),
                 );
               },
             ),
-            BlocBuilder<FavoritesBloc, IdiomsState>(
+            BlocBuilder<FavoritesBloc, ContentState>(
               builder: (context, state) =>
                   _buildBodySliver(context, state, l10n),
             ),
@@ -230,18 +230,18 @@ class _FavoritesPageState extends State<FavoritesPage> {
 
   Widget _buildBodySliver(
     BuildContext context,
-    IdiomsState state,
+    ContentState state,
     AppLocalizations l10n,
   ) {
-    if (state.status == IdiomsStatus.initial ||
-        state.status == IdiomsStatus.loading) {
+    if (state.status == ContentStatus.initial ||
+        state.status == ContentStatus.loading) {
       return SliverFillRemaining(
         hasScrollBody: false,
         child: Center(child: MyLoadingState(label: l10n.loadingFavorites)),
       );
     }
 
-    if (state.status == IdiomsStatus.error) {
+    if (state.status == ContentStatus.error) {
       return SliverFillRemaining(
         hasScrollBody: false,
         child: Center(
@@ -251,14 +251,14 @@ class _FavoritesPageState extends State<FavoritesPage> {
             subtitle: l10n.loadErrorSubtitle,
             actionText: l10n.retry,
             onAction: () {
-              context.read<FavoritesBloc>().add(const IdiomsRetryRequested());
+              context.read<FavoritesBloc>().add(const ContentRetryRequested());
             },
           ),
         ),
       );
     }
 
-    if (state.idioms.isEmpty) {
+    if (state.contents.isEmpty) {
       if (state.hasActiveFilters) {
         return SliverFillRemaining(
           hasScrollBody: false,
@@ -270,7 +270,9 @@ class _FavoritesPageState extends State<FavoritesPage> {
               actionText: l10n.clear,
               onAction: () {
                 _searchController.clear();
-                context.read<FavoritesBloc>().add(const IdiomsFiltersCleared());
+                context.read<FavoritesBloc>().add(
+                  const ContentFiltersCleared(),
+                );
               },
             ),
           ),
@@ -289,7 +291,7 @@ class _FavoritesPageState extends State<FavoritesPage> {
       );
     }
 
-    final itemCount = state.idioms.length + (state.isLoadingMore ? 1 : 0);
+    final itemCount = state.contents.length + (state.isLoadingMore ? 1 : 0);
 
     return SliverPadding(
       padding: EdgeInsets.fromLTRB(
@@ -302,18 +304,20 @@ class _FavoritesPageState extends State<FavoritesPage> {
         itemCount: itemCount,
         separatorBuilder: (_, _) => context.verticalSpace(10),
         itemBuilder: (context, index) {
-          if (index >= state.idioms.length) {
+          if (index >= state.contents.length) {
             return Padding(
               padding: context.insetsVerticalM,
               child: const Center(child: MyProgressIndicator()),
             );
           }
 
-          final idiom = state.idioms[index];
-          return IdiomCard(
-            idiom: idiom,
-            onTap: () =>
-                IdiomTapHelper.handleIdiomTap(context, idiomId: idiom.id),
+          final content = state.contents[index];
+          return ContentCard(
+            content: content,
+            onTap: () => ContentTapHelper.handleContentTap(
+              context,
+              contentId: content.id,
+            ),
           );
         },
       ),

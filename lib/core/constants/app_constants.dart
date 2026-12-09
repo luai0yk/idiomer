@@ -14,5 +14,5 @@ class AppConstants {
 
   static const String appUrl = 'https://idiomer-dev-luai0yk.web.app';
 
-  static const String dbLink = '$appUrl/english_idioms.7z';
+  static const String dbLink = '$appUrl/idiomer.7z';
 }

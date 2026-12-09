@@ -7,10 +7,10 @@ import 'package:idiomer/core/utils/helpers/settings_helper.dart';
 import 'package:idiomer/features/settings/domain/entities/app_settings.dart';
 import 'package:idiomer/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:idiomer/features/settings/presentation/cubit/settings_state.dart';
-import 'package:idiomer/features/settings/presentation/widgets/expandable_setting_card.dart';
-import 'package:idiomer/features/settings/presentation/widgets/setting_icon_badge.dart';
+import 'package:idiomer/shared/widgets/cards/expandable_option_card.dart';
 import 'package:idiomer/shared/widgets/cards/my_card.dart';
 import 'package:idiomer/shared/widgets/cards/my_section_card.dart';
+import 'package:idiomer/shared/widgets/misc/icon_badge.dart';
 import 'package:idiomer/shared/widgets/tiles/my_switch_tile.dart';
 
 class SettingsBehaviorSection extends StatelessWidget {
@@ -29,7 +29,7 @@ class SettingsBehaviorSection extends StatelessWidget {
         BlocSelector<SettingsCubit, SettingsState, DefaultAppTab>(
           selector: (state) => state.defaultTab,
           builder: (context, defaultTab) {
-            return ExpandableSettingCard<DefaultAppTab>(
+            return ExpandableOptionCard<DefaultAppTab>(
               icon: AppIcons.home,
               iconColor: colorScheme.primary,
               title: l10n.defaultTab,
@@ -39,17 +39,17 @@ class SettingsBehaviorSection extends StatelessWidget {
               ),
               selectedValue: defaultTab,
               options: [
-                SettingOptionItem(
+                OptionCardItem(
                   value: DefaultAppTab.home,
                   label: l10n.home,
                   icon: AppIcons.home,
                 ),
-                SettingOptionItem(
+                OptionCardItem(
                   value: DefaultAppTab.explore,
                   label: l10n.explore,
-                  icon: AppIcons.idioms,
+                  icon: AppIcons.content,
                 ),
-                SettingOptionItem(
+                OptionCardItem(
                   value: DefaultAppTab.flashcards,
                   label: l10n.flashcards,
                   icon: AppIcons.flashcards,
@@ -61,32 +61,32 @@ class SettingsBehaviorSection extends StatelessWidget {
           },
         ),
         context.verticalSpace(10),
-        BlocSelector<SettingsCubit, SettingsState, IdiomTapAction>(
-          selector: (state) => state.idiomTapAction,
+        BlocSelector<SettingsCubit, SettingsState, ContentTapAction>(
+          selector: (state) => state.contentTapAction,
           builder: (context, action) {
-            return ExpandableSettingCard<IdiomTapAction>(
-              icon: AppIcons.idioms,
+            return ExpandableOptionCard<ContentTapAction>(
+              icon: AppIcons.content,
               iconColor: colorScheme.tertiary,
               title: l10n.whenTappingAnItem,
-              selectedLabel: SettingsHelper.getIdiomTapActionName(
+              selectedLabel: SettingsHelper.getContentTapActionName(
                 context,
                 action,
               ),
               selectedValue: action,
               options: [
-                SettingOptionItem(
-                  value: IdiomTapAction.details,
+                OptionCardItem(
+                  value: ContentTapAction.details,
                   label: l10n.details,
-                  icon: AppIcons.idioms,
+                  icon: AppIcons.content,
                 ),
-                SettingOptionItem(
-                  value: IdiomTapAction.share,
+                OptionCardItem(
+                  value: ContentTapAction.share,
                   label: l10n.shareSheet,
                   icon: AppIcons.share,
                 ),
               ],
               onSelect: (value) =>
-                  context.read<SettingsCubit>().changeIdiomTapAction(value),
+                  context.read<SettingsCubit>().changeContentTapAction(value),
             );
           },
         ),
@@ -101,7 +101,7 @@ class SettingsBehaviorSection extends StatelessWidget {
                 title: l10n.showTranslation,
                 subtitle: l10n.showTranslationSubtitle,
                 value: showTranslation,
-                secondary: SettingIconBadge(
+                secondary: IconBadge(
                   icon: showTranslation ? AppIcons.eye : AppIcons.eyeSlash,
                   color: extendedColors.success.color,
                 ),

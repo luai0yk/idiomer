@@ -23,13 +23,13 @@ import 'package:idiomer/features/flashcards/domain/usecases/watch_flashcard_grou
 import 'package:idiomer/features/flashcards/presentation/cubit/flashcards_cubit.dart';
 import 'package:idiomer/features/flashcards/presentation/pages/flashcard_study_page.dart';
 import 'package:idiomer/features/flashcards/presentation/pages/flashcards_page.dart';
+import 'package:idiomer/features/content/data/datasources/content_local_datasource.dart';
 import 'package:idiomer/features/flashcards/presentation/widgets/flashcard_group_card.dart';
-import 'package:idiomer/features/flashcards/presentation/widgets/flashcard_group_idioms_sheet.dart';
+import 'package:idiomer/features/flashcards/presentation/widgets/flashcard_group_items_sheet.dart';
 import 'package:idiomer/features/flashcards/presentation/widgets/flashcard_group_picker_sheet.dart';
-import 'package:idiomer/features/idioms/data/datasources/idioms_local_datasource.dart';
 import 'package:idiomer/shared/widgets/buttons/my_button.dart';
 
-import '../idioms/idioms_local_datasource_test.dart';
+import '../content/content_local_datasource_test.dart';
 import '../quiz/quiz_test.dart';
 
 class _StubFlashcardsRepository implements FlashcardsRepository {
@@ -51,18 +51,18 @@ void main() {
       final db = AppDatabase(NativeDatabase.memory());
       await seedTestDatabase(db);
 
-      final idiomsDs = IdiomsLocalDataSourceImpl(database: db);
+      final contentDs = ContentLocalDataSourceImpl(database: db);
       final flashcardsDs = FlashcardsLocalDataSourceImpl(
         database: db,
-        idiomsLocalDataSource: idiomsDs,
+        contentLocalDataSource: contentDs,
       );
       final repository = FlashcardsRepositoryImpl(
         localDataSource: flashcardsDs,
       );
 
       final group = await repository.createGroup(name: 'Travel Idioms');
-      await repository.addIdiomToGroup(groupId: group.id, idiomId: 1);
-      await repository.addIdiomToGroup(groupId: group.id, idiomId: 2);
+      await repository.addContentToGroup(groupId: group.id, contentId: 1);
+      await repository.addContentToGroup(groupId: group.id, contentId: 2);
 
       await tester.pumpWidget(
         MaterialApp(
@@ -113,13 +113,13 @@ void main() {
       await tester.tap(find.text('Show Cards'));
       await tester.pumpAndSettle();
 
-      expect(find.byType(FlashcardGroupIdiomsSheet), findsOneWidget);
+      expect(find.byType(FlashcardGroupItemsSheet), findsOneWidget);
       expect(find.text('Call it a day'), findsOneWidget);
 
       await tester.tap(find.text('Call it a day'));
       await tester.pumpAndSettle();
 
-      expect(find.byType(FlashcardGroupIdiomsSheet), findsNothing);
+      expect(find.byType(FlashcardGroupItemsSheet), findsNothing);
       expect(find.text('Call it a day'), findsOneWidget);
 
       await tester.pumpWidget(const SizedBox.shrink());
@@ -137,7 +137,7 @@ void main() {
       final emptyishGroup = FlashcardGroupEntity(
         id: 1,
         name: 'Small',
-        idiomCount: 3,
+        contentCount: 3,
         createdAt: DateTime(2026),
         updatedAt: DateTime(2026),
       );
@@ -177,7 +177,7 @@ void main() {
       final readyGroup = FlashcardGroupEntity(
         id: 2,
         name: 'Business',
-        idiomCount: 8,
+        contentCount: 8,
         createdAt: DateTime(2026),
         updatedAt: DateTime(2026),
       );
@@ -216,16 +216,16 @@ void main() {
     final db = AppDatabase(NativeDatabase.memory());
     await seedQuizIdioms(db, total: 10);
 
-    final idiomsDs = IdiomsLocalDataSourceImpl(database: db);
+    final contentDs = ContentLocalDataSourceImpl(database: db);
     final flashcardsDs = FlashcardsLocalDataSourceImpl(
       database: db,
-      idiomsLocalDataSource: idiomsDs,
+      contentLocalDataSource: contentDs,
     );
     final repository = FlashcardsRepositoryImpl(localDataSource: flashcardsDs);
 
     final group = await repository.createGroup(name: 'Quiz Ready');
     for (int id = 1; id <= 8; id++) {
-      await repository.addIdiomToGroup(groupId: group.id, idiomId: id);
+      await repository.addContentToGroup(groupId: group.id, contentId: id);
     }
 
     await tester.pumpWidget(
@@ -269,7 +269,7 @@ void main() {
       final emptyGroup = FlashcardGroupEntity(
         id: 1,
         name: 'Empty Deck',
-        idiomCount: 0,
+        contentCount: 0,
         createdAt: DateTime(2026),
         updatedAt: DateTime(2026),
       );
@@ -318,14 +318,14 @@ void main() {
       final group1 = FlashcardGroupEntity(
         id: 1,
         name: 'Business',
-        idiomCount: 4,
+        contentCount: 4,
         createdAt: DateTime(2026),
         updatedAt: DateTime(2026),
       );
       final group2 = FlashcardGroupEntity(
         id: 2,
         name: 'Travel',
-        idiomCount: 7,
+        contentCount: 7,
         createdAt: DateTime(2026),
         updatedAt: DateTime(2026),
       );
@@ -412,7 +412,7 @@ void main() {
         FlashcardGroupEntity(
           id: 1,
           name: 'Travel Idioms',
-          idiomCount: 2,
+          contentCount: 2,
           createdAt: DateTime(2026),
           updatedAt: DateTime(2026),
         ),
@@ -469,17 +469,17 @@ void main() {
       final db = AppDatabase(NativeDatabase.memory());
       await seedTestDatabase(db);
 
-      final idiomsDs = IdiomsLocalDataSourceImpl(database: db);
+      final contentDs = ContentLocalDataSourceImpl(database: db);
       final flashcardsDs = FlashcardsLocalDataSourceImpl(
         database: db,
-        idiomsLocalDataSource: idiomsDs,
+        contentLocalDataSource: contentDs,
       );
       final repository = FlashcardsRepositoryImpl(
         localDataSource: flashcardsDs,
       );
 
       final group = await repository.createGroup(name: 'Travel Idioms');
-      await repository.addIdiomToGroup(groupId: group.id, idiomId: 1);
+      await repository.addContentToGroup(groupId: group.id, contentId: 1);
 
       final router = GoRouter(
         navigatorKey: AppNavigator.key,

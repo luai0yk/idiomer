@@ -7,7 +7,7 @@ import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
-/// Abstract contract for scheduling and cancelling local idiom reminder
+/// Abstract contract for scheduling and cancelling local learning reminder
 /// notifications, enabling clean unit testing without platform channels.
 abstract interface class NotificationService {
   Stream<String?> get onNotificationTap;

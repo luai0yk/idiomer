@@ -50,8 +50,8 @@ class AppShellPage extends StatelessWidget {
           ),
           MyBottomNavigationBarItem(
             title: l10n.explore,
-            icon: const Icon(AppIcons.idioms),
-            selectedIcon: const Icon(AppIcons.idiomsFilled),
+            icon: const Icon(AppIcons.content),
+            selectedIcon: const Icon(AppIcons.contentFilled),
           ),
           MyBottomNavigationBarItem(
             title: l10n.flashcards,

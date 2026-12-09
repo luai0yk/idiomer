@@ -5,10 +5,10 @@ import 'package:idiomer/app/theme/material_theme.dart';
 import 'package:idiomer/core/constants/app_icons.dart';
 import 'package:idiomer/core/utils/helpers/ui/app_navigator.dart';
 import 'package:idiomer/features/flashcards/presentation/widgets/flashcard_group_dialog.dart';
-import 'package:idiomer/features/idioms/domain/entities/category_entity.dart';
-import 'package:idiomer/features/idioms/domain/entities/idiom_region.dart';
-import 'package:idiomer/features/idioms/domain/entities/idiom_type.dart';
-import 'package:idiomer/features/idioms/presentation/widgets/idiom_filter_sheet.dart';
+import 'package:idiomer/features/content/domain/entities/category_entity.dart';
+import 'package:idiomer/features/content/domain/entities/content_region.dart';
+import 'package:idiomer/features/content/domain/entities/content_type.dart';
+import 'package:idiomer/shared/widgets/content/content_filter_sheet.dart';
 import 'package:idiomer/shared/widgets/tiles/my_checkbox_tile.dart';
 
 void main() {
@@ -76,8 +76,8 @@ void main() {
       String? createdName;
       bool? filled;
       int? pickedCategoryId;
-      IdiomType? pickedType;
-      IdiomRegion? pickedRegion;
+      ContentType? pickedType;
+      ContentRegion? pickedRegion;
 
       await tester.pumpWidget(
         wrapWithApp(
@@ -86,13 +86,20 @@ void main() {
               onPressed: () => FlashcardGroupDialog.showCreate(
                 context: context,
                 categories: categories,
-                onCreate: (name, {fillWithIdioms = false, categoryId, type, region}) async {
-                  createdName = name;
-                  filled = fillWithIdioms;
-                  pickedCategoryId = categoryId;
-                  pickedType = type;
-                  pickedRegion = region;
-                },
+                onCreate:
+                    (
+                      name, {
+                      fillWithContent = false,
+                      categoryId,
+                      type,
+                      region,
+                    }) async {
+                      createdName = name;
+                      filled = fillWithContent;
+                      pickedCategoryId = categoryId;
+                      pickedType = type;
+                      pickedRegion = region;
+                    },
               ),
               child: const Text('Open'),
             ),
@@ -121,7 +128,7 @@ void main() {
       await tester.tap(find.text('Filters'));
       await tester.pumpAndSettle();
 
-      expect(find.byType(IdiomFilterSheet), findsOneWidget);
+      expect(find.byType(ContentFilterSheet), findsOneWidget);
       await tester.tap(find.text('Slang'));
       await tester.tap(find.text('US'));
       await tester.tap(find.text('Business'));
@@ -131,7 +138,7 @@ void main() {
       await tester.tap(find.text('Apply'));
       await tester.pumpAndSettle();
 
-      expect(find.byType(IdiomFilterSheet), findsNothing);
+      expect(find.byType(ContentFilterSheet), findsNothing);
       expect(find.text('Slang • US • Business'), findsOneWidget);
 
       await tester.tap(find.text('Create'));
@@ -140,8 +147,8 @@ void main() {
       expect(createdName, 'Business Deck');
       expect(filled, isTrue);
       expect(pickedCategoryId, 2);
-      expect(pickedType, IdiomType.slang);
-      expect(pickedRegion, IdiomRegion.us);
+      expect(pickedType, ContentType.slang);
+      expect(pickedRegion, ContentRegion.us);
     },
   );
 }

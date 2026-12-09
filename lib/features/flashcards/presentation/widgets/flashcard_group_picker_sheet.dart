@@ -6,7 +6,7 @@ import 'package:idiomer/core/utils/helpers/ui/bottom_sheet_helper.dart';
 import 'package:idiomer/features/flashcards/domain/entities/flashcard_group_entity.dart';
 import 'package:idiomer/features/flashcards/presentation/widgets/flashcard_group_card.dart';
 import 'package:idiomer/features/flashcards/presentation/widgets/flashcard_group_dialog.dart';
-import 'package:idiomer/features/idioms/domain/entities/category_entity.dart';
+import 'package:idiomer/features/content/domain/entities/category_entity.dart';
 import 'package:idiomer/shared/widgets/buttons/my_button.dart';
 import 'package:idiomer/shared/widgets/lists/selectable_list.dart';
 import 'package:idiomer/shared/widgets/misc/my_empty_state.dart';

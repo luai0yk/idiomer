@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:idiomer/app/l10n/app_locales.dart';
 import 'package:idiomer/core/services/tts/tts_service.dart';
 
-enum IdiomTapAction { details, share }
+enum ContentTapAction { details, share }
 
 enum DefaultAppTab { home, explore, flashcards }
 
@@ -11,7 +11,7 @@ class AppSettings extends Equatable {
   final ThemeMode themeMode;
   final LangCode langCode;
   final bool showTranslation;
-  final IdiomTapAction idiomTapAction;
+  final ContentTapAction contentTapAction;
   final DefaultAppTab defaultTab;
   final TtsAccent ttsAccent;
   final String? ttsVoiceName;
@@ -23,7 +23,7 @@ class AppSettings extends Equatable {
     required this.themeMode,
     required this.langCode,
     this.showTranslation = true,
-    this.idiomTapAction = IdiomTapAction.details,
+    this.contentTapAction = ContentTapAction.details,
     this.defaultTab = DefaultAppTab.home,
     this.ttsAccent = TtsAccent.us,
     this.ttsVoiceName,
@@ -37,7 +37,7 @@ class AppSettings extends Equatable {
     themeMode,
     langCode,
     showTranslation,
-    idiomTapAction,
+    contentTapAction,
     defaultTab,
     ttsAccent,
     ttsVoiceName,

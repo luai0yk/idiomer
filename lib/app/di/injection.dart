@@ -6,6 +6,17 @@ import 'package:idiomer/core/database/database_paths.dart';
 import 'package:idiomer/core/services/cash/cash_service.dart';
 import 'package:idiomer/core/services/notifications/notification_service.dart';
 import 'package:idiomer/core/services/tts/tts_service.dart';
+import 'package:idiomer/features/content/data/datasources/content_local_datasource.dart';
+import 'package:idiomer/features/content/data/repositories/content_repository_impl.dart';
+import 'package:idiomer/features/content/domain/repositories/content_repository.dart';
+import 'package:idiomer/features/content/domain/usecases/clear_all_favorites_usecase.dart';
+import 'package:idiomer/features/content/domain/usecases/toggle_favorite_usecase.dart';
+import 'package:idiomer/features/content/domain/usecases/watch_categories_usecase.dart';
+import 'package:idiomer/features/content/domain/usecases/watch_content_detail_usecase.dart';
+import 'package:idiomer/features/content/domain/usecases/watch_contents_usecase.dart';
+import 'package:idiomer/features/content/domain/usecases/watch_daily_content_usecase.dart';
+import 'package:idiomer/features/content/presentation/bloc/content_bloc.dart';
+import 'package:idiomer/features/content/presentation/cubit/content_detail_cubit.dart';
 import 'package:idiomer/features/db_setup/data/datasources/db_setup_local_datasource.dart';
 import 'package:idiomer/features/db_setup/data/datasources/db_setup_remote_datasource.dart';
 import 'package:idiomer/features/db_setup/data/repositories/db_setup_repository_impl.dart';
@@ -17,32 +28,21 @@ import 'package:idiomer/features/favorites/presentation/bloc/favorites_bloc.dart
 import 'package:idiomer/features/flashcards/data/datasources/flashcards_local_datasource.dart';
 import 'package:idiomer/features/flashcards/data/repositories/flashcards_repository_impl.dart';
 import 'package:idiomer/features/flashcards/domain/repositories/flashcards_repository.dart';
-import 'package:idiomer/features/flashcards/domain/usecases/add_idiom_to_default_group_usecase.dart';
-import 'package:idiomer/features/flashcards/domain/usecases/add_idiom_to_group_usecase.dart';
+import 'package:idiomer/features/flashcards/domain/usecases/add_content_to_default_group_usecase.dart';
+import 'package:idiomer/features/flashcards/domain/usecases/add_content_to_group_usecase.dart';
 import 'package:idiomer/features/flashcards/domain/usecases/clear_all_flashcard_groups_usecase.dart';
 import 'package:idiomer/features/flashcards/domain/usecases/create_flashcard_group_usecase.dart';
 import 'package:idiomer/features/flashcards/domain/usecases/delete_flashcard_group_usecase.dart';
 import 'package:idiomer/features/flashcards/domain/usecases/get_group_study_cards_usecase.dart';
-import 'package:idiomer/features/flashcards/domain/usecases/move_idiom_to_group_usecase.dart';
-import 'package:idiomer/features/flashcards/domain/usecases/remove_idiom_from_group_usecase.dart';
+import 'package:idiomer/features/flashcards/domain/usecases/move_content_to_group_usecase.dart';
+import 'package:idiomer/features/flashcards/domain/usecases/remove_content_from_group_usecase.dart';
 import 'package:idiomer/features/flashcards/domain/usecases/rename_flashcard_group_usecase.dart';
 import 'package:idiomer/features/flashcards/domain/usecases/watch_flashcard_group_usecase.dart';
 import 'package:idiomer/features/flashcards/domain/usecases/watch_flashcard_groups_usecase.dart';
-import 'package:idiomer/features/flashcards/domain/usecases/watch_group_idioms_usecase.dart';
-import 'package:idiomer/features/flashcards/domain/usecases/watch_groups_for_idiom_usecase.dart';
+import 'package:idiomer/features/flashcards/domain/usecases/watch_group_contents_usecase.dart';
+import 'package:idiomer/features/flashcards/domain/usecases/watch_groups_for_content_usecase.dart';
 import 'package:idiomer/features/flashcards/presentation/cubit/flashcards_cubit.dart';
 import 'package:idiomer/features/home/presentation/cubit/home_cubit.dart';
-import 'package:idiomer/features/idioms/data/datasources/idioms_local_datasource.dart';
-import 'package:idiomer/features/idioms/data/repositories/idioms_repository_impl.dart';
-import 'package:idiomer/features/idioms/domain/repositories/idioms_repository.dart';
-import 'package:idiomer/features/idioms/domain/usecases/clear_all_favorites_usecase.dart';
-import 'package:idiomer/features/idioms/domain/usecases/toggle_favorite_usecase.dart';
-import 'package:idiomer/features/idioms/domain/usecases/watch_categories_usecase.dart';
-import 'package:idiomer/features/idioms/domain/usecases/watch_idiom_detail_usecase.dart';
-import 'package:idiomer/features/idioms/domain/usecases/watch_idiom_of_the_day_usecase.dart';
-import 'package:idiomer/features/idioms/domain/usecases/watch_idioms_usecase.dart';
-import 'package:idiomer/features/idioms/presentation/bloc/idioms_bloc.dart';
-import 'package:idiomer/features/idioms/presentation/cubit/idiom_detail_cubit.dart';
 import 'package:idiomer/features/quiz/data/datasources/quiz_local_datasource.dart';
 import 'package:idiomer/features/quiz/data/repositories/quiz_repository_impl.dart';
 import 'package:idiomer/features/quiz/domain/repositories/quiz_repository.dart';
@@ -62,14 +62,14 @@ import 'package:idiomer/features/reminders/domain/repositories/reminders_reposit
 import 'package:idiomer/features/reminders/domain/usecases/get_reminder_settings_usecase.dart';
 import 'package:idiomer/features/reminders/domain/usecases/save_and_schedule_reminder_usecase.dart';
 import 'package:idiomer/features/reminders/domain/usecases/sync_reminder_notifications_usecase.dart';
-import 'package:idiomer/features/reminders/presentation/cubit/idiom_reminder_cubit.dart';
+import 'package:idiomer/features/reminders/presentation/cubit/reminder_cubit.dart';
 import 'package:idiomer/features/settings/data/datasources/settings_local_data_source.dart';
 import 'package:idiomer/features/settings/data/repositories/settings_repository_impl.dart';
 import 'package:idiomer/features/settings/domain/repositories/settings_repository.dart';
 import 'package:idiomer/features/settings/domain/usecases/get_settings_usecase.dart';
+import 'package:idiomer/features/settings/domain/usecases/update_content_tap_action_usecase.dart';
 import 'package:idiomer/features/settings/domain/usecases/update_default_tab_usecase.dart';
 import 'package:idiomer/features/settings/domain/usecases/update_flashcard_autoplay_usecase.dart';
-import 'package:idiomer/features/settings/domain/usecases/update_idiom_tap_action_usecase.dart';
 import 'package:idiomer/features/settings/domain/usecases/update_language_usecase.dart';
 import 'package:idiomer/features/settings/domain/usecases/update_show_translation_usecase.dart';
 import 'package:idiomer/features/settings/domain/usecases/update_theme_mode_usecase.dart';
@@ -91,7 +91,7 @@ Future<void> initDependencies({
   _initCore(database: database);
   _initSettings();
   _initDbSetup(dbSetupRepository: dbSetupRepository);
-  _initIdioms();
+  _initContent();
   _initFlashcards();
   _initQuiz();
   _initReminders();
@@ -147,8 +147,8 @@ void _initSettings() {
     ..registerLazySingleton<UpdateShowTranslationUseCase>(
       () => UpdateShowTranslationUseCase(sl()),
     )
-    ..registerLazySingleton<UpdateIdiomTapActionUseCase>(
-      () => UpdateIdiomTapActionUseCase(sl()),
+    ..registerLazySingleton<UpdateContentTapActionUseCase>(
+      () => UpdateContentTapActionUseCase(sl()),
     )
     ..registerLazySingleton<UpdateDefaultTabUseCase>(
       () => UpdateDefaultTabUseCase(sl()),
@@ -171,7 +171,7 @@ void _initSettings() {
         updateThemeMode: sl(),
         updateLanguage: sl(),
         updateShowTranslation: sl(),
-        updateIdiomTapAction: sl(),
+        updateContentTapAction: sl(),
         updateDefaultTab: sl(),
         updateTtsAccent: sl(),
         updateTtsVoice: sl(),
@@ -214,23 +214,25 @@ void _initDbSetup({DbSetupRepository? dbSetupRepository}) {
     );
 }
 
-void _initIdioms() {
+void _initContent() {
   sl
-    ..registerLazySingleton<IdiomsLocalDataSource>(
-      () => IdiomsLocalDataSourceImpl(database: sl()),
+    ..registerLazySingleton<ContentLocalDataSource>(
+      () => ContentLocalDataSourceImpl(database: sl()),
     )
-    ..registerLazySingleton<IdiomsRepository>(
-      () => IdiomsRepositoryImpl(localDataSource: sl()),
+    ..registerLazySingleton<ContentRepository>(
+      () => ContentRepositoryImpl(localDataSource: sl()),
     )
     ..registerLazySingleton<WatchCategoriesUseCase>(
       () => WatchCategoriesUseCase(sl()),
     )
-    ..registerLazySingleton<WatchIdiomsUseCase>(() => WatchIdiomsUseCase(sl()))
-    ..registerLazySingleton<WatchIdiomDetailUseCase>(
-      () => WatchIdiomDetailUseCase(sl()),
+    ..registerLazySingleton<WatchContentsUseCase>(
+      () => WatchContentsUseCase(sl()),
     )
-    ..registerLazySingleton<WatchIdiomOfTheDayUseCase>(
-      () => WatchIdiomOfTheDayUseCase(sl()),
+    ..registerLazySingleton<WatchContentDetailUseCase>(
+      () => WatchContentDetailUseCase(sl()),
+    )
+    ..registerLazySingleton<WatchDailyContentUseCase>(
+      () => WatchDailyContentUseCase(sl()),
     )
     ..registerLazySingleton<ToggleFavoriteUseCase>(
       () => ToggleFavoriteUseCase(sl()),
@@ -238,31 +240,31 @@ void _initIdioms() {
     ..registerLazySingleton<ClearAllFavoritesUseCase>(
       () => ClearAllFavoritesUseCase(sl()),
     )
-    ..registerFactory<IdiomsBloc>(
-      () => IdiomsBloc(
-        watchIdioms: sl(),
+    ..registerFactory<ContentBloc>(
+      () => ContentBloc(
+        watchContents: sl(),
         watchCategories: sl(),
         toggleFavorite: sl(),
       ),
     )
     ..registerFactory<FavoritesBloc>(
       () => FavoritesBloc(
-        watchIdioms: sl(),
+        watchContents: sl(),
         watchCategories: sl(),
         toggleFavorite: sl(),
         clearAllFavorites: sl(),
       ),
     )
-    ..registerFactory<IdiomDetailCubit>(
-      () => IdiomDetailCubit(
-        watchIdiomDetail: sl(),
+    ..registerFactory<ContentDetailCubit>(
+      () => ContentDetailCubit(
+        watchContentDetail: sl(),
         toggleFavorite: sl(),
-        watchGroupsForIdiom: sl(),
+        watchGroupsForContent: sl(),
         watchAllFlashcardGroups: sl(),
-        addIdiomToDefaultGroup: sl(),
-        moveIdiomToGroup: sl(),
+        addContentToDefaultGroup: sl(),
+        moveContentToGroup: sl(),
         createFlashcardGroup: sl(),
-        removeIdiomFromGroup: sl(),
+        removeContentFromGroup: sl(),
         watchCategories: sl(),
       ),
     );
@@ -273,7 +275,7 @@ void _initFlashcards() {
     ..registerLazySingleton<FlashcardsLocalDataSource>(
       () => FlashcardsLocalDataSourceImpl(
         database: sl(),
-        idiomsLocalDataSource: sl(),
+        contentLocalDataSource: sl(),
       ),
     )
     ..registerLazySingleton<FlashcardsRepository>(
@@ -285,14 +287,14 @@ void _initFlashcards() {
     ..registerLazySingleton<WatchFlashcardGroupUseCase>(
       () => WatchFlashcardGroupUseCase(sl()),
     )
-    ..registerLazySingleton<WatchGroupIdiomsUseCase>(
-      () => WatchGroupIdiomsUseCase(sl()),
+    ..registerLazySingleton<WatchGroupContentsUseCase>(
+      () => WatchGroupContentsUseCase(sl()),
     )
     ..registerLazySingleton<GetGroupStudyCardsUseCase>(
       () => GetGroupStudyCardsUseCase(sl()),
     )
-    ..registerLazySingleton<WatchGroupsForIdiomUseCase>(
-      () => WatchGroupsForIdiomUseCase(sl()),
+    ..registerLazySingleton<WatchGroupsForContentUseCase>(
+      () => WatchGroupsForContentUseCase(sl()),
     )
     ..registerLazySingleton<CreateFlashcardGroupUseCase>(
       () => CreateFlashcardGroupUseCase(sl()),
@@ -306,17 +308,17 @@ void _initFlashcards() {
     ..registerLazySingleton<ClearAllFlashcardGroupsUseCase>(
       () => ClearAllFlashcardGroupsUseCase(sl()),
     )
-    ..registerLazySingleton<AddIdiomToGroupUseCase>(
-      () => AddIdiomToGroupUseCase(sl()),
+    ..registerLazySingleton<AddContentToGroupUseCase>(
+      () => AddContentToGroupUseCase(sl()),
     )
-    ..registerLazySingleton<AddIdiomToDefaultGroupUseCase>(
-      () => AddIdiomToDefaultGroupUseCase(sl()),
+    ..registerLazySingleton<AddContentToDefaultGroupUseCase>(
+      () => AddContentToDefaultGroupUseCase(sl()),
     )
-    ..registerLazySingleton<MoveIdiomToGroupUseCase>(
-      () => MoveIdiomToGroupUseCase(sl()),
+    ..registerLazySingleton<MoveContentToGroupUseCase>(
+      () => MoveContentToGroupUseCase(sl()),
     )
-    ..registerLazySingleton<RemoveIdiomFromGroupUseCase>(
-      () => RemoveIdiomFromGroupUseCase(sl()),
+    ..registerLazySingleton<RemoveContentFromGroupUseCase>(
+      () => RemoveContentFromGroupUseCase(sl()),
     )
     ..registerFactory<FlashcardsCubit>(
       () => FlashcardsCubit(
@@ -397,8 +399,8 @@ void _initReminders() {
     ..registerLazySingleton<SyncReminderNotificationsUseCase>(
       () => SyncReminderNotificationsUseCase(sl()),
     )
-    ..registerFactory<IdiomReminderCubit>(
-      () => IdiomReminderCubit(
+    ..registerFactory<ReminderCubit>(
+      () => ReminderCubit(
         getSettings: sl(),
         saveAndSchedule: sl(),
         watchCategories: sl(),
@@ -409,7 +411,7 @@ void _initReminders() {
 void _initHome() {
   sl.registerFactory<HomeCubit>(
     () => HomeCubit(
-      watchIdiomOfTheDay: sl(),
+      watchDailyContent: sl(),
       watchQuizStats: sl(),
       watchFlashcardGroups: sl(),
       watchCategories: sl(),

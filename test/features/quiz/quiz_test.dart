@@ -4,8 +4,8 @@ import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:idiomer/core/database/app_database.dart';
-import 'package:idiomer/features/idioms/domain/entities/idiom_region.dart';
-import 'package:idiomer/features/idioms/domain/entities/idiom_type.dart';
+import 'package:idiomer/features/content/domain/entities/content_region.dart';
+import 'package:idiomer/features/content/domain/entities/content_type.dart';
 import 'package:idiomer/features/quiz/data/datasources/quiz_local_datasource.dart';
 import 'package:idiomer/features/quiz/data/repositories/quiz_repository_impl.dart';
 import 'package:idiomer/features/quiz/domain/entities/quiz_answer_submission.dart';
@@ -15,33 +15,35 @@ import 'package:idiomer/features/quiz/domain/usecases/save_quiz_attempt_usecase.
 import 'package:idiomer/features/quiz/presentation/cubit/quiz_session_cubit.dart';
 import 'package:idiomer/features/quiz/presentation/cubit/quiz_session_state.dart';
 
-import '../idioms/idioms_local_datasource_test.dart';
+import '../content/content_local_datasource_test.dart';
 
 Future<void> seedQuizIdioms(AppDatabase db, {int total = 10}) async {
   await seedTestDatabase(db);
   for (int i = 3; i <= total; i++) {
-    await db.into(db.idioms).insert(IdiomsCompanion.insert(id: Value(i)));
     await db
-        .into(db.idiomTranslations)
+        .into(db.contentEntries)
+        .insert(ContentEntriesCompanion.insert(id: Value(i)));
+    await db
+        .into(db.contentTranslations)
         .insert(
-          IdiomTranslationsCompanion.insert(
-            idiomId: i,
+          ContentTranslationsCompanion.insert(
+            contentId: i,
             languageCode: 'en',
             textValue: 'Idiom $i',
           ),
         );
     await db
-        .into(db.idiomTranslations)
+        .into(db.contentTranslations)
         .insert(
-          IdiomTranslationsCompanion.insert(
-            idiomId: i,
+          ContentTranslationsCompanion.insert(
+            contentId: i,
             languageCode: 'ar',
             textValue: 'تعبير $i',
           ),
         );
     final defId = await db
         .into(db.definitions)
-        .insert(DefinitionsCompanion.insert(idiomId: i));
+        .insert(DefinitionsCompanion.insert(contentId: i));
     await db
         .into(db.definitionTranslations)
         .insert(
@@ -85,13 +87,13 @@ void main() {
       final questions = await dataSource.generateQuiz(questionCount: 8);
 
       expect(questions.length, 8);
-      expect(questions.map((q) => q.idiomId).toSet().length, 8);
+      expect(questions.map((q) => q.contentId).toSet().length, 8);
       for (final q in questions) {
         expect(q.englishMeaning, isNotEmpty);
         expect(q.options.length, 4);
-        expect(q.options.any((o) => o.idiomId == q.correctIdiomId), isTrue);
+        expect(q.options.any((o) => o.contentId == q.correctContentId), isTrue);
         expect(q.options.every((o) => o.englishText.isNotEmpty), isTrue);
-        expect(q.options.map((o) => o.idiomId).toSet().length, 4);
+        expect(q.options.map((o) => o.contentId).toSet().length, 4);
       }
     },
   );
@@ -140,7 +142,7 @@ void main() {
 
       for (int i = 0; i < 8; i++) {
         expect(cubit.state.currentIndex, i);
-        cubit.selectOption(cubit.state.currentQuestion!.correctIdiomId);
+        cubit.selectOption(cubit.state.currentQuestion!.correctContentId);
         if (i < 7) {
           cubit.nextQuestion();
         }
@@ -198,7 +200,7 @@ void main() {
             .insert(
               FlashcardGroupItemsCompanion.insert(
                 groupId: largeGroupId,
-                idiomId: id,
+                contentId: id,
                 createdAt: Value(DateTime(2026)),
               ),
             );
@@ -210,7 +212,7 @@ void main() {
       );
       expect(largeQuestions.length, 8);
       for (final q in largeQuestions) {
-        expect(q.idiomId, inInclusiveRange(1, 10));
+        expect(q.contentId, inInclusiveRange(1, 10));
         expect(q.options.length, 4);
       }
 
@@ -230,7 +232,7 @@ void main() {
             .insert(
               FlashcardGroupItemsCompanion.insert(
                 groupId: smallGroupId,
-                idiomId: id,
+                contentId: id,
                 createdAt: Value(DateTime(2026)),
               ),
             );
@@ -274,7 +276,7 @@ void main() {
     'QuizSessionCubit repeats the exact same questions in a different order',
     () async {
       final originalQuestions = await dataSource.generateQuiz(questionCount: 8);
-      final originalIds = [for (final q in originalQuestions) q.idiomId];
+      final originalIds = [for (final q in originalQuestions) q.contentId];
 
       final cubit = QuizSessionCubit(
         generateQuiz: GenerateQuizUseCase(repository),
@@ -288,19 +290,19 @@ void main() {
       expect(cubit.state.status, QuizSessionStatus.inProgress);
       expect(cubit.state.questions.length, originalQuestions.length);
 
-      final repeatedIds = [for (final q in cubit.state.questions) q.idiomId];
+      final repeatedIds = [for (final q in cubit.state.questions) q.contentId];
       expect(repeatedIds.toSet(), originalIds.toSet());
       expect(repeatedIds, isNot(equals(originalIds)));
 
       for (final repeated in cubit.state.questions) {
         final original = originalQuestions.firstWhere(
-          (q) => q.idiomId == repeated.idiomId,
+          (q) => q.contentId == repeated.contentId,
         );
-        expect(repeated.correctIdiomId, original.correctIdiomId);
+        expect(repeated.correctContentId, original.correctContentId);
         expect(repeated.englishMeaning, original.englishMeaning);
         expect(
-          repeated.options.map((o) => o.idiomId).toSet(),
-          original.options.map((o) => o.idiomId).toSet(),
+          repeated.options.map((o) => o.contentId).toSet(),
+          original.options.map((o) => o.contentId).toSet(),
         );
       }
     },
@@ -313,12 +315,12 @@ void main() {
       final firstSubmissions = [
         for (final q in questions)
           QuizAnswerSubmission(
-            idiomId: q.idiomId,
-            selectedIdiomId: q.options
-                .firstWhere((o) => o.idiomId != q.correctIdiomId)
-                .idiomId,
-            correctIdiomId: q.correctIdiomId,
-            optionIdiomIds: [for (final o in q.options) o.idiomId],
+            contentId: q.contentId,
+            selectedContentId: q.options
+                .firstWhere((o) => o.contentId != q.correctContentId)
+                .contentId,
+            correctContentId: q.correctContentId,
+            optionContentIds: [for (final o in q.options) o.contentId],
           ),
       ];
 
@@ -336,10 +338,10 @@ void main() {
       final retrySubmissions = [
         for (final q in reversedQuestions)
           QuizAnswerSubmission(
-            idiomId: q.idiomId,
-            selectedIdiomId: q.correctIdiomId,
-            correctIdiomId: q.correctIdiomId,
-            optionIdiomIds: [for (final o in q.options) o.idiomId],
+            contentId: q.contentId,
+            selectedContentId: q.correctContentId,
+            correctContentId: q.correctContentId,
+            optionContentIds: [for (final o in q.options) o.contentId],
           ),
       ];
 
@@ -371,8 +373,8 @@ void main() {
       expect(review, isNotNull);
       expect(review!.items.length, 8);
       expect(
-        [for (final item in review.items) item.question.idiomId],
-        [for (final q in reversedQuestions) q.idiomId],
+        [for (final item in review.items) item.question.contentId],
+        [for (final q in reversedQuestions) q.contentId],
       );
       expect(review.items.every((item) => item.isCorrect), isTrue);
       expect(review.attemptLogs.length, 2);
@@ -391,32 +393,29 @@ void main() {
       // Idiom 2 in seedTestDatabase has type='slang', region='us'.
       // Tag idiom 2 with category 2 ('Business') and verify filtering targets only idiom 2.
       await db
-          .into(db.idiomCategories)
+          .into(db.contentCategories)
           .insert(
-            IdiomCategoriesCompanion.insert(idiomId: 2, categoryId: 2),
+            ContentCategoriesCompanion.insert(contentId: 2, categoryId: 2),
             mode: InsertMode.insertOrIgnore,
           );
 
       final filtered = await dataSource.generateQuiz(
         questionCount: 8,
         categoryId: 2,
-        type: IdiomType.slang,
-        region: IdiomRegion.us,
+        type: ContentType.slang,
+        region: ContentRegion.us,
       );
 
       expect(filtered.length, 1);
-      expect(filtered.single.idiomId, 2);
+      expect(filtered.single.contentId, 2);
       expect(filtered.single.options.length, 4);
-      expect(
-        filtered.single.options.any((o) => o.idiomId == 2),
-        isTrue,
-      );
+      expect(filtered.single.options.any((o) => o.contentId == 2), isTrue);
 
       final emptyFiltered = await dataSource.generateQuiz(
         questionCount: 8,
         categoryId: 2,
-        type: IdiomType.proverb,
-        region: IdiomRegion.uk,
+        type: ContentType.proverb,
+        region: ContentRegion.uk,
       );
       expect(emptyFiltered, isEmpty);
     },

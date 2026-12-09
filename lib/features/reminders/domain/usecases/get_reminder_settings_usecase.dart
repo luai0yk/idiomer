@@ -1,4 +1,4 @@
-import 'package:idiomer/features/reminders/domain/entities/idiom_reminder_settings.dart';
+import 'package:idiomer/features/reminders/domain/entities/reminder_settings.dart';
 import 'package:idiomer/features/reminders/domain/repositories/reminders_repository.dart';
 
 class GetReminderSettingsUseCase {
@@ -6,5 +6,5 @@ class GetReminderSettingsUseCase {
 
   const GetReminderSettingsUseCase(this._repository);
 
-  IdiomReminderSettings call() => _repository.getReminderSettings();
+  ReminderSettings call() => _repository.getReminderSettings();
 }

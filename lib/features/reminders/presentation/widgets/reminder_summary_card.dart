@@ -2,14 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:idiomer/core/constants/app_icons.dart';
 import 'package:idiomer/core/utils/extensions/context_extension.dart';
 import 'package:idiomer/core/utils/extensions/responsive_values.dart';
-import 'package:idiomer/features/idioms/domain/entities/category_entity.dart';
-import 'package:idiomer/features/reminders/domain/entities/idiom_reminder_settings.dart';
+import 'package:idiomer/features/content/domain/entities/category_entity.dart';
+import 'package:idiomer/features/reminders/domain/entities/reminder_settings.dart';
 import 'package:idiomer/features/reminders/presentation/utils/reminder_summary_formatter.dart';
 import 'package:idiomer/shared/widgets/cards/my_card.dart';
 import 'package:idiomer/shared/widgets/misc/my_icon.dart';
 
 class ReminderSummaryCard extends StatelessWidget {
-  final IdiomReminderSettings settings;
+  final ReminderSettings settings;
   final CategoryEntity? category;
 
   const ReminderSummaryCard({

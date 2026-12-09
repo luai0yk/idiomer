@@ -18,7 +18,7 @@ class SettingsRepositoryImpl implements SettingsRepository {
       themeMode: _localDataSource.getThemeMode(),
       langCode: _localDataSource.getLanguage(),
       showTranslation: _localDataSource.getShowTranslation(),
-      idiomTapAction: _localDataSource.getIdiomTapAction(),
+      contentTapAction: _localDataSource.getContentTapAction(),
       defaultTab: _localDataSource.getDefaultTab(),
       ttsAccent: _localDataSource.getTtsAccent(),
       ttsVoiceName: _localDataSource.getTtsVoiceName(),
@@ -44,8 +44,8 @@ class SettingsRepositoryImpl implements SettingsRepository {
   }
 
   @override
-  Future<void> saveIdiomTapAction(IdiomTapAction action) {
-    return _localDataSource.saveIdiomTapAction(action);
+  Future<void> saveContentTapAction(ContentTapAction action) {
+    return _localDataSource.saveContentTapAction(action);
   }
 
   @override

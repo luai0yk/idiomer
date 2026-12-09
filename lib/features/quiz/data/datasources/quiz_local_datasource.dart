@@ -3,8 +3,8 @@ import 'dart:math';
 
 import 'package:drift/drift.dart';
 import 'package:idiomer/core/database/app_database.dart';
-import 'package:idiomer/features/idioms/domain/entities/idiom_region.dart';
-import 'package:idiomer/features/idioms/domain/entities/idiom_type.dart';
+import 'package:idiomer/features/content/domain/entities/content_region.dart';
+import 'package:idiomer/features/content/domain/entities/content_type.dart';
 import 'package:idiomer/features/quiz/domain/entities/quiz_answer_submission.dart';
 import 'package:idiomer/features/quiz/domain/entities/quiz_attempt_entity.dart';
 import 'package:idiomer/features/quiz/domain/entities/quiz_attempt_log_entity.dart';
@@ -17,8 +17,8 @@ abstract class QuizLocalDataSource {
     int questionCount = 8,
     int? flashcardGroupId,
     int? categoryId,
-    IdiomType? type,
-    IdiomRegion? region,
+    ContentType? type,
+    ContentRegion? region,
   });
 
   Stream<QuizStatsEntity> watchQuizStats();
@@ -54,8 +54,8 @@ class QuizLocalDataSourceImpl implements QuizLocalDataSource {
     int questionCount = 8,
     int? flashcardGroupId,
     int? categoryId,
-    IdiomType? type,
-    IdiomRegion? region,
+    ContentType? type,
+    ContentRegion? region,
   }) async {
     final List<QuizOptionEntity> targetPool;
     List<QuizOptionEntity>? fullPool;
@@ -66,10 +66,13 @@ class QuizLocalDataSourceImpl implements QuizLocalDataSource {
       final groupItems = await (_db.select(
         _db.flashcardGroupItems,
       )..where((t) => t.groupId.equals(flashcardGroupId))).get();
-      final groupIdiomIds = groupItems.map((e) => e.idiomId).toSet().toList();
-      if (groupIdiomIds.length < questionCount) return const [];
+      final groupContentIds = groupItems
+          .map((e) => e.contentId)
+          .toSet()
+          .toList();
+      if (groupContentIds.length < questionCount) return const [];
 
-      targetPool = (await _loadOptionPool(idiomIds: groupIdiomIds)).pool;
+      targetPool = (await _loadOptionPool(contentIds: groupContentIds)).pool;
     } else if (hasSectionFilters) {
       targetPool = (await _loadOptionPool(
         categoryId: categoryId,
@@ -101,7 +104,7 @@ class QuizLocalDataSourceImpl implements QuizLocalDataSource {
           targetPool
               .where(
                 (candidate) =>
-                    candidate.idiomId != target.idiomId &&
+                    candidate.contentId != target.contentId &&
                     candidate.englishText != target.englishText &&
                     candidate.englishMeaning != target.englishMeaning,
               )
@@ -115,7 +118,7 @@ class QuizLocalDataSourceImpl implements QuizLocalDataSource {
             fullPool
                 .where(
                   (candidate) =>
-                      candidate.idiomId != target.idiomId &&
+                      candidate.contentId != target.contentId &&
                       candidate.englishText != target.englishText &&
                       candidate.englishMeaning != target.englishMeaning,
                 )
@@ -132,12 +135,12 @@ class QuizLocalDataSourceImpl implements QuizLocalDataSource {
 
       questions.add(
         QuizQuestionEntity(
-          idiomId: target.idiomId,
+          contentId: target.contentId,
           englishText: target.englishText,
           englishMeaning: target.englishMeaning,
           arabicText: target.arabicText,
           options: options,
-          correctIdiomId: target.idiomId,
+          correctContentId: target.contentId,
         ),
       );
     }
@@ -278,10 +281,10 @@ class QuizLocalDataSourceImpl implements QuizLocalDataSource {
               QuizAttemptAnswersCompanion.insert(
                 attemptId: id,
                 questionOrder: i,
-                idiomId: answer.idiomId,
-                selectedIdiomId: Value(answer.selectedIdiomId),
-                correctIdiomId: answer.correctIdiomId,
-                optionIdiomIds: jsonEncode(answer.optionIdiomIds),
+                contentId: answer.contentId,
+                selectedContentId: Value(answer.selectedContentId),
+                correctContentId: answer.correctContentId,
+                optionContentIds: jsonEncode(answer.optionContentIds),
               ),
             );
       }
@@ -321,21 +324,21 @@ class QuizLocalDataSourceImpl implements QuizLocalDataSource {
     final parsedOptionIdsByRow = <int, List<int>>{};
 
     for (final row in answerRows) {
-      neededIds.add(row.idiomId);
-      neededIds.add(row.correctIdiomId);
-      if (row.selectedIdiomId != null) {
-        neededIds.add(row.selectedIdiomId!);
+      neededIds.add(row.contentId);
+      neededIds.add(row.correctContentId);
+      if (row.selectedContentId != null) {
+        neededIds.add(row.selectedContentId!);
       }
-      final decoded = (jsonDecode(row.optionIdiomIds) as List<dynamic>)
+      final decoded = (jsonDecode(row.optionContentIds) as List<dynamic>)
           .map((e) => e as int)
           .toList();
       parsedOptionIdsByRow[row.id] = decoded;
       neededIds.addAll(decoded);
     }
 
-    final loaded = await _loadOptionPool(idiomIds: neededIds.toList());
+    final loaded = await _loadOptionPool(contentIds: neededIds.toList());
     final optionById = <int, QuizOptionEntity>{
-      for (final opt in loaded.pool) opt.idiomId: opt,
+      for (final opt in loaded.pool) opt.contentId: opt,
     };
 
     final items = <QuizReviewItemEntity>[];
@@ -347,18 +350,18 @@ class QuizLocalDataSourceImpl implements QuizLocalDataSource {
       ];
 
       final question = QuizQuestionEntity(
-        idiomId: row.idiomId,
-        englishText: loaded.idiomTexts[row.idiomId] ?? '',
-        englishMeaning: optionById[row.idiomId]?.englishMeaning ?? '',
-        arabicText: optionById[row.idiomId]?.arabicText ?? '',
+        contentId: row.contentId,
+        englishText: loaded.contentTexts[row.contentId] ?? '',
+        englishMeaning: optionById[row.contentId]?.englishMeaning ?? '',
+        arabicText: optionById[row.contentId]?.arabicText ?? '',
         options: options,
-        correctIdiomId: row.correctIdiomId,
+        correctContentId: row.correctContentId,
       );
 
       items.add(
         QuizReviewItemEntity(
           question: question,
-          selectedIdiomId: row.selectedIdiomId,
+          selectedContentId: row.selectedContentId,
         ),
       );
     }
@@ -413,38 +416,40 @@ class QuizLocalDataSourceImpl implements QuizLocalDataSource {
     });
   }
 
-  Future<({List<QuizOptionEntity> pool, Map<int, String> idiomTexts})>
+  Future<({List<QuizOptionEntity> pool, Map<int, String> contentTexts})>
   _loadOptionPool({
-    List<int>? idiomIds,
+    List<int>? contentIds,
     int? categoryId,
-    IdiomType? type,
-    IdiomRegion? region,
+    ContentType? type,
+    ContentRegion? region,
   }) async {
-    final itEn = _db.alias(_db.idiomTranslations, 'it_en');
-    final itAr = _db.alias(_db.idiomTranslations, 'it_ar');
+    final ctEn = _db.alias(_db.contentTranslations, 'it_en');
+    final ctAr = _db.alias(_db.contentTranslations, 'it_ar');
     final defFirst = _db.alias(_db.definitions, 'def_first');
     final dtEn = _db.alias(_db.definitionTranslations, 'dt_en');
     final dtAr = _db.alias(_db.definitionTranslations, 'dt_ar');
 
-    final query = _db.select(_db.idioms).join([
+    final query = _db.select(_db.contentEntries).join([
       if (categoryId != null)
         innerJoin(
-          _db.idiomCategories,
-          _db.idiomCategories.idiomId.equalsExp(_db.idioms.id) &
-              _db.idiomCategories.categoryId.equals(categoryId),
+          _db.contentCategories,
+          _db.contentCategories.contentId.equalsExp(_db.contentEntries.id) &
+              _db.contentCategories.categoryId.equals(categoryId),
           useColumns: false,
         ),
       innerJoin(
-        itEn,
-        itEn.idiomId.equalsExp(_db.idioms.id) & itEn.languageCode.equals('en'),
+        ctEn,
+        ctEn.contentId.equalsExp(_db.contentEntries.id) &
+            ctEn.languageCode.equals('en'),
       ),
       leftOuterJoin(
-        itAr,
-        itAr.idiomId.equalsExp(_db.idioms.id) & itAr.languageCode.equals('ar'),
+        ctAr,
+        ctAr.contentId.equalsExp(_db.contentEntries.id) &
+            ctAr.languageCode.equals('ar'),
       ),
       leftOuterJoin(
         defFirst,
-        defFirst.idiomId.equalsExp(_db.idioms.id) &
+        defFirst.contentId.equalsExp(_db.contentEntries.id) &
             defFirst.displayOrder.equals(1),
       ),
       leftOuterJoin(
@@ -459,27 +464,30 @@ class QuizLocalDataSourceImpl implements QuizLocalDataSource {
       ),
     ]);
 
-    if (idiomIds != null) {
-      if (idiomIds.isEmpty) {
-        return (pool: const <QuizOptionEntity>[], idiomTexts: <int, String>{});
+    if (contentIds != null) {
+      if (contentIds.isEmpty) {
+        return (
+          pool: const <QuizOptionEntity>[],
+          contentTexts: <int, String>{},
+        );
       }
-      query.where(_db.idioms.id.isIn(idiomIds));
+      query.where(_db.contentEntries.id.isIn(contentIds));
     }
     if (type != null) {
-      query.where(_db.idioms.type.equals(type.dbValue));
+      query.where(_db.contentEntries.type.equals(type.dbValue));
     }
     if (region != null) {
-      query.where(_db.idioms.region.equals(region.dbValue));
+      query.where(_db.contentEntries.region.equals(region.dbValue));
     }
 
     final rows = await query.get();
     final pool = <QuizOptionEntity>[];
-    final idiomTexts = <int, String>{};
+    final contentTexts = <int, String>{};
 
     for (final row in rows) {
-      final idiom = row.readTable(_db.idioms);
-      final en = row.readTable(itEn);
-      final ar = row.readTableOrNull(itAr);
+      final entry = row.readTable(_db.contentEntries);
+      final en = row.readTable(ctEn);
+      final ar = row.readTableOrNull(ctAr);
       final enDef = row.readTableOrNull(dtEn);
       final arDef = row.readTableOrNull(dtAr);
 
@@ -487,10 +495,10 @@ class QuizLocalDataSourceImpl implements QuizLocalDataSource {
       final arabicText = ar?.textValue.trim() ?? '';
       if (englishText.isEmpty) continue;
 
-      idiomTexts[idiom.id] = englishText;
+      contentTexts[entry.id] = englishText;
       pool.add(
         QuizOptionEntity(
-          idiomId: idiom.id,
+          contentId: entry.id,
           englishText: englishText,
           englishMeaning: enDef?.meaning.trim() ?? '',
           arabicText: arabicText,
@@ -499,7 +507,7 @@ class QuizLocalDataSourceImpl implements QuizLocalDataSource {
       );
     }
 
-    return (pool: pool, idiomTexts: idiomTexts);
+    return (pool: pool, contentTexts: contentTexts);
   }
 
   QuizAttemptEntity _mapAttempt(QuizAttempt row) {

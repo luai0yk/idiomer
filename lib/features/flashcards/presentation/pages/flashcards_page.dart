@@ -127,7 +127,7 @@ class FlashcardsPage extends StatelessWidget {
                 return FlashcardGroupCard(
                   group: group,
                   onTap: () {
-                    if (group.idiomCount == 0) {
+                    if (group.contentCount == 0) {
                       ToastHelper.show(
                         msg:
                             '${l10n.noGroupCardsTitle}: ${l10n.noGroupCardsSubtitle}',
@@ -139,7 +139,8 @@ class FlashcardsPage extends StatelessWidget {
                     }
                     context.push(AppRoutes.flashcardStudyPath(group.id));
                   },
-                  onTakeQuiz: group.idiomCount >= AppConstants.quizQuestionCount
+                  onTakeQuiz:
+                      group.contentCount >= AppConstants.quizQuestionCount
                       ? () => context.push(
                           AppRoutes.groupQuizSessionPath(
                             group.id,
@@ -163,16 +164,22 @@ class FlashcardsPage extends StatelessWidget {
     FlashcardGroupDialog.showCreate(
       context: context,
       categories: cubit.state.categories,
-      onCreate: (name, {fillWithIdioms = false, categoryId, type, region}) async {
-        await cubit.createGroup(
-          name,
-          fillIdiomCount: fillWithIdioms ? AppConstants.quizQuestionCount : 0,
-          fillCategoryId: fillWithIdioms ? categoryId : null,
-          fillType: fillWithIdioms ? type : null,
-          fillRegion: fillWithIdioms ? region : null,
-        );
-        ToastHelper.show(msg: l10n.groupCreated, status: ToastStatus.success);
-      },
+      onCreate:
+          (name, {fillWithContent = false, categoryId, type, region}) async {
+            await cubit.createGroup(
+              name,
+              fillContentCount: fillWithContent
+                  ? AppConstants.quizQuestionCount
+                  : 0,
+              fillCategoryId: fillWithContent ? categoryId : null,
+              fillType: fillWithContent ? type : null,
+              fillRegion: fillWithContent ? region : null,
+            );
+            ToastHelper.show(
+              msg: l10n.groupCreated,
+              status: ToastStatus.success,
+            );
+          },
     );
   }
 

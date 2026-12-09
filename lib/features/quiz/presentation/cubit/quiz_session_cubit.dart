@@ -2,8 +2,8 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:idiomer/features/idioms/domain/entities/idiom_region.dart';
-import 'package:idiomer/features/idioms/domain/entities/idiom_type.dart';
+import 'package:idiomer/features/content/domain/entities/content_region.dart';
+import 'package:idiomer/features/content/domain/entities/content_type.dart';
 import 'package:idiomer/features/quiz/domain/entities/quiz_answer_submission.dart';
 import 'package:idiomer/features/quiz/domain/entities/quiz_attempt_entity.dart';
 import 'package:idiomer/features/quiz/domain/entities/quiz_question_entity.dart';
@@ -19,8 +19,8 @@ class QuizSessionCubit extends Cubit<QuizSessionState> {
   Timer? _timer;
   int? _activeFlashcardGroupId;
   int? _activeCategoryId;
-  IdiomType? _activeType;
-  IdiomRegion? _activeRegion;
+  ContentType? _activeType;
+  ContentRegion? _activeRegion;
   List<QuizQuestionEntity>? _repeatQuestions;
   int? _retryAttemptId;
 
@@ -36,8 +36,8 @@ class QuizSessionCubit extends Cubit<QuizSessionState> {
   Future<void> startQuiz({
     int? flashcardGroupId,
     int? categoryId,
-    IdiomType? type,
-    IdiomRegion? region,
+    ContentType? type,
+    ContentRegion? region,
     List<QuizQuestionEntity>? repeatQuestions,
     int? retryAttemptId,
   }) async {
@@ -103,18 +103,18 @@ class QuizSessionCubit extends Cubit<QuizSessionState> {
     final shuffled = source
         .map(
           (q) => QuizQuestionEntity(
-            idiomId: q.idiomId,
+            contentId: q.contentId,
             englishText: q.englishText,
             englishMeaning: q.englishMeaning,
             arabicText: q.arabicText,
             options: List<QuizOptionEntity>.from(q.options)..shuffle(_random),
-            correctIdiomId: q.correctIdiomId,
+            correctContentId: q.correctContentId,
           ),
         )
         .toList();
 
     if (shuffled.length > 1) {
-      final originalIds = [for (final q in source) q.idiomId];
+      final originalIds = [for (final q in source) q.contentId];
       for (var attempt = 0; attempt < 5; attempt++) {
         shuffled.shuffle(_random);
         if (!_sameIdOrder(originalIds, shuffled)) {
@@ -134,7 +134,7 @@ class QuizSessionCubit extends Cubit<QuizSessionState> {
   bool _sameIdOrder(List<int> originalIds, List<QuizQuestionEntity> questions) {
     if (originalIds.length != questions.length) return false;
     for (var i = 0; i < originalIds.length; i++) {
-      if (originalIds[i] != questions[i].idiomId) return false;
+      if (originalIds[i] != questions[i].contentId) return false;
     }
     return true;
   }
@@ -158,7 +158,7 @@ class QuizSessionCubit extends Cubit<QuizSessionState> {
     });
   }
 
-  void selectOption(int optionIdiomId, {int? questionIndex}) {
+  void selectOption(int optionContentId, {int? questionIndex}) {
     if (state.status != QuizSessionStatus.inProgress || state.isSubmitting) {
       return;
     }
@@ -169,7 +169,7 @@ class QuizSessionCubit extends Cubit<QuizSessionState> {
     }
 
     final updated = Map<int, int>.from(state.selectedAnswers)
-      ..[targetIndex] = optionIdiomId;
+      ..[targetIndex] = optionContentId;
     emit(state.copyWith(selectedAnswers: updated));
   }
 
@@ -210,11 +210,11 @@ class QuizSessionCubit extends Cubit<QuizSessionState> {
       final submissions = <QuizAnswerSubmission>[
         for (var i = 0; i < state.questions.length; i++)
           QuizAnswerSubmission(
-            idiomId: state.questions[i].idiomId,
-            selectedIdiomId: state.selectedAnswers[i],
-            correctIdiomId: state.questions[i].correctIdiomId,
-            optionIdiomIds: state.questions[i].options
-                .map((o) => o.idiomId)
+            contentId: state.questions[i].contentId,
+            selectedContentId: state.selectedAnswers[i],
+            correctContentId: state.questions[i].correctContentId,
+            optionContentIds: state.questions[i].options
+                .map((o) => o.contentId)
                 .toList(),
           ),
       ];

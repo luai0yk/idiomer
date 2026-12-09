@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:idiomer/core/constants/app_icons.dart';
 import 'package:idiomer/core/utils/extensions/context_extension.dart';
 import 'package:idiomer/core/utils/extensions/responsive_values.dart';
-import 'package:idiomer/features/idioms/domain/entities/idiom_detail_entity.dart';
+import 'package:idiomer/features/content/domain/entities/content_detail_entity.dart';
 import 'package:idiomer/shared/widgets/buttons/my_icon_button.dart';
 import 'package:idiomer/shared/widgets/cards/my_card.dart';
 
 class FlashcardFrontCard extends StatelessWidget {
-  final IdiomDetailEntity card;
+  final ContentDetailEntity card;
   final bool isSpeaking;
   final VoidCallback? onSpeak;
 

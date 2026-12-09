@@ -1,5 +1,5 @@
-import 'package:idiomer/features/idioms/domain/entities/idiom_region.dart';
-import 'package:idiomer/features/idioms/domain/entities/idiom_type.dart';
+import 'package:idiomer/features/content/domain/entities/content_region.dart';
+import 'package:idiomer/features/content/domain/entities/content_type.dart';
 import 'package:idiomer/features/quiz/domain/entities/quiz_answer_submission.dart';
 import 'package:idiomer/features/quiz/domain/entities/quiz_attempt_entity.dart';
 import 'package:idiomer/features/quiz/domain/entities/quiz_attempt_log_entity.dart';
@@ -12,8 +12,8 @@ abstract class QuizRepository {
     int questionCount = 8,
     int? flashcardGroupId,
     int? categoryId,
-    IdiomType? type,
-    IdiomRegion? region,
+    ContentType? type,
+    ContentRegion? region,
   });
 
   Stream<QuizStatsEntity> watchQuizStats();

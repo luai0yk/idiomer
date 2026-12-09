@@ -4,18 +4,18 @@ import 'package:idiomer/app/di/injection.dart';
 import 'package:idiomer/core/constants/app_icons.dart';
 import 'package:idiomer/core/services/tts/tts_service.dart';
 import 'package:idiomer/core/utils/extensions/context_extension.dart';
-import 'package:idiomer/core/utils/extensions/responsive_size.dart';
 import 'package:idiomer/core/utils/extensions/responsive_values.dart';
 import 'package:idiomer/core/utils/helpers/settings_helper.dart';
 import 'package:idiomer/core/utils/helpers/ui/toast_helper.dart';
 import 'package:idiomer/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:idiomer/features/settings/presentation/cubit/settings_state.dart';
-import 'package:idiomer/features/settings/presentation/widgets/expandable_setting_card.dart';
-import 'package:idiomer/features/settings/presentation/widgets/setting_icon_badge.dart';
 import 'package:idiomer/features/settings/presentation/widgets/tts_speaker_picker_sheet.dart';
-import 'package:idiomer/shared/widgets/buttons/my_icon_button.dart';
+import 'package:idiomer/features/settings/presentation/widgets/tts_speech_speed_card.dart';
+import 'package:idiomer/features/settings/presentation/widgets/tts_voice_sample_card.dart';
+import 'package:idiomer/shared/widgets/cards/expandable_option_card.dart';
 import 'package:idiomer/shared/widgets/cards/my_card.dart';
 import 'package:idiomer/shared/widgets/cards/my_section_card.dart';
+import 'package:idiomer/shared/widgets/misc/icon_badge.dart';
 import 'package:idiomer/shared/widgets/misc/my_toast.dart';
 import 'package:idiomer/shared/widgets/tiles/my_list_tile.dart';
 import 'package:idiomer/shared/widgets/tiles/my_switch_tile.dart';
@@ -124,12 +124,43 @@ class _SettingsTtsSectionState extends State<SettingsTtsSection>
     }
   }
 
+  String _resolveSpeakerSubtitle(
+    BuildContext context, {
+    required String? voiceName,
+    required String? voiceLocale,
+  }) {
+    final l10n = context.l10n;
+    final matchedVoice = _voices
+        .where((v) => v.name == voiceName && v.locale == voiceLocale)
+        .firstOrNull;
+    final isOfflineSavedVoice =
+        voiceName != null && !voiceName.toLowerCase().contains('network');
+    final fallbackVoice = isOfflineSavedVoice && voiceLocale != null
+        ? TtsVoiceOption(name: voiceName, locale: voiceLocale)
+        : null;
+    return matchedVoice?.displayName ??
+        fallbackVoice?.displayName ??
+        (isOfflineSavedVoice ? voiceName : l10n.defaultOption);
+  }
+
+  void _toggleSample(BuildContext context) {
+    final l10n = context.l10n;
+    final state = context.read<SettingsCubit>().state;
+    _ttsService.speak(
+      l10n.ttsSampleSentence,
+      utteranceId: _sampleUtteranceId,
+      accent: state.ttsAccent,
+      speechRate: state.ttsSpeechRate,
+      voiceName: state.ttsVoiceName,
+      voiceLocale: state.ttsVoiceLocale,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final colorScheme = context.colorScheme;
     final extendedColors = context.extendedColors;
-    final textTheme = context.textTheme;
 
     return MySectionCard(
       title: l10n.textToSpeech,
@@ -138,24 +169,24 @@ class _SettingsTtsSectionState extends State<SettingsTtsSection>
         BlocSelector<SettingsCubit, SettingsState, TtsAccent>(
           selector: (state) => state.ttsAccent,
           builder: (context, accent) {
-            return ExpandableSettingCard<TtsAccent>(
+            return ExpandableOptionCard<TtsAccent>(
               icon: AppIcons.globe,
               iconColor: colorScheme.primary,
               title: l10n.accent,
               selectedLabel: SettingsHelper.getTtsAccentName(context, accent),
               selectedValue: accent,
               options: [
-                SettingOptionItem(
+                OptionCardItem(
                   value: TtsAccent.us,
                   label: l10n.us,
                   icon: AppIcons.globe,
                 ),
-                SettingOptionItem(
+                OptionCardItem(
                   value: TtsAccent.uk,
                   label: l10n.uk,
                   icon: AppIcons.globe,
                 ),
-                SettingOptionItem(
+                OptionCardItem(
                   value: TtsAccent.au,
                   label: l10n.au,
                   icon: AppIcons.globe,
@@ -182,41 +213,21 @@ class _SettingsTtsSectionState extends State<SettingsTtsSection>
             voiceLocale: state.ttsVoiceLocale,
           ),
           builder: (context, voiceState) {
-            final matchedVoice = _voices
-                .where(
-                  (v) =>
-                      v.name == voiceState.voiceName &&
-                      v.locale == voiceState.voiceLocale,
-                )
-                .firstOrNull;
-            final isOfflineSavedVoice =
-                voiceState.voiceName != null &&
-                !voiceState.voiceName!.toLowerCase().contains('network');
-            final fallbackVoice =
-                isOfflineSavedVoice && voiceState.voiceLocale != null
-                ? TtsVoiceOption(
-                    name: voiceState.voiceName!,
-                    locale: voiceState.voiceLocale!,
-                  )
-                : null;
-            final speakerSubtitle =
-                matchedVoice?.displayName ??
-                fallbackVoice?.displayName ??
-                (isOfflineSavedVoice
-                    ? voiceState.voiceName!
-                    : l10n.defaultOption);
-
             return MyCard.filled(
               borderRadius: context.brXl,
               padding: EdgeInsets.zero,
               child: MyListTile(
-                leading: SettingIconBadge(
+                leading: IconBadge(
                   icon: AppIcons.voice,
                   color: colorScheme.tertiary,
                 ),
                 borderRadius: context.brXl,
                 title: l10n.speaker,
-                subtitle: speakerSubtitle,
+                subtitle: _resolveSpeakerSubtitle(
+                  context,
+                  voiceName: voiceState.voiceName,
+                  voiceLocale: voiceState.voiceLocale,
+                ),
                 subtitleColor: colorScheme.primary,
                 trailingIcon: AppIcons.arrowForward(context),
                 onTap: () => _openSpeakerSheet(
@@ -233,108 +244,10 @@ class _SettingsTtsSectionState extends State<SettingsTtsSection>
         BlocSelector<SettingsCubit, SettingsState, double>(
           selector: (state) => state.ttsSpeechRate,
           builder: (context, speechRate) {
-            return MyCard.filled(
-              borderRadius: context.brXl,
-              padding: context.insetsAllM,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    children: [
-                      SettingIconBadge(
-                        icon: AppIcons.speed,
-                        color: extendedColors.warning.color,
-                      ),
-                      context.horizontalSpace(12),
-                      Expanded(
-                        child: Text(
-                          l10n.speechSpeed,
-                          style: textTheme.titleMedium?.copyWith(
-                            color: colorScheme.onSurface,
-                          ),
-                        ),
-                      ),
-                      MyCard.filled(
-                        color: colorScheme.primary.withValues(alpha: 0.12),
-                        borderRadius: context.brCircular,
-                        padding: EdgeInsets.symmetric(
-                          horizontal: context.spaceM,
-                          vertical: context.spaceXs,
-                        ),
-                        child: Text(
-                          SettingsHelper.formatSpeechRate(speechRate),
-                          style: textTheme.labelLarge?.copyWith(
-                            color: colorScheme.primary,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  context.verticalSpace(8),
-                  SliderTheme(
-                    data: SliderTheme.of(context).copyWith(
-                      trackHeight: context.setSize(10),
-                      trackShape: const RoundedRectSliderTrackShape(),
-                      thumbShape: RoundSliderThumbShape(
-                        enabledThumbRadius: context.setSize(12),
-                      ),
-                      overlayShape: RoundSliderOverlayShape(
-                        overlayRadius: context.setSize(10),
-                      ),
-                      activeTrackColor: colorScheme.primary,
-                      inactiveTrackColor: colorScheme.surfaceContainerHighest,
-                      activeTickMarkColor: colorScheme.onPrimary.withValues(
-                        alpha: 0.45,
-                      ),
-                      inactiveTickMarkColor: colorScheme.onSurfaceVariant
-                          .withValues(alpha: 0.35),
-                      thumbColor: colorScheme.primary,
-                    ),
-                    child: Slider(
-                      value: speechRate.clamp(0.25, 1.0),
-                      min: 0.25,
-                      max: 1.0,
-                      divisions: 15,
-                      onChanged: (value) => context
-                          .read<SettingsCubit>()
-                          .changeTtsSpeechRate(value),
-                    ),
-                  ),
-                  Padding(
-                    padding: context.insetsHorizontalS,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          '0.5x',
-                          style: textTheme.labelSmall?.copyWith(
-                            color: colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                        Text(
-                          '1.0x',
-                          style: textTheme.labelSmall?.copyWith(
-                            color: colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                        Text(
-                          '1.5x',
-                          style: textTheme.labelSmall?.copyWith(
-                            color: colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                        Text(
-                          '2.0x',
-                          style: textTheme.labelSmall?.copyWith(
-                            color: colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
+            return TtsSpeechSpeedCard(
+              speechRate: speechRate,
+              onChanged: (value) =>
+                  context.read<SettingsCubit>().changeTtsSpeechRate(value),
             );
           },
         ),
@@ -349,12 +262,13 @@ class _SettingsTtsSectionState extends State<SettingsTtsSection>
                 title: l10n.autoplayFlashcardAudio,
                 subtitle: l10n.autoplayFlashcardAudioSubtitle,
                 value: flashcardAutoplay,
-                secondary: SettingIconBadge(
+                secondary: IconBadge(
                   icon: AppIcons.flashcards,
                   color: extendedColors.info.color,
                 ),
-                onChanged: (value) =>
-                    context.read<SettingsCubit>().changeFlashcardAutoplay(value),
+                onChanged: (value) => context
+                    .read<SettingsCubit>()
+                    .changeFlashcardAutoplay(value),
               ),
             );
           },
@@ -363,67 +277,9 @@ class _SettingsTtsSectionState extends State<SettingsTtsSection>
         ValueListenableBuilder<String?>(
           valueListenable: _ttsService.activeUtteranceId,
           builder: (context, activeId, _) {
-            final isPlaying = activeId == _sampleUtteranceId;
-
-            void toggleSample() {
-              final state = context.read<SettingsCubit>().state;
-              _ttsService.speak(
-                l10n.ttsSampleSentence,
-                utteranceId: _sampleUtteranceId,
-                accent: state.ttsAccent,
-                speechRate: state.ttsSpeechRate,
-                voiceName: state.ttsVoiceName,
-                voiceLocale: state.ttsVoiceLocale,
-              );
-            }
-
-            return MyCard.filled(
-              borderRadius: context.brXl,
-              padding: context.insetsAllM,
-              onTap: toggleSample,
-              child: Row(
-                children: [
-                  SettingIconBadge(
-                    icon: AppIcons.volume,
-                    color: extendedColors.success.color,
-                  ),
-                  context.horizontalSpace(12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          l10n.voiceSample,
-                          style: textTheme.titleMedium?.copyWith(
-                            color: colorScheme.onSurface,
-                          ),
-                        ),
-                        context.verticalSpace(2),
-                        Text(
-                          l10n.ttsSampleSentence,
-                          textDirection: TextDirection.ltr,
-                          style: textTheme.bodySmall?.copyWith(
-                            color: colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  context.horizontalSpace(12),
-                  MyIconButton.solid(
-                    icon: isPlaying ? AppIcons.stop : AppIcons.play,
-                    backgroundColor: isPlaying
-                        ? extendedColors.danger.color
-                        : colorScheme.primary,
-                    iconColor: isPlaying
-                        ? extendedColors.danger.onColor
-                        : colorScheme.onPrimary,
-                    tooltip: isPlaying ? l10n.stop : l10n.voiceSample,
-                    autoLoading: false,
-                    onPressed: toggleSample,
-                  ),
-                ],
-              ),
+            return TtsVoiceSampleCard(
+              isPlaying: activeId == _sampleUtteranceId,
+              onToggle: () => _toggleSample(context),
             );
           },
         ),
@@ -432,7 +288,7 @@ class _SettingsTtsSectionState extends State<SettingsTtsSection>
           borderRadius: context.brXl,
           padding: EdgeInsets.zero,
           child: MyListTile(
-            leading: SettingIconBadge(
+            leading: IconBadge(
               icon: AppIcons.settings,
               color: colorScheme.secondary,
             ),

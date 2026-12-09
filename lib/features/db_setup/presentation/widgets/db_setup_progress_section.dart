@@ -3,14 +3,16 @@ import 'package:idiomer/app/l10n/app_localizations.dart';
 import 'package:idiomer/core/constants/app_durations.dart';
 import 'package:idiomer/core/constants/app_icons.dart';
 import 'package:idiomer/core/utils/extensions/context_extension.dart';
+import 'package:idiomer/core/utils/extensions/responsive_size.dart';
 import 'package:idiomer/core/utils/extensions/responsive_values.dart';
 import 'package:idiomer/features/db_setup/domain/entities/db_setup_progress.dart';
 import 'package:idiomer/features/db_setup/presentation/cubit/db_setup_state.dart';
+import 'package:idiomer/shared/widgets/cards/my_card.dart';
 import 'package:idiomer/shared/widgets/misc/my_progress_bar.dart';
 import 'package:idiomer/shared/widgets/misc/my_stepper.dart';
 
-/// Flat, cardless database setup progress section with a multi-stage stepper,
-/// stage status text, animated progress bar, and optional byte count.
+/// Clean multi-stage database setup progress section with an open horizontal
+/// stepper and a minimal status card showing stage, progress bar, and transfer size.
 class DbSetupProgressSection extends StatelessWidget {
   final DbSetupState state;
 
@@ -40,81 +42,75 @@ class DbSetupProgressSection extends StatelessWidget {
     final showByteProgress =
         state.stage == DbSetupStage.downloading && state.totalBytes > 0;
 
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: context.spaceXs),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          MyStepper(
-            activeStep: _activeStepIndex(state.stage),
-            steps: steps,
-            animationDuration: AppDurations.medium,
-          ),
-          context.verticalSpace(22),
-          Row(
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        MyStepper(
+          activeStep: _activeStepIndex(state.stage),
+          steps: steps,
+          stepRadius: context.setSize(30),
+          animationDuration: AppDurations.medium,
+        ),
+        context.verticalSpace(24),
+        MyCard.outlined(
+          color: colorScheme.surfaceContainerLow,
+          borderColor: colorScheme.outlineVariant.withValues(alpha: 0.45),
+          borderRadius: context.brXl,
+          padding: context.insetsAllL,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(
-                child: Text(
-                  _stageLabel(state.stage, l10n),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: colorScheme.onSurface,
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      _stageLabel(state.stage, l10n),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: colorScheme.onSurface,
+                      ),
+                    ),
                   ),
-                ),
+                  if (hasDeterminateProgress) ...[
+                    context.horizontalSpace(8),
+                    Text(
+                      '${(progress.clamp(0.0, 1.0) * 100).round()}%',
+                      style: textTheme.titleSmall?.copyWith(
+                        color: primary,
+                        fontWeight: FontWeight.w700,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ],
+                ],
               ),
-              if (hasDeterminateProgress) ...[
-                context.horizontalSpace(8),
-                Text(
-                  '${(progress.clamp(0.0, 1.0) * 100).round()}%',
-                  style: textTheme.titleSmall?.copyWith(
-                    color: primary,
-                    fontWeight: FontWeight.w800,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
-                ),
-              ],
-            ],
-          ),
-          context.verticalSpace(10),
-          MyProgressBar(
-            value: hasDeterminateProgress ? progress : null,
-            color: primary,
-            backgroundColor: primary.withValues(alpha: 0.14),
-          ),
-          context.verticalSpace(10),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  l10n.dbSetupOneTimeNote,
-                  textAlign: showByteProgress
-                      ? TextAlign.start
-                      : TextAlign.center,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: textTheme.labelMedium?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                  ),
-                ),
+              context.verticalSpace(12),
+              MyProgressBar(
+                value: hasDeterminateProgress ? progress : null,
+                height: context.setSize(8),
+                color: primary,
+                backgroundColor: primary.withValues(alpha: 0.12),
               ),
               if (showByteProgress) ...[
-                context.horizontalSpace(8),
+                context.verticalSpace(8),
                 Text(
                   '${_formatMegabytes(state.receivedBytes)} / ${_formatMegabytes(state.totalBytes)}',
+                  textAlign: TextAlign.end,
                   style: textTheme.labelMedium?.copyWith(
                     color: colorScheme.onSurfaceVariant,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w500,
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
               ],
             ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 

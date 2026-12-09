@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
+import 'package:idiomer/features/content/domain/entities/category_entity.dart';
 import 'package:idiomer/features/flashcards/domain/entities/flashcard_group_entity.dart';
-import 'package:idiomer/features/idioms/domain/entities/category_entity.dart';
 
 enum FlashcardsStatus { initial, loading, loaded, error }
 

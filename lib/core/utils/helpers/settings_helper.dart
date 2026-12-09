@@ -49,11 +49,11 @@ class SettingsHelper {
   static bool get showTranslation =>
       _cash.getBool(CashKeys.showTranslation, defaultValue: true);
 
-  static IdiomTapAction get idiomTapAction {
-    final stored = _cash.getString(CashKeys.idiomTapAction);
-    return IdiomTapAction.values.firstWhere(
+  static ContentTapAction get contentTapAction {
+    final stored = _cash.getString(CashKeys.contentTapAction);
+    return ContentTapAction.values.firstWhere(
       (action) => action.name == stored,
-      orElse: () => IdiomTapAction.details,
+      orElse: () => ContentTapAction.details,
     );
   }
 
@@ -112,15 +112,15 @@ class SettingsHelper {
     }
   }
 
-  static String getIdiomTapActionName(
+  static String getContentTapActionName(
     BuildContext context,
-    IdiomTapAction action,
+    ContentTapAction action,
   ) {
     final l10n = context.l10n;
     switch (action) {
-      case IdiomTapAction.details:
+      case ContentTapAction.details:
         return l10n.details;
-      case IdiomTapAction.share:
+      case ContentTapAction.share:
         return l10n.shareSheet;
     }
   }
@@ -130,7 +130,7 @@ class SettingsHelper {
       case DefaultAppTab.home:
         return AppRoutes.home;
       case DefaultAppTab.explore:
-        return AppRoutes.idioms;
+        return AppRoutes.explore;
       case DefaultAppTab.flashcards:
         return AppRoutes.flashcards;
     }
@@ -154,20 +154,22 @@ class SettingsHelper {
     return context.read<SettingsCubit>().state.showTranslation;
   }
 
-  static IdiomTapAction watchIdiomTapAction(BuildContext context) {
+  static ContentTapAction watchContentTapAction(BuildContext context) {
     if (context.findAncestorWidgetOfExactType<BlocProvider<SettingsCubit>>() ==
         null) {
-      return idiomTapAction;
+      return contentTapAction;
     }
-    return context.select((SettingsCubit cubit) => cubit.state.idiomTapAction);
+    return context.select(
+      (SettingsCubit cubit) => cubit.state.contentTapAction,
+    );
   }
 
-  static IdiomTapAction readIdiomTapAction(BuildContext context) {
+  static ContentTapAction readContentTapAction(BuildContext context) {
     if (context.findAncestorWidgetOfExactType<BlocProvider<SettingsCubit>>() ==
         null) {
-      return idiomTapAction;
+      return contentTapAction;
     }
-    return context.read<SettingsCubit>().state.idiomTapAction;
+    return context.read<SettingsCubit>().state.contentTapAction;
   }
 
   static DefaultAppTab readDefaultTab(BuildContext context) {

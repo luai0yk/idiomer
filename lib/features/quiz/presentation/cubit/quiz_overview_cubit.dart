@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:idiomer/features/idioms/domain/entities/category_entity.dart';
-import 'package:idiomer/features/idioms/domain/usecases/watch_categories_usecase.dart';
+import 'package:idiomer/features/content/domain/entities/category_entity.dart';
+import 'package:idiomer/features/content/domain/usecases/watch_categories_usecase.dart';
 import 'package:idiomer/features/quiz/domain/entities/quiz_attempt_log_entity.dart';
 import 'package:idiomer/features/quiz/domain/entities/quiz_question_entity.dart';
 import 'package:idiomer/features/quiz/domain/entities/quiz_stats_entity.dart';

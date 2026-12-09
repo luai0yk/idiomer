@@ -10,8 +10,8 @@ class DatabasePaths {
     : _directoryProvider =
           directoryProvider ?? getApplicationDocumentsDirectory;
 
-  static const String databaseFileName = 'english_idioms.db';
-  static const String archiveFileName = 'english_idioms.7z';
+  static const String databaseFileName = 'idiomer.db';
+  static const String archiveFileName = 'idiomer.7z';
 
   final Future<Directory> Function() _directoryProvider;
 

@@ -5,41 +5,41 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:idiomer/core/database/app_database.dart';
 import 'package:idiomer/core/services/cash/cash_service.dart';
 import 'package:idiomer/core/services/notifications/notification_service.dart';
-import 'package:idiomer/features/idioms/domain/entities/idiom_region.dart';
-import 'package:idiomer/features/idioms/domain/entities/idiom_type.dart';
+import 'package:idiomer/features/content/domain/entities/content_region.dart';
+import 'package:idiomer/features/content/domain/entities/content_type.dart';
 import 'package:idiomer/features/reminders/data/datasources/reminders_local_datasource.dart';
-import 'package:idiomer/features/reminders/data/models/idiom_reminder_settings_model.dart';
+import 'package:idiomer/features/reminders/data/models/reminder_settings_model.dart';
 import 'package:idiomer/features/reminders/data/repositories/reminders_repository_impl.dart';
-import 'package:idiomer/features/reminders/domain/entities/idiom_reminder_settings.dart';
+import 'package:idiomer/features/reminders/domain/entities/reminder_settings.dart';
 import 'package:idiomer/features/reminders/domain/repositories/reminders_repository.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../idioms/idioms_local_datasource_test.dart';
+import '../content/content_local_datasource_test.dart';
 
 class _MockNotificationService extends Mock implements NotificationService {}
 
 void main() {
-  group('IdiomReminderSettingsModel', () {
+  group('ReminderSettingsModel', () {
     test('serializes and deserializes all cadence variants', () {
-      const settings = IdiomReminderSettings(
+      const settings = ReminderSettings(
         isEnabled: true,
         categoryId: 2,
-        type: IdiomType.slang,
-        region: IdiomRegion.us,
+        type: ContentType.slang,
+        region: ContentRegion.us,
         cadence: ReminderCadence.weeklyThreeTimes,
         times: [ReminderTime(hour: 18, minute: 30)],
         weekdays: [DateTime.monday, DateTime.wednesday, DateTime.friday],
       );
 
-      final json = IdiomReminderSettingsModel.fromEntity(settings).toJson();
-      final decoded = IdiomReminderSettingsModel.fromJson(json).toEntity();
+      final json = ReminderSettingsModel.fromEntity(settings).toJson();
+      final decoded = ReminderSettingsModel.fromJson(json).toEntity();
 
       expect(decoded, settings);
     });
 
     test('migrates legacy string category slugs to integer IDs', () {
-      final decoded = IdiomReminderSettingsModel.fromJson({
+      final decoded = ReminderSettingsModel.fromJson({
         'isEnabled': true,
         'categoryId': 'business',
         'cadence': 'dailyOnce',
@@ -49,7 +49,7 @@ void main() {
     });
 
     test('falls back safely when stored JSON has invalid times or counts', () {
-      final decoded = IdiomReminderSettingsModel.fromJson({
+      final decoded = ReminderSettingsModel.fromJson({
         'isEnabled': true,
         'categoryId': '  ',
         'cadence': 'dailyTwice',
@@ -69,7 +69,7 @@ void main() {
   group('RemindersRepositoryImpl.buildUpcomingOccurrences', () {
     test('dailyOnce skips today when time has already passed', () {
       final now = DateTime(2026, 3, 2, 10, 0);
-      const settings = IdiomReminderSettings(
+      const settings = ReminderSettings(
         isEnabled: true,
         categoryId: 2,
         cadence: ReminderCadence.dailyOnce,
@@ -91,7 +91,7 @@ void main() {
 
     test('dailyTwice emits both times chronologically each day', () {
       final now = DateTime(2026, 3, 2, 10, 0);
-      const settings = IdiomReminderSettings(
+      const settings = ReminderSettings(
         isEnabled: true,
         categoryId: 2,
         cadence: ReminderCadence.dailyTwice,
@@ -118,7 +118,7 @@ void main() {
     test('weeklyThreeTimes schedules only on selected weekdays', () {
       // 2026-03-02 is Monday.
       final now = DateTime(2026, 3, 2, 8, 0);
-      const settings = IdiomReminderSettings(
+      const settings = ReminderSettings(
         isEnabled: true,
         categoryId: 2,
         cadence: ReminderCadence.weeklyThreeTimes,
@@ -158,9 +158,9 @@ void main() {
         database: db,
       );
       notificationService = _MockNotificationService();
-      when(() => notificationService.requestPermissions()).thenAnswer(
-        (_) async => true,
-      );
+      when(
+        () => notificationService.requestPermissions(),
+      ).thenAnswer((_) async => true);
       when(
         () => notificationService.cancelRange(
           startId: any(named: 'startId'),
@@ -190,157 +190,170 @@ void main() {
       await db.close();
     });
 
-    test('filters idioms by category, type, and region combinations', () async {
-      final businessIdioms = await localDataSource.getIdiomsForFilters(
-        categoryId: 2,
-      );
-      final dailyIdioms = await localDataSource.getIdiomsForFilters(
-        categoryId: 1,
-      );
-      final slangIdioms = await localDataSource.getIdiomsForFilters(
-        type: IdiomType.slang,
-      );
-      final ukIdioms = await localDataSource.getIdiomsForFilters(
-        region: IdiomRegion.uk,
-      );
+    test(
+      'filters contents by category, type, and region combinations',
+      () async {
+        final businessItems = await localDataSource.getContentsForFilters(
+          categoryId: 2,
+        );
+        final dailyItems = await localDataSource.getContentsForFilters(
+          categoryId: 1,
+        );
+        final slangItems = await localDataSource.getContentsForFilters(
+          type: ContentType.slang,
+        );
+        final ukItems = await localDataSource.getContentsForFilters(
+          region: ContentRegion.uk,
+        );
 
-      expect(businessIdioms.map((e) => e.englishText), ['Call it a day']);
-      expect(dailyIdioms.map((e) => e.englishText), ['Break the ice']);
-      expect(slangIdioms.map((e) => e.englishText), ['Call it a day']);
-      expect(ukIdioms, isEmpty);
-      expect(
-        dailyIdioms.first.englishMeaning,
-        'To start a friendly conversation and relieve tension.',
-      );
-    });
+        expect(businessItems.map((e) => e.englishText), ['Call it a day']);
+        expect(dailyItems.map((e) => e.englishText), ['Break the ice']);
+        expect(slangItems.map((e) => e.englishText), ['Call it a day']);
+        expect(ukItems, isEmpty);
+        expect(
+          dailyItems.first.englishMeaning,
+          'To start a friendly conversation and relieve tension.',
+        );
+      },
+    );
 
-    test('schedules notifications using type/region filter without category', () async {
-      const settings = IdiomReminderSettings(
-        isEnabled: true,
-        type: IdiomType.slang,
-        region: IdiomRegion.us,
-        cadence: ReminderCadence.dailyOnce,
-        times: [ReminderTime(hour: 9, minute: 0)],
-      );
+    test(
+      'schedules notifications using type/region filter without category',
+      () async {
+        const settings = ReminderSettings(
+          isEnabled: true,
+          type: ContentType.slang,
+          region: ContentRegion.us,
+          cadence: ReminderCadence.dailyOnce,
+          times: [ReminderTime(hour: 9, minute: 0)],
+        );
 
-      final outcome = await repository.applyReminderSettings(
-        settings,
-        showTranslation: true,
-        channelName: 'Idiom Reminders',
-        channelDescription: 'Scheduled reminders',
-        now: DateTime(2026, 3, 2, 8, 0),
-      );
-
-      expect(outcome, ReminderScheduleOutcome.scheduled);
-      expect(repository.getReminderSettings(), settings);
-      verify(
-        () => notificationService.scheduleNotification(
-          id: any(named: 'id'),
-          title: 'Call it a day',
-          body: 'ينهي العمل لهذا اليوم\nTo stop working for the rest of the day.',
-          scheduledAt: any(named: 'scheduledAt'),
+        final outcome = await repository.applyReminderSettings(
+          settings,
+          showTranslation: true,
           channelName: 'Idiom Reminders',
           channelDescription: 'Scheduled reminders',
-          payload: '2',
-        ),
-      ).called(RemindersRepositoryImpl.maxScheduledNotifications);
-    });
+          now: DateTime(2026, 3, 2, 8, 0),
+        );
 
-    test('schedules notifications only for chosen category and persists config', () async {
-      const settings = IdiomReminderSettings(
-        isEnabled: true,
-        categoryId: 1,
-        cadence: ReminderCadence.dailyOnce,
-        times: [ReminderTime(hour: 9, minute: 0)],
-      );
+        expect(outcome, ReminderScheduleOutcome.scheduled);
+        expect(repository.getReminderSettings(), settings);
+        verify(
+          () => notificationService.scheduleNotification(
+            id: any(named: 'id'),
+            title: 'Call it a day',
+            body:
+                'ينهي العمل لهذا اليوم\nTo stop working for the rest of the day.',
+            scheduledAt: any(named: 'scheduledAt'),
+            channelName: 'Idiom Reminders',
+            channelDescription: 'Scheduled reminders',
+            payload: '2',
+          ),
+        ).called(RemindersRepositoryImpl.maxScheduledNotifications);
+      },
+    );
 
-      final outcome = await repository.applyReminderSettings(
-        settings,
-        showTranslation: true,
-        channelName: 'Idiom Reminders',
-        channelDescription: 'Scheduled reminders',
-        now: DateTime(2026, 3, 2, 8, 0),
-      );
+    test(
+      'schedules notifications only for chosen category and persists config',
+      () async {
+        const settings = ReminderSettings(
+          isEnabled: true,
+          categoryId: 1,
+          cadence: ReminderCadence.dailyOnce,
+          times: [ReminderTime(hour: 9, minute: 0)],
+        );
 
-      expect(outcome, ReminderScheduleOutcome.scheduled);
-      expect(repository.getReminderSettings(), settings);
-
-      verify(
-        () => notificationService.cancelRange(
-          startId: RemindersRepositoryImpl.reminderBaseNotificationId,
-          count: RemindersRepositoryImpl.maxScheduledNotifications,
-        ),
-      ).called(1);
-
-      verify(
-        () => notificationService.scheduleNotification(
-          id: any(named: 'id'),
-          title: 'Break the ice',
-          body:
-              'يكسر الجليد\nTo start a friendly conversation and relieve tension.',
-          scheduledAt: any(named: 'scheduledAt'),
+        final outcome = await repository.applyReminderSettings(
+          settings,
+          showTranslation: true,
           channelName: 'Idiom Reminders',
           channelDescription: 'Scheduled reminders',
-          payload: '1',
-        ),
-      ).called(RemindersRepositoryImpl.maxScheduledNotifications);
-    });
+          now: DateTime(2026, 3, 2, 8, 0),
+        );
 
-    test('returns permissionDenied and does not persist when permission is denied', () async {
-      when(() => notificationService.requestPermissions()).thenAnswer(
-        (_) async => false,
-      );
+        expect(outcome, ReminderScheduleOutcome.scheduled);
+        expect(repository.getReminderSettings(), settings);
 
-      const settings = IdiomReminderSettings(
-        isEnabled: true,
-        categoryId: 1,
-        cadence: ReminderCadence.dailyOnce,
-        times: [ReminderTime(hour: 9, minute: 0)],
-      );
+        verify(
+          () => notificationService.cancelRange(
+            startId: RemindersRepositoryImpl.reminderBaseNotificationId,
+            count: RemindersRepositoryImpl.maxScheduledNotifications,
+          ),
+        ).called(1);
 
-      final outcome = await repository.applyReminderSettings(
-        settings,
-        showTranslation: true,
-        channelName: 'Idiom Reminders',
-        channelDescription: 'Scheduled reminders',
-      );
+        verify(
+          () => notificationService.scheduleNotification(
+            id: any(named: 'id'),
+            title: 'Break the ice',
+            body:
+                'يكسر الجليد\nTo start a friendly conversation and relieve tension.',
+            scheduledAt: any(named: 'scheduledAt'),
+            channelName: 'Idiom Reminders',
+            channelDescription: 'Scheduled reminders',
+            payload: '1',
+          ),
+        ).called(RemindersRepositoryImpl.maxScheduledNotifications);
+      },
+    );
 
-      expect(outcome, ReminderScheduleOutcome.permissionDenied);
-      expect(repository.getReminderSettings().isEnabled, isFalse);
-      verifyNever(
-        () => notificationService.scheduleNotification(
-          id: any(named: 'id'),
-          title: any(named: 'title'),
-          body: any(named: 'body'),
-          scheduledAt: any(named: 'scheduledAt'),
-          channelName: any(named: 'channelName'),
-          channelDescription: any(named: 'channelDescription'),
-          payload: any(named: 'payload'),
-        ),
-      );
-    });
+    test(
+      'returns permissionDenied and does not persist when permission is denied',
+      () async {
+        when(
+          () => notificationService.requestPermissions(),
+        ).thenAnswer((_) async => false);
 
-    test('disabling reminder saves disabled state and cancels pending range', () async {
-      const disabled = IdiomReminderSettings(
-        isEnabled: false,
-        categoryId: 2,
-      );
+        const settings = ReminderSettings(
+          isEnabled: true,
+          categoryId: 1,
+          cadence: ReminderCadence.dailyOnce,
+          times: [ReminderTime(hour: 9, minute: 0)],
+        );
 
-      final outcome = await repository.applyReminderSettings(
-        disabled,
-        showTranslation: true,
-        channelName: 'Idiom Reminders',
-        channelDescription: 'Scheduled reminders',
-      );
+        final outcome = await repository.applyReminderSettings(
+          settings,
+          showTranslation: true,
+          channelName: 'Idiom Reminders',
+          channelDescription: 'Scheduled reminders',
+        );
 
-      expect(outcome, ReminderScheduleOutcome.disabled);
-      expect(repository.getReminderSettings().isEnabled, isFalse);
-      verify(
-        () => notificationService.cancelRange(
-          startId: RemindersRepositoryImpl.reminderBaseNotificationId,
-          count: RemindersRepositoryImpl.maxScheduledNotifications,
-        ),
-      ).called(1);
-    });
+        expect(outcome, ReminderScheduleOutcome.permissionDenied);
+        expect(repository.getReminderSettings().isEnabled, isFalse);
+        verifyNever(
+          () => notificationService.scheduleNotification(
+            id: any(named: 'id'),
+            title: any(named: 'title'),
+            body: any(named: 'body'),
+            scheduledAt: any(named: 'scheduledAt'),
+            channelName: any(named: 'channelName'),
+            channelDescription: any(named: 'channelDescription'),
+            payload: any(named: 'payload'),
+          ),
+        );
+      },
+    );
+
+    test(
+      'disabling reminder saves disabled state and cancels pending range',
+      () async {
+        const disabled = ReminderSettings(isEnabled: false, categoryId: 2);
+
+        final outcome = await repository.applyReminderSettings(
+          disabled,
+          showTranslation: true,
+          channelName: 'Idiom Reminders',
+          channelDescription: 'Scheduled reminders',
+        );
+
+        expect(outcome, ReminderScheduleOutcome.disabled);
+        expect(repository.getReminderSettings().isEnabled, isFalse);
+        verify(
+          () => notificationService.cancelRange(
+            startId: RemindersRepositoryImpl.reminderBaseNotificationId,
+            count: RemindersRepositoryImpl.maxScheduledNotifications,
+          ),
+        ).called(1);
+      },
+    );
   });
 }

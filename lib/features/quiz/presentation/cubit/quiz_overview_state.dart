@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:idiomer/features/idioms/domain/entities/category_entity.dart';
+import 'package:idiomer/features/content/domain/entities/category_entity.dart';
 import 'package:idiomer/features/quiz/domain/entities/quiz_stats_entity.dart';
 
 enum QuizOverviewStatus { initial, loading, loaded, error }

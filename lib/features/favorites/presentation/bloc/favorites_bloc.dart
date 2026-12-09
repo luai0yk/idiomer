@@ -1,18 +1,18 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:idiomer/features/idioms/domain/usecases/clear_all_favorites_usecase.dart';
-import 'package:idiomer/features/idioms/presentation/bloc/idioms_bloc.dart';
-import 'package:idiomer/features/idioms/presentation/bloc/idioms_event.dart';
-import 'package:idiomer/features/idioms/presentation/bloc/idioms_state.dart';
+import 'package:idiomer/features/content/domain/usecases/clear_all_favorites_usecase.dart';
+import 'package:idiomer/features/content/presentation/bloc/content_bloc.dart';
+import 'package:idiomer/features/content/presentation/bloc/content_event.dart';
+import 'package:idiomer/features/content/presentation/bloc/content_state.dart';
 
-final class FavoritesClearedRequested extends IdiomsEvent {
+final class FavoritesClearedRequested extends ContentEvent {
   const FavoritesClearedRequested();
 }
 
-class FavoritesBloc extends IdiomsBloc {
+class FavoritesBloc extends ContentBloc {
   final ClearAllFavoritesUseCase _clearAllFavorites;
 
   FavoritesBloc({
-    required super.watchIdioms,
+    required super.watchContents,
     required super.watchCategories,
     required super.toggleFavorite,
     required ClearAllFavoritesUseCase clearAllFavorites,
@@ -23,7 +23,7 @@ class FavoritesBloc extends IdiomsBloc {
 
   Future<void> _onClearAllFavorites(
     FavoritesClearedRequested event,
-    Emitter<IdiomsState> emit,
+    Emitter<ContentState> emit,
   ) async {
     try {
       await _clearAllFavorites();

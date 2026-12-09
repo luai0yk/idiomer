@@ -1,5 +1,5 @@
 import 'package:drift/drift.dart';
-import 'package:idiomer/core/database/tables/idiom_tables.dart';
+import 'package:idiomer/core/database/tables/content_tables.dart';
 
 /// User-created or category-backed flashcard decks.
 class FlashcardGroups extends Table {
@@ -7,7 +7,7 @@ class FlashcardGroups extends Table {
 
   TextColumn get name => text().withLength(min: 1, max: 100).unique()();
 
-  /// Optional link to the idiom category that auto-created this group.
+  /// Optional link to the content category that auto-created this group.
   IntColumn get categoryId => integer().nullable().references(
     Categories,
     #id,
@@ -20,9 +20,9 @@ class FlashcardGroups extends Table {
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
 }
 
-/// Join table assigning idioms to flashcard groups without duplicates per group.
+/// Join table assigning content entries to flashcard groups without duplicates per group.
 @TableIndex(name: 'flashcard_group_items_group_idx', columns: {#groupId})
-@TableIndex(name: 'flashcard_group_items_idiom_idx', columns: {#idiomId})
+@TableIndex(name: 'flashcard_group_items_content_idx', columns: {#contentId})
 class FlashcardGroupItems extends Table {
   IntColumn get id => integer().autoIncrement()();
 
@@ -33,8 +33,8 @@ class FlashcardGroupItems extends Table {
     onUpdate: KeyAction.cascade,
   )();
 
-  IntColumn get idiomId => integer().references(
-    Idioms,
+  IntColumn get contentId => integer().references(
+    ContentEntries,
     #id,
     onDelete: KeyAction.cascade,
     onUpdate: KeyAction.cascade,
@@ -44,6 +44,6 @@ class FlashcardGroupItems extends Table {
 
   @override
   List<Set<Column<Object>>> get uniqueKeys => [
-    {groupId, idiomId},
+    {groupId, contentId},
   ];
 }

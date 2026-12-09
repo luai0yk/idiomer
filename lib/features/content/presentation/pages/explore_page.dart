@@ -1,0 +1,318 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:idiomer/app/l10n/app_localizations.dart';
+import 'package:idiomer/app/routes/app_routes.dart';
+import 'package:idiomer/core/constants/app_icons.dart';
+import 'package:idiomer/core/utils/extensions/context_extension.dart';
+import 'package:idiomer/core/utils/extensions/responsive_size.dart';
+import 'package:idiomer/core/utils/extensions/responsive_values.dart';
+import 'package:idiomer/features/content/domain/entities/category_entity.dart';
+import 'package:idiomer/features/content/domain/entities/content_region.dart';
+import 'package:idiomer/features/content/domain/entities/content_sort_option.dart';
+import 'package:idiomer/features/content/domain/entities/content_type.dart';
+import 'package:idiomer/features/content/presentation/bloc/content_bloc.dart';
+import 'package:idiomer/features/content/presentation/bloc/content_event.dart';
+import 'package:idiomer/features/content/presentation/bloc/content_state.dart';
+import 'package:idiomer/shared/helpers/content_tap_helper.dart';
+import 'package:idiomer/shared/widgets/appbars/explore_header.dart';
+import 'package:idiomer/shared/widgets/appbars/my_gradient_header.dart';
+import 'package:idiomer/shared/widgets/buttons/my_icon_button.dart';
+import 'package:idiomer/shared/widgets/content/content_card.dart';
+import 'package:idiomer/shared/widgets/content/content_filter_bar.dart';
+import 'package:idiomer/shared/widgets/content/content_filter_sheet.dart';
+import 'package:idiomer/shared/widgets/misc/my_empty_state.dart';
+import 'package:idiomer/shared/widgets/misc/my_loading_state.dart';
+import 'package:idiomer/shared/widgets/misc/my_progress_indicator.dart';
+
+class ExplorePage extends StatefulWidget {
+  final int? initialCategoryId;
+  final ContentType? initialType;
+  final ContentRegion? initialRegion;
+  final Object? filterTrigger;
+
+  const ExplorePage({
+    super.key,
+    this.initialCategoryId,
+    this.initialType,
+    this.initialRegion,
+    this.filterTrigger,
+  });
+
+  @override
+  State<ExplorePage> createState() => _ExplorePageState();
+}
+
+class _ExplorePageState extends State<ExplorePage> {
+  final TextEditingController _searchController = TextEditingController();
+  final ScrollController _scrollController = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController.addListener(_onScroll);
+  }
+
+  @override
+  void didUpdateWidget(covariant ExplorePage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.filterTrigger != oldWidget.filterTrigger ||
+        widget.initialCategoryId != oldWidget.initialCategoryId ||
+        widget.initialType != oldWidget.initialType ||
+        widget.initialRegion != oldWidget.initialRegion) {
+      context.read<ContentBloc>().add(
+        ContentFiltersApplied(
+          categoryId: widget.initialCategoryId,
+          type: widget.initialType,
+          region: widget.initialRegion,
+        ),
+      );
+    }
+  }
+
+  void _onScroll() {
+    if (!_scrollController.hasClients) return;
+    final position = _scrollController.position;
+    if (position.pixels >= position.maxScrollExtent - 250) {
+      context.read<ContentBloc>().add(const ContentLoadMoreRequested());
+    }
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final colorScheme = context.colorScheme;
+
+    return Scaffold(
+      backgroundColor: colorScheme.surface,
+      body: ScrollUnderHeaderColumn(
+        floatingBarHeight: ExploreSearchHeader.barHeight(context),
+        headerBuilder: (context, showBottomBorder) => ExploreFixedHeader(
+          showBottomBorder: showBottomBorder,
+          trailing: MyIconButton.ghost(
+            icon: AppIcons.settings,
+            tooltip: l10n.settings,
+            iconColor: colorScheme.primary,
+            onPressed: () => context.push(AppRoutes.settings),
+          ),
+        ),
+        body: CustomScrollView(
+          controller: _scrollController,
+          slivers: [
+            BlocSelector<
+              ContentBloc,
+              ContentState,
+              ({
+                List<CategoryEntity> categories,
+                int? selectedCategoryId,
+                ContentType? selectedType,
+                ContentRegion? selectedRegion,
+                int activeFilterCount,
+              })
+            >(
+              selector: (state) => (
+                categories: state.categories,
+                selectedCategoryId: state.selectedCategoryId,
+                selectedType: state.selectedType,
+                selectedRegion: state.selectedRegion,
+                activeFilterCount: state.activeFilterCount,
+              ),
+              builder: (context, filterState) {
+                return ExploreSearchHeader(
+                  searchController: _searchController,
+                  onSearchChanged: (value) {
+                    context.read<ContentBloc>().add(
+                      ContentSearchChanged(value),
+                    );
+                  },
+                  hasFilters: true,
+                  activeFilterCount: filterState.activeFilterCount,
+                  onOpenFilterSheet: () {
+                    ContentFilterSheet.show(
+                      context,
+                      categories: filterState.categories,
+                      selectedCategoryId: filterState.selectedCategoryId,
+                      showTypeFilter: true,
+                      selectedType: filterState.selectedType,
+                      showRegionFilter: true,
+                      selectedRegion: filterState.selectedRegion,
+                      onApply: (categoryId, type, region) {
+                        context.read<ContentBloc>().add(
+                          ContentFiltersApplied(
+                            categoryId: categoryId,
+                            type: type,
+                            region: region,
+                          ),
+                        );
+                      },
+                    );
+                  },
+                );
+              },
+            ),
+            BlocSelector<
+              ContentBloc,
+              ContentState,
+              ({
+                ContentSortOption sortOption,
+                ContentType? selectedType,
+                ContentRegion? selectedRegion,
+                String? selectedCategoryName,
+              })
+            >(
+              selector: (state) {
+                final isArabic =
+                    Directionality.of(context) == TextDirection.rtl;
+                final categoryName = state.categories
+                    .where((c) => c.id == state.selectedCategoryId)
+                    .firstOrNull
+                    ?.localizedName(isArabic: isArabic);
+                return (
+                  sortOption: state.sortOption,
+                  selectedType: state.selectedType,
+                  selectedRegion: state.selectedRegion,
+                  selectedCategoryName: categoryName,
+                );
+              },
+              builder: (context, filterBarState) {
+                return SliverToBoxAdapter(
+                  child: ContentFilterBar(
+                    sortOption: filterBarState.sortOption,
+                    selectedType: filterBarState.selectedType,
+                    selectedRegion: filterBarState.selectedRegion,
+                    selectedCategoryName: filterBarState.selectedCategoryName,
+                    onSortSelected: (nextSort) {
+                      context.read<ContentBloc>().add(
+                        ContentSortChanged(nextSort),
+                      );
+                    },
+                    onClearType: () {
+                      context.read<ContentBloc>().add(
+                        const ContentTypeSelected(null),
+                      );
+                    },
+                    onClearRegion: () {
+                      context.read<ContentBloc>().add(
+                        const ContentRegionSelected(null),
+                      );
+                    },
+                    onClearCategory: () {
+                      context.read<ContentBloc>().add(
+                        const ContentCategorySelected(null, toggle: false),
+                      );
+                    },
+                  ),
+                );
+              },
+            ),
+            BlocBuilder<ContentBloc, ContentState>(
+              builder: (context, state) =>
+                  _buildBodySliver(context, state, l10n),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBodySliver(
+    BuildContext context,
+    ContentState state,
+    AppLocalizations l10n,
+  ) {
+    if (state.status == ContentStatus.initial ||
+        state.status == ContentStatus.loading) {
+      return SliverFillRemaining(
+        hasScrollBody: false,
+        child: Center(child: MyLoadingState(label: l10n.loadingContent)),
+      );
+    }
+
+    if (state.status == ContentStatus.error) {
+      return SliverFillRemaining(
+        hasScrollBody: false,
+        child: Center(
+          child: MyEmptyState(
+            icon: AppIcons.error,
+            title: l10n.somethingWentWrong,
+            subtitle: l10n.loadErrorSubtitle,
+            actionText: l10n.retry,
+            onAction: () {
+              context.read<ContentBloc>().add(const ContentRetryRequested());
+            },
+          ),
+        ),
+      );
+    }
+
+    if (state.contents.isEmpty) {
+      if (state.hasActiveFilters) {
+        return SliverFillRemaining(
+          hasScrollBody: false,
+          child: Center(
+            child: MyEmptyState(
+              icon: AppIcons.searchOff,
+              title: l10n.noResultsFound,
+              subtitle: l10n.tryAdjustingSearch,
+              actionText: l10n.clear,
+              onAction: () {
+                _searchController.clear();
+                context.read<ContentBloc>().add(const ContentFiltersCleared());
+              },
+            ),
+          ),
+        );
+      }
+
+      return SliverFillRemaining(
+        hasScrollBody: false,
+        child: Center(
+          child: MyEmptyState(
+            icon: AppIcons.content,
+            title: l10n.noEntriesYet,
+            subtitle: l10n.noEntriesSubtitle,
+          ),
+        ),
+      );
+    }
+
+    final itemCount = state.contents.length + (state.isLoadingMore ? 1 : 0);
+
+    return SliverPadding(
+      padding: EdgeInsets.fromLTRB(
+        context.spaceM,
+        context.spaceXs,
+        context.spaceM,
+        context.setSize(100),
+      ),
+      sliver: SliverList.separated(
+        itemCount: itemCount,
+        separatorBuilder: (_, _) => context.verticalSpace(10),
+        itemBuilder: (context, index) {
+          if (index >= state.contents.length) {
+            return Padding(
+              padding: context.insetsVerticalM,
+              child: const Center(child: MyProgressIndicator()),
+            );
+          }
+
+          final content = state.contents[index];
+          return ContentCard(
+            content: content,
+            onTap: () => ContentTapHelper.handleContentTap(
+              context,
+              contentId: content.id,
+            ),
+          );
+        },
+      ),
+    );
+  }
+}

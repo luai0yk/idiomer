@@ -20,11 +20,11 @@ import 'package:idiomer/features/flashcards/presentation/pages/flashcards_page.d
 import 'package:idiomer/features/flashcards/presentation/widgets/flashcard_back_card.dart';
 import 'package:idiomer/features/flashcards/presentation/widgets/flashcard_front_card.dart';
 import 'package:idiomer/features/home/presentation/pages/home_page.dart';
-import 'package:idiomer/features/idioms/presentation/pages/idiom_detail_page.dart';
-import 'package:idiomer/features/idioms/presentation/pages/idioms_page.dart';
-import 'package:idiomer/features/idioms/presentation/widgets/idiom_filter_sheet.dart';
-import 'package:idiomer/features/idioms/presentation/widgets/idiom_share_card.dart';
-import 'package:idiomer/features/idioms/presentation/widgets/idiom_share_sheet.dart';
+import 'package:idiomer/features/content/presentation/pages/content_detail_page.dart';
+import 'package:idiomer/features/content/presentation/pages/explore_page.dart';
+import 'package:idiomer/shared/widgets/content/content_filter_sheet.dart';
+import 'package:idiomer/shared/widgets/content/content_share_card.dart';
+import 'package:idiomer/shared/widgets/content/content_share_sheet.dart';
 import 'package:idiomer/features/quiz/presentation/pages/quiz_overview_page.dart';
 import 'package:idiomer/features/quiz/presentation/pages/quiz_review_page.dart';
 import 'package:idiomer/features/quiz/presentation/pages/quiz_session_page.dart';
@@ -347,10 +347,10 @@ void main() {
       // Switch to Explore tab and verify settings button + filter button inside search field.
       await tester.tap(find.text('Explore'));
       await tester.pumpAndSettle();
-      expect(find.byType(IdiomsPage), findsOneWidget);
+      expect(find.byType(ExplorePage), findsOneWidget);
       expect(
         find.descendant(
-          of: find.byType(IdiomsPage),
+          of: find.byType(ExplorePage),
           matching: find.byIcon(AppIcons.settings),
         ),
         findsOneWidget,
@@ -360,7 +360,7 @@ void main() {
 
       await tester.tap(find.byIcon(AppIcons.filter));
       await tester.pumpAndSettle();
-      expect(find.byType(IdiomFilterSheet), findsOneWidget);
+      expect(find.byType(ContentFilterSheet), findsOneWidget);
       expect(find.text('Filter'), findsOneWidget);
       await tester.tap(find.text('Business'));
       await tester.pump();
@@ -389,7 +389,7 @@ void main() {
       // Open Idiom Details, toggle favorite, save to flashcard group, and open share sheet.
       await tester.tap(find.text('Break the ice'));
       await tester.pumpAndSettle();
-      expect(find.byType(IdiomDetailPage), findsOneWidget);
+      expect(find.byType(ContentDetailPage), findsOneWidget);
 
       await tester.tap(find.byIcon(AppIcons.favorite));
       await tester.pumpAndSettle();
@@ -406,18 +406,18 @@ void main() {
 
       await tester.tap(find.byIcon(AppIcons.share));
       await tester.pumpAndSettle();
-      expect(find.byType(IdiomShareSheet), findsOneWidget);
-      expect(find.byType(IdiomShareCard), findsOneWidget);
+      expect(find.byType(ContentShareSheet), findsOneWidget);
+      expect(find.byType(ContentShareCard), findsOneWidget);
       expect(
         find.descendant(
-          of: find.byType(IdiomShareCard),
+          of: find.byType(ContentShareCard),
           matching: find.byIcon(AppIcons.quoteUp),
         ),
         findsOneWidget,
       );
       expect(
         find.descendant(
-          of: find.byType(IdiomShareCard),
+          of: find.byType(ContentShareCard),
           matching: find.byIcon(AppIcons.quoteDown),
         ),
         findsOneWidget,
@@ -434,7 +434,7 @@ void main() {
 
       await tester.tap(
         find.byIcon(
-          AppIcons.arrowBack(tester.element(find.byType(IdiomDetailPage))),
+          AppIcons.arrowBack(tester.element(find.byType(ContentDetailPage))),
         ),
       );
       await tester.pumpAndSettle();
@@ -540,7 +540,7 @@ void main() {
       await tester.fling(find.byType(PageView), const Offset(-400, 0), 1000);
       await tester.pumpAndSettle();
       expect(currentNavIndex(), 1);
-      expect(find.byType(IdiomsPage), findsOneWidget);
+      expect(find.byType(ExplorePage), findsOneWidget);
 
       // Swipe Explore -> Flashcards
       await tester.fling(find.byType(PageView), const Offset(-400, 0), 1000);

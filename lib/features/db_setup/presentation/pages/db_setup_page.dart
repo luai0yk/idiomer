@@ -37,76 +37,104 @@ class _DbSetupPageState extends State<DbSetupPage> {
   @override
   Widget build(BuildContext context) {
     final colorScheme = context.colorScheme;
+    final textTheme = context.textTheme;
     final l10n = context.l10n;
     final surface = colorScheme.surface;
+    final primary = colorScheme.primary;
+    final tertiary = colorScheme.tertiary;
 
     return Scaffold(
       backgroundColor: surface,
-      body: Stack(
-        children: [
-          SafeArea(
-            child: BlocConsumer<DbSetupCubit, DbSetupState>(
-              listenWhen: (prev, curr) =>
-                  prev.stage != curr.stage && curr.stage == DbSetupStage.ready,
-              listener: (context, state) {
-                final defaultTab = SettingsHelper.readDefaultTab(context);
-                context.go(SettingsHelper.routeForDefaultTab(defaultTab));
-              },
-              builder: (context, state) {
-                return LayoutBuilder(
-                  builder: (context, constraints) {
-                    final verticalPadding = context.insetsAllL.vertical;
-                    return SingleChildScrollView(
-                      padding: context.insetsAllL,
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          minHeight: (constraints.maxHeight - verticalPadding)
-                              .clamp(0.0, double.infinity),
-                        ),
-                        child: Center(
-                          child: ConstrainedBox(
-                            constraints: BoxConstraints(
-                              maxWidth: context.setSize(460),
-                            ),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                const DbSetupHeroCard(),
-                                context.verticalSpace(24),
-                                ConstrainedBox(
-                                  constraints: BoxConstraints(
-                                    minHeight: context.setSize(240),
-                                  ),
-                                  child: Align(
-                                    alignment: Alignment.topCenter,
-                                    child: MyAnimatedFadeSwitcher(
-                                      duration: AppDurations.fast,
-                                      child: state.stage == DbSetupStage.error
-                                          ? _buildErrorState(
-                                              context,
-                                              state,
-                                              l10n,
-                                            )
-                                          : DbSetupProgressSection(
-                                              key: const ValueKey('progress'),
-                                              state: state,
-                                            ),
-                                    ),
+      body: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            stops: const [0.0, 0.42, 1.0],
+            colors: [
+              Color.alphaBlend(primary.withValues(alpha: 0.11), surface),
+              Color.alphaBlend(tertiary.withValues(alpha: 0.04), surface),
+              surface,
+            ],
+          ),
+        ),
+        child: SafeArea(
+          child: BlocConsumer<DbSetupCubit, DbSetupState>(
+            listenWhen: (prev, curr) =>
+                prev.stage != curr.stage && curr.stage == DbSetupStage.ready,
+            listener: (context, state) {
+              final defaultTab = SettingsHelper.readDefaultTab(context);
+              context.go(SettingsHelper.routeForDefaultTab(defaultTab));
+            },
+            builder: (context, state) {
+              return LayoutBuilder(
+                builder: (context, constraints) {
+                  final pagePadding = EdgeInsets.symmetric(
+                    horizontal: context.spaceXl,
+                    vertical: context.spaceL,
+                  );
+                  return SingleChildScrollView(
+                    padding: pagePadding,
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minHeight:
+                            (constraints.maxHeight - pagePadding.vertical)
+                                .clamp(0.0, double.infinity),
+                      ),
+                      child: Center(
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxWidth: context.setSize(420),
+                          ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              const DbSetupHeroCard(),
+                              context.verticalSpace(32),
+                              ConstrainedBox(
+                                constraints: BoxConstraints(
+                                  minHeight: context.setSize(220),
+                                ),
+                                child: Align(
+                                  alignment: Alignment.topCenter,
+                                  child: MyAnimatedFadeSwitcher(
+                                    duration: AppDurations.fast,
+                                    child: state.stage == DbSetupStage.error
+                                        ? _buildErrorState(context, state, l10n)
+                                        : DbSetupProgressSection(
+                                            key: const ValueKey('progress'),
+                                            state: state,
+                                          ),
                                   ),
                                 ),
-                              ],
-                            ),
+                              ),
+                              context.verticalSpace(24),
+                              AnimatedOpacity(
+                                opacity: state.stage == DbSetupStage.error
+                                    ? 0.0
+                                    : 1.0,
+                                duration: AppDurations.fast,
+                                child: Text(
+                                  l10n.dbSetupOneTimeNote,
+                                  textAlign: TextAlign.center,
+                                  style: textTheme.bodySmall?.copyWith(
+                                    color: colorScheme.onSurfaceVariant
+                                        .withValues(alpha: 0.78),
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ),
-                    );
-                  },
-                );
-              },
-            ),
+                    ),
+                  );
+                },
+              );
+            },
           ),
-        ],
+        ),
       ),
     );
   }

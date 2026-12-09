@@ -1,28 +1,28 @@
+import 'package:idiomer/features/content/domain/entities/content_detail_entity.dart';
+import 'package:idiomer/features/content/domain/entities/content_entity.dart';
+import 'package:idiomer/features/content/domain/entities/content_region.dart';
+import 'package:idiomer/features/content/domain/entities/content_type.dart';
 import 'package:idiomer/features/flashcards/domain/entities/flashcard_assignment_result.dart';
 import 'package:idiomer/features/flashcards/domain/entities/flashcard_group_entity.dart';
-import 'package:idiomer/features/idioms/domain/entities/idiom_detail_entity.dart';
-import 'package:idiomer/features/idioms/domain/entities/idiom_entity.dart';
-import 'package:idiomer/features/idioms/domain/entities/idiom_region.dart';
-import 'package:idiomer/features/idioms/domain/entities/idiom_type.dart';
 
 abstract class FlashcardsRepository {
   Stream<List<FlashcardGroupEntity>> watchGroups();
 
   Stream<FlashcardGroupEntity?> watchGroup(int groupId);
 
-  Stream<List<IdiomEntity>> watchGroupIdioms(int groupId);
+  Stream<List<ContentEntity>> watchGroupContents(int groupId);
 
-  Future<List<IdiomDetailEntity>> getGroupStudyCards(int groupId);
+  Future<List<ContentDetailEntity>> getGroupStudyCards(int groupId);
 
-  Stream<List<FlashcardGroupEntity>> watchGroupsForIdiom(int idiomId);
+  Stream<List<FlashcardGroupEntity>> watchGroupsForContent(int contentId);
 
   Future<FlashcardGroupEntity> createGroup({
     required String name,
     int? categoryId,
-    int fillIdiomCount = 0,
+    int fillContentCount = 0,
     int? fillCategoryId,
-    IdiomType? fillType,
-    IdiomRegion? fillRegion,
+    ContentType? fillType,
+    ContentRegion? fillRegion,
   });
 
   Future<void> renameGroup({required int groupId, required String newName});
@@ -31,22 +31,25 @@ abstract class FlashcardsRepository {
 
   Future<void> clearAllGroups();
 
-  Future<bool> addIdiomToGroup({required int groupId, required int idiomId});
+  Future<bool> addContentToGroup({
+    required int groupId,
+    required int contentId,
+  });
 
-  Future<FlashcardAssignmentResult> addIdiomToDefaultCategoryGroup({
-    required int idiomId,
+  Future<FlashcardAssignmentResult> addContentToDefaultCategoryGroup({
+    required int contentId,
     required String groupName,
     int? categoryId,
   });
 
-  Future<void> moveIdiomToGroup({
-    required int idiomId,
+  Future<void> moveContentToGroup({
+    required int contentId,
     required int fromGroupId,
     required int toGroupId,
   });
 
-  Future<void> removeIdiomFromGroup({
+  Future<void> removeContentFromGroup({
     required int groupId,
-    required int idiomId,
+    required int contentId,
   });
 }

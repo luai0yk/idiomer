@@ -1,14 +1,14 @@
 import 'package:equatable/equatable.dart';
+import 'package:idiomer/features/content/domain/entities/category_entity.dart';
+import 'package:idiomer/features/content/domain/entities/content_detail_entity.dart';
 import 'package:idiomer/features/flashcards/domain/entities/flashcard_group_entity.dart';
-import 'package:idiomer/features/idioms/domain/entities/category_entity.dart';
-import 'package:idiomer/features/idioms/domain/entities/idiom_detail_entity.dart';
 import 'package:idiomer/features/quiz/domain/entities/quiz_stats_entity.dart';
 
 enum HomeStatus { initial, loading, loaded, error }
 
 class HomeState extends Equatable {
   final HomeStatus status;
-  final IdiomDetailEntity? idiomOfTheDay;
+  final ContentDetailEntity? dailyContent;
   final QuizStatsEntity quizStats;
   final List<FlashcardGroupEntity> flashcardGroups;
   final List<CategoryEntity> categories;
@@ -16,7 +16,7 @@ class HomeState extends Equatable {
 
   const HomeState({
     this.status = HomeStatus.initial,
-    this.idiomOfTheDay,
+    this.dailyContent,
     this.quizStats = const QuizStatsEntity(),
     this.flashcardGroups = const [],
     this.categories = const [],
@@ -24,13 +24,13 @@ class HomeState extends Equatable {
   });
 
   List<FlashcardGroupEntity> get studyableFlashcardGroups =>
-      flashcardGroups.where((g) => g.idiomCount > 0).toList();
+      flashcardGroups.where((g) => g.contentCount > 0).toList();
 
   static const Object _unset = Object();
 
   HomeState copyWith({
     HomeStatus? status,
-    Object? idiomOfTheDay = _unset,
+    Object? dailyContent = _unset,
     QuizStatsEntity? quizStats,
     List<FlashcardGroupEntity>? flashcardGroups,
     List<CategoryEntity>? categories,
@@ -38,9 +38,9 @@ class HomeState extends Equatable {
   }) {
     return HomeState(
       status: status ?? this.status,
-      idiomOfTheDay: idiomOfTheDay == _unset
-          ? this.idiomOfTheDay
-          : idiomOfTheDay as IdiomDetailEntity?,
+      dailyContent: dailyContent == _unset
+          ? this.dailyContent
+          : dailyContent as ContentDetailEntity?,
       quizStats: quizStats ?? this.quizStats,
       flashcardGroups: flashcardGroups ?? this.flashcardGroups,
       categories: categories ?? this.categories,
@@ -53,7 +53,7 @@ class HomeState extends Equatable {
   @override
   List<Object?> get props => [
     status,
-    idiomOfTheDay,
+    dailyContent,
     quizStats,
     flashcardGroups,
     categories,

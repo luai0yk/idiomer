@@ -11,17 +11,17 @@ import 'package:idiomer/core/services/tts/tts_service.dart';
 import 'package:idiomer/core/utils/extensions/responsive_size.dart';
 import 'package:idiomer/core/utils/helpers/settings_helper.dart';
 import 'package:idiomer/core/utils/helpers/ui/app_navigator.dart';
-import 'package:idiomer/features/idioms/domain/entities/idiom_detail_entity.dart';
-import 'package:idiomer/features/idioms/domain/entities/idiom_entity.dart';
-import 'package:idiomer/features/idioms/presentation/utils/idiom_tap_helper.dart';
-import 'package:idiomer/features/idioms/presentation/widgets/idiom_card.dart';
-import 'package:idiomer/features/idioms/presentation/widgets/idiom_share_sheet.dart';
+import 'package:idiomer/features/content/domain/entities/content_detail_entity.dart';
+import 'package:idiomer/features/content/domain/entities/content_entity.dart';
 import 'package:idiomer/features/settings/domain/entities/app_settings.dart';
 import 'package:idiomer/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:idiomer/features/settings/presentation/pages/settings_page.dart';
 import 'package:idiomer/features/settings/presentation/widgets/tts_speaker_picker_sheet.dart';
+import 'package:idiomer/shared/helpers/content_tap_helper.dart';
 import 'package:idiomer/shared/widgets/appbars/my_gradient_header.dart';
 import 'package:idiomer/shared/widgets/cards/my_card.dart';
+import 'package:idiomer/shared/widgets/content/content_card.dart';
+import 'package:idiomer/shared/widgets/content/content_share_sheet.dart';
 import 'package:idiomer/shared/widgets/sheets/my_bottom_sheet.dart';
 import 'package:idiomer/shared/widgets/tiles/my_expansion_tile.dart';
 import 'package:idiomer/shared/widgets/tiles/my_switch_tile.dart';
@@ -145,7 +145,7 @@ void main() {
       await tester.ensureVisible(find.text('Share Sheet'));
       await tester.tap(find.text('Share Sheet'));
       await tester.pumpAndSettle();
-      expect(cubit.state.idiomTapAction, IdiomTapAction.share);
+      expect(cubit.state.contentTapAction, ContentTapAction.share);
 
       // Toggle Show Translation switch.
       await tester.ensureVisible(find.text('Show Translation'));
@@ -296,48 +296,49 @@ void main() {
     },
   );
 
-  testWidgets('IdiomCard hides DB translation when showTranslation is false', (
-    tester,
-  ) async {
-    final cubit = sl<SettingsCubit>();
-    addTearDown(cubit.close);
-
-    const idiom = IdiomEntity(
-      id: 1,
-      englishText: 'Break the ice',
-      arabicText: 'يكسر الجليد',
-    );
-
-    await tester.pumpWidget(
-      wrapWithApp(
-        cubit: cubit,
-        child: Scaffold(
-          body: IdiomCard(idiom: idiom, onTap: () {}),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('يكسر الجليد'), findsOneWidget);
-
-    await cubit.changeShowTranslation(false);
-    await tester.pumpAndSettle();
-    expect(find.text('يكسر الجليد'), findsNothing);
-    expect(find.text('Break the ice'), findsOneWidget);
-  });
-
   testWidgets(
-    'IdiomTapHelper opens IdiomShareSheet when idiomTapAction is share',
+    'ContentCard hides DB translation when showTranslation is false',
     (tester) async {
       final cubit = sl<SettingsCubit>();
       addTearDown(cubit.close);
-      await cubit.changeIdiomTapAction(IdiomTapAction.share);
 
-      const detail = IdiomDetailEntity(
+      const content = ContentEntity(
+        id: 1,
+        englishText: 'Break the ice',
+        arabicText: 'يكسر الجليد',
+      );
+
+      await tester.pumpWidget(
+        wrapWithApp(
+          cubit: cubit,
+          child: Scaffold(
+            body: ContentCard(content: content, onTap: () {}),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('يكسر الجليد'), findsOneWidget);
+
+      await cubit.changeShowTranslation(false);
+      await tester.pumpAndSettle();
+      expect(find.text('يكسر الجليد'), findsNothing);
+      expect(find.text('Break the ice'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'ContentTapHelper opens ContentShareSheet when contentTapAction is share',
+    (tester) async {
+      final cubit = sl<SettingsCubit>();
+      addTearDown(cubit.close);
+      await cubit.changeContentTapAction(ContentTapAction.share);
+
+      const detail = ContentDetailEntity(
         id: 1,
         englishText: 'Break the ice',
         arabicText: 'يكسر الجليد',
         definitions: [
-          IdiomDefinitionEntity(
+          ContentDefinitionEntity(
             id: 1,
             displayOrder: 1,
             englishMeaning: 'To initiate conversation.',
@@ -355,9 +356,9 @@ void main() {
           child: Builder(
             builder: (context) => Scaffold(
               body: GestureDetector(
-                onTap: () => IdiomTapHelper.handleIdiomTap(
+                onTap: () => ContentTapHelper.handleContentTap(
                   context,
-                  idiomId: detail.id,
+                  contentId: detail.id,
                   detail: detail,
                 ),
                 child: const Text('Open Idiom'),
@@ -370,7 +371,7 @@ void main() {
       await tester.tap(find.text('Open Idiom'));
       await tester.pumpAndSettle();
 
-      expect(find.byType(IdiomShareSheet), findsOneWidget);
+      expect(find.byType(ContentShareSheet), findsOneWidget);
     },
   );
 
@@ -379,9 +380,21 @@ void main() {
     (tester) async {
       when(() => mockFlutterTts.getVoices).thenAnswer(
         (_) async => [
-          {'name': 'en-us-x-sfg-local', 'locale': 'en-US', 'network_required': '0'},
-          {'name': 'en-us-x-tpf-network', 'locale': 'en-US', 'network_required': '1'},
-          {'name': 'en-us-x-custom', 'locale': 'en-US', 'network_required': '1'},
+          {
+            'name': 'en-us-x-sfg-local',
+            'locale': 'en-US',
+            'network_required': '0',
+          },
+          {
+            'name': 'en-us-x-tpf-network',
+            'locale': 'en-US',
+            'network_required': '1',
+          },
+          {
+            'name': 'en-us-x-custom',
+            'locale': 'en-US',
+            'network_required': '1',
+          },
         ],
       );
 

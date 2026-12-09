@@ -1,0 +1,131 @@
+import 'package:equatable/equatable.dart';
+import 'package:idiomer/features/content/domain/entities/category_entity.dart';
+import 'package:idiomer/features/content/domain/entities/content_region.dart';
+import 'package:idiomer/features/content/domain/entities/content_type.dart';
+import 'package:idiomer/features/reminders/domain/entities/reminder_settings.dart';
+
+enum ReminderStatus { loading, ready, saving }
+
+enum ReminderFeedback {
+  saved,
+  disabled,
+  filtersRequired,
+  weekdaysRequired,
+  duplicateTimes,
+  permissionDenied,
+  noMatchingItems,
+  saveError,
+}
+
+const Object _sentinel = Object();
+
+class ReminderState extends Equatable {
+  final ReminderStatus status;
+  final List<CategoryEntity> categories;
+  final bool isEnabled;
+  final int? categoryId;
+  final ContentType? type;
+  final ContentRegion? region;
+  final ReminderCadence cadence;
+  final List<ReminderTime> times;
+  final List<int> weekdays;
+  final bool filtersError;
+  final ReminderFeedback? feedback;
+  final int feedbackId;
+
+  const ReminderState({
+    this.status = ReminderStatus.loading,
+    this.categories = const [],
+    this.isEnabled = false,
+    this.categoryId,
+    this.type,
+    this.region,
+    this.cadence = ReminderCadence.dailyOnce,
+    this.times = const [ReminderTime(hour: 9, minute: 0)],
+    this.weekdays = const [],
+    this.filtersError = false,
+    this.feedback,
+    this.feedbackId = 0,
+  });
+
+  bool get hasFilters =>
+      (categoryId != null && categoryId! >= 1) ||
+      type != null ||
+      region != null;
+
+  ReminderSettings toSettings() {
+    final category = selectedCategory;
+    return ReminderSettings(
+      isEnabled: isEnabled,
+      categoryId: categoryId,
+      categoryEnglishName: category?.englishName,
+      categoryArabicName: category?.arabicName,
+      type: type,
+      region: region,
+      cadence: cadence,
+      times: times,
+      weekdays: weekdays,
+    );
+  }
+
+  CategoryEntity? get selectedCategory {
+    final targetId = categoryId;
+    if (targetId == null) return null;
+    for (final category in categories) {
+      if (category.id == targetId) return category;
+    }
+    return null;
+  }
+
+  ReminderState copyWith({
+    ReminderStatus? status,
+    List<CategoryEntity>? categories,
+    bool? isEnabled,
+    Object? categoryId = _sentinel,
+    Object? type = _sentinel,
+    Object? region = _sentinel,
+    ReminderCadence? cadence,
+    List<ReminderTime>? times,
+    List<int>? weekdays,
+    bool? filtersError,
+    Object? feedback = _sentinel,
+    int? feedbackId,
+  }) {
+    return ReminderState(
+      status: status ?? this.status,
+      categories: categories ?? this.categories,
+      isEnabled: isEnabled ?? this.isEnabled,
+      categoryId: identical(categoryId, _sentinel)
+          ? this.categoryId
+          : categoryId as int?,
+      type: identical(type, _sentinel) ? this.type : type as ContentType?,
+      region: identical(region, _sentinel)
+          ? this.region
+          : region as ContentRegion?,
+      cadence: cadence ?? this.cadence,
+      times: times ?? this.times,
+      weekdays: weekdays ?? this.weekdays,
+      filtersError: filtersError ?? this.filtersError,
+      feedback: identical(feedback, _sentinel)
+          ? this.feedback
+          : feedback as ReminderFeedback?,
+      feedbackId: feedbackId ?? this.feedbackId,
+    );
+  }
+
+  @override
+  List<Object?> get props => [
+    status,
+    categories,
+    isEnabled,
+    categoryId,
+    type,
+    region,
+    cadence,
+    times,
+    weekdays,
+    filtersError,
+    feedback,
+    feedbackId,
+  ];
+}

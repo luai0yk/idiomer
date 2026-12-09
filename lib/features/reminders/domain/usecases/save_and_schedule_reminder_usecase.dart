@@ -1,4 +1,4 @@
-import 'package:idiomer/features/reminders/domain/entities/idiom_reminder_settings.dart';
+import 'package:idiomer/features/reminders/domain/entities/reminder_settings.dart';
 import 'package:idiomer/features/reminders/domain/repositories/reminders_repository.dart';
 
 class SaveAndScheduleReminderUseCase {
@@ -7,7 +7,7 @@ class SaveAndScheduleReminderUseCase {
   const SaveAndScheduleReminderUseCase(this._repository);
 
   Future<ReminderScheduleOutcome> call(
-    IdiomReminderSettings settings, {
+    ReminderSettings settings, {
     required bool showTranslation,
     required String channelName,
     required String channelDescription,

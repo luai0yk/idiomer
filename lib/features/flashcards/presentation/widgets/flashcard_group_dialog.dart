@@ -4,15 +4,15 @@ import 'package:idiomer/core/constants/app_durations.dart';
 import 'package:idiomer/core/constants/app_icons.dart';
 import 'package:idiomer/core/utils/extensions/context_extension.dart';
 import 'package:idiomer/core/utils/extensions/responsive_values.dart';
+import 'package:idiomer/core/utils/helpers/content_metadata_l10n.dart';
 import 'package:idiomer/core/utils/helpers/ui/dialog_helper.dart';
 import 'package:idiomer/core/utils/helpers/ui/toast_helper.dart';
+import 'package:idiomer/features/content/domain/entities/category_entity.dart';
+import 'package:idiomer/features/content/domain/entities/content_region.dart';
+import 'package:idiomer/features/content/domain/entities/content_type.dart';
 import 'package:idiomer/features/flashcards/data/datasources/flashcards_local_datasource.dart';
-import 'package:idiomer/features/idioms/domain/entities/category_entity.dart';
-import 'package:idiomer/features/idioms/domain/entities/idiom_region.dart';
-import 'package:idiomer/features/idioms/domain/entities/idiom_type.dart';
-import 'package:idiomer/features/idioms/presentation/utils/idiom_metadata_l10n.dart';
-import 'package:idiomer/features/idioms/presentation/widgets/idiom_filter_sheet.dart';
 import 'package:idiomer/shared/widgets/cards/my_card.dart';
+import 'package:idiomer/shared/widgets/content/content_filter_sheet.dart';
 import 'package:idiomer/shared/widgets/dialogs/my_dialog.dart';
 import 'package:idiomer/shared/widgets/input/my_text_field.dart';
 import 'package:idiomer/shared/widgets/misc/my_toast.dart';
@@ -22,10 +22,10 @@ import 'package:idiomer/shared/widgets/tiles/my_list_tile.dart';
 typedef CreateFlashcardGroupCallback =
     Future<void> Function(
       String name, {
-      bool fillWithIdioms,
+      bool fillWithContent,
       int? categoryId,
-      IdiomType? type,
-      IdiomRegion? region,
+      ContentType? type,
+      ContentRegion? region,
     });
 
 /// Reusable dialog for creating or renaming a flashcard group.
@@ -79,7 +79,7 @@ class FlashcardGroupDialog extends StatefulWidget {
         submitLabel: l10n.save,
         statusIcon: AppIcons.edit,
         initialName: currentName,
-        onSubmit: (name, {fillWithIdioms = false, categoryId, type, region}) =>
+        onSubmit: (name, {fillWithContent = false, categoryId, type, region}) =>
             onRename(name),
       ),
     );
@@ -92,10 +92,10 @@ class FlashcardGroupDialog extends StatefulWidget {
 class _FlashcardGroupDialogState extends State<FlashcardGroupDialog> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   late final TextEditingController _controller;
-  bool _fillWithIdioms = false;
+  bool _fillWithContent = false;
   int? _selectedCategoryId;
-  IdiomType? _selectedType;
-  IdiomRegion? _selectedRegion;
+  ContentType? _selectedType;
+  ContentRegion? _selectedRegion;
 
   @override
   void initState() {
@@ -116,10 +116,10 @@ class _FlashcardGroupDialogState extends State<FlashcardGroupDialog> {
     try {
       await widget.onSubmit(
         _controller.text.trim(),
-        fillWithIdioms: widget.showFillOptions && _fillWithIdioms,
-        categoryId: _fillWithIdioms ? _selectedCategoryId : null,
-        type: _fillWithIdioms ? _selectedType : null,
-        region: _fillWithIdioms ? _selectedRegion : null,
+        fillWithContent: widget.showFillOptions && _fillWithContent,
+        categoryId: _fillWithContent ? _selectedCategoryId : null,
+        type: _fillWithContent ? _selectedType : null,
+        region: _fillWithContent ? _selectedRegion : null,
       );
       if (mounted) {
         DialogHelper.dismiss();
@@ -130,13 +130,16 @@ class _FlashcardGroupDialogState extends State<FlashcardGroupDialog> {
         status: ToastStatus.warning,
       );
     } catch (_) {
-      ToastHelper.show(msg: l10n.somethingWentWrong, status: ToastStatus.danger);
+      ToastHelper.show(
+        msg: l10n.somethingWentWrong,
+        status: ToastStatus.danger,
+      );
     }
   }
 
   void _openFilterPicker() {
     FocusScope.of(context).unfocus();
-    IdiomFilterSheet.show(
+    ContentFilterSheet.show(
       context,
       categories: widget.categories,
       selectedCategoryId: _selectedCategoryId,
@@ -167,7 +170,7 @@ class _FlashcardGroupDialogState extends State<FlashcardGroupDialog> {
               .where((c) => c.id == _selectedCategoryId)
               .firstOrNull;
     final selectedFilterLabel =
-        idiomFilterSummaryLabel(
+        contentFilterSummaryLabel(
           l10n,
           type: _selectedType,
           region: _selectedRegion,
@@ -209,15 +212,13 @@ class _FlashcardGroupDialogState extends State<FlashcardGroupDialog> {
                   borderRadius: context.brL,
                   padding: EdgeInsets.zero,
                   child: MyCheckboxTile(
-                    title: l10n.fillWithCards(
-                      AppConstants.quizQuestionCount,
-                    ),
+                    title: l10n.fillWithCards(AppConstants.quizQuestionCount),
                     subtitle: l10n.fillWithCardsSubtitle,
-                    value: _fillWithIdioms,
+                    value: _fillWithContent,
                     controlAffinity: ListTileControlAffinity.leading,
                     onChanged: (value) {
                       FocusScope.of(context).unfocus();
-                      setState(() => _fillWithIdioms = value);
+                      setState(() => _fillWithContent = value);
                     },
                   ),
                 ),
@@ -225,7 +226,7 @@ class _FlashcardGroupDialogState extends State<FlashcardGroupDialog> {
                   duration: AppDurations.fast,
                   curve: Curves.easeOutCubic,
                   alignment: Alignment.topCenter,
-                  child: _fillWithIdioms
+                  child: _fillWithContent
                       ? Padding(
                           padding: EdgeInsets.only(top: context.spaceS),
                           child: MyCard.bordered(

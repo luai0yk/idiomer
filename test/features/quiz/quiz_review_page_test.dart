@@ -36,21 +36,21 @@ class _StubQuizReviewRepository implements QuizRepository {
 
 QuizQuestionEntity _buildQuestion(int id) {
   return QuizQuestionEntity(
-    idiomId: id,
+    contentId: id,
     englishText: 'Idiom $id',
     englishMeaning: 'Meaning $id',
     arabicText: 'تعبير $id',
-    correctIdiomId: id,
+    correctContentId: id,
     options: [
       QuizOptionEntity(
-        idiomId: id,
+        contentId: id,
         englishText: 'Idiom $id',
         englishMeaning: 'Meaning $id',
         arabicText: 'تعبير $id',
         arabicMeaning: 'معنى $id',
       ),
       QuizOptionEntity(
-        idiomId: id + 100,
+        contentId: id + 100,
         englishText: 'Distractor ${id}a',
         englishMeaning: 'Other ${id}a',
         arabicText: 'خيار $idأ',
@@ -84,9 +84,9 @@ void main() {
           repeatCount: 2,
         ),
         items: [
-          QuizReviewItemEntity(question: q1, selectedIdiomId: 1),
-          QuizReviewItemEntity(question: q2, selectedIdiomId: 102),
-          QuizReviewItemEntity(question: q3, selectedIdiomId: null),
+          QuizReviewItemEntity(question: q1, selectedContentId: 1),
+          QuizReviewItemEntity(question: q2, selectedContentId: 102),
+          QuizReviewItemEntity(question: q3, selectedContentId: null),
         ],
         attemptLogs: [
           QuizAttemptLogEntity(
@@ -206,7 +206,7 @@ void main() {
             completedAt: DateTime(2026, 12, 7, 10, 30),
             status: QuizAttemptStatus.timedOut,
           ),
-          items: [QuizReviewItemEntity(question: q1, selectedIdiomId: null)],
+          items: [QuizReviewItemEntity(question: q1, selectedContentId: null)],
         ),
       );
 
@@ -241,7 +241,7 @@ void main() {
             completedAt: DateTime(2026, 12, 7, 10, 30),
             status: QuizAttemptStatus.unknown,
           ),
-          items: [QuizReviewItemEntity(question: q1, selectedIdiomId: 1)],
+          items: [QuizReviewItemEntity(question: q1, selectedContentId: 1)],
         ),
       );
 

@@ -17,12 +17,12 @@ import 'package:idiomer/features/flashcards/domain/usecases/watch_flashcard_grou
 import 'package:idiomer/features/flashcards/presentation/pages/flashcard_study_page.dart';
 import 'package:idiomer/features/flashcards/presentation/widgets/flashcard_back_card.dart';
 import 'package:idiomer/features/flashcards/presentation/widgets/flashcard_front_card.dart';
-import 'package:idiomer/features/idioms/data/datasources/idioms_local_datasource.dart';
+import 'package:idiomer/features/content/data/datasources/content_local_datasource.dart';
 import 'package:idiomer/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../idioms/idioms_local_datasource_test.dart';
+import '../content/content_local_datasource_test.dart';
 
 class _MockFlutterTts extends Mock implements FlutterTts {}
 
@@ -52,18 +52,18 @@ void main() {
       final db = AppDatabase(NativeDatabase.memory());
       await seedTestDatabase(db);
 
-      final idiomsDs = IdiomsLocalDataSourceImpl(database: db);
+      final contentDs = ContentLocalDataSourceImpl(database: db);
       final flashcardsDs = FlashcardsLocalDataSourceImpl(
         database: db,
-        idiomsLocalDataSource: idiomsDs,
+        contentLocalDataSource: contentDs,
       );
       final repository = FlashcardsRepositoryImpl(
         localDataSource: flashcardsDs,
       );
 
       final group = await repository.createGroup(name: 'TTS Deck');
-      await repository.addIdiomToGroup(groupId: group.id, idiomId: 1);
-      await repository.addIdiomToGroup(groupId: group.id, idiomId: 2);
+      await repository.addContentToGroup(groupId: group.id, contentId: 1);
+      await repository.addContentToGroup(groupId: group.id, contentId: 2);
 
       final settingsCubit = sl<SettingsCubit>();
       addTearDown(settingsCubit.close);
@@ -158,18 +158,18 @@ void main() {
       final db = AppDatabase(NativeDatabase.memory());
       await seedTestDatabase(db);
 
-      final idiomsDs = IdiomsLocalDataSourceImpl(database: db);
+      final contentDs = ContentLocalDataSourceImpl(database: db);
       final flashcardsDs = FlashcardsLocalDataSourceImpl(
         database: db,
-        idiomsLocalDataSource: idiomsDs,
+        contentLocalDataSource: contentDs,
       );
       final repository = FlashcardsRepositoryImpl(
         localDataSource: flashcardsDs,
       );
 
       final group = await repository.createGroup(name: 'Autoplay Deck');
-      await repository.addIdiomToGroup(groupId: group.id, idiomId: 1);
-      await repository.addIdiomToGroup(groupId: group.id, idiomId: 2);
+      await repository.addContentToGroup(groupId: group.id, contentId: 1);
+      await repository.addContentToGroup(groupId: group.id, contentId: 2);
 
       final settingsCubit = sl<SettingsCubit>();
       addTearDown(settingsCubit.close);

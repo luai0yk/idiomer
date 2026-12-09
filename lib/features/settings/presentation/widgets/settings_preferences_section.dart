@@ -7,7 +7,7 @@ import 'package:idiomer/core/utils/extensions/responsive_values.dart';
 import 'package:idiomer/core/utils/helpers/settings_helper.dart';
 import 'package:idiomer/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:idiomer/features/settings/presentation/cubit/settings_state.dart';
-import 'package:idiomer/features/settings/presentation/widgets/expandable_setting_card.dart';
+import 'package:idiomer/shared/widgets/cards/expandable_option_card.dart';
 import 'package:idiomer/shared/widgets/cards/my_section_card.dart';
 
 class SettingsPreferencesSection extends StatelessWidget {
@@ -25,24 +25,24 @@ class SettingsPreferencesSection extends StatelessWidget {
         BlocSelector<SettingsCubit, SettingsState, ThemeMode>(
           selector: (state) => state.themeMode,
           builder: (context, themeMode) {
-            return ExpandableSettingCard<ThemeMode>(
+            return ExpandableOptionCard<ThemeMode>(
               icon: AppIcons.brightness,
               iconColor: extendedColors.warning.color,
               title: l10n.theme,
               selectedLabel: SettingsHelper.getThemeName(context, themeMode),
               selectedValue: themeMode,
               options: [
-                SettingOptionItem(
+                OptionCardItem(
                   value: ThemeMode.system,
                   label: l10n.system,
                   icon: AppIcons.auto,
                 ),
-                SettingOptionItem(
+                OptionCardItem(
                   value: ThemeMode.light,
                   label: l10n.light,
                   icon: AppIcons.sun,
                 ),
-                SettingOptionItem(
+                OptionCardItem(
                   value: ThemeMode.dark,
                   label: l10n.dark,
                   icon: AppIcons.moon,
@@ -57,24 +57,24 @@ class SettingsPreferencesSection extends StatelessWidget {
         BlocSelector<SettingsCubit, SettingsState, LangCode>(
           selector: (state) => state.langCode,
           builder: (context, langCode) {
-            return ExpandableSettingCard<LangCode>(
+            return ExpandableOptionCard<LangCode>(
               icon: AppIcons.translate,
               iconColor: extendedColors.info.color,
               title: l10n.language,
               selectedLabel: langCode.localizedName(context),
               selectedValue: langCode,
               options: [
-                SettingOptionItem(
+                OptionCardItem(
                   value: LangCode.system,
                   label: l10n.system,
                   icon: AppIcons.globe,
                 ),
-                SettingOptionItem(
+                OptionCardItem(
                   value: LangCode.en,
                   label: l10n.english,
                   icon: AppIcons.translate,
                 ),
-                SettingOptionItem(
+                OptionCardItem(
                   value: LangCode.ar,
                   label: l10n.arabic,
                   icon: AppIcons.translate,

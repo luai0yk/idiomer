@@ -28,7 +28,7 @@ class _SpeakerChoice extends Equatable {
 }
 
 /// Bottom sheet displaying installed English TTS speakers using cards styled
-/// like [FlashcardGroupIdiomsSheet], with inline sample playback per speaker.
+/// like [FlashcardGroupItemsSheet], with inline sample playback per speaker.
 class TtsSpeakerPickerSheet extends StatelessWidget {
   static const String utterancePrefix = 'speaker_sheet_';
 
@@ -164,9 +164,7 @@ class TtsSpeakerPickerSheet extends StatelessWidget {
                       choice: item,
                       isSelected: isSelected,
                       isPlaying: isPlaying,
-                      playTooltip: isPlaying
-                          ? l10n.stop
-                          : l10n.voiceSample,
+                      playTooltip: isPlaying ? l10n.stop : l10n.voiceSample,
                       dangerColor: extendedColors.danger.color,
                       textTheme: textTheme,
                       colorScheme: colorScheme,

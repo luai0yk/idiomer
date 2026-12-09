@@ -12,8 +12,8 @@ abstract interface class SettingsLocalDataSource {
   Future<void> saveLanguage(LangCode langCode);
   bool getShowTranslation();
   Future<void> saveShowTranslation(bool showTranslation);
-  IdiomTapAction getIdiomTapAction();
-  Future<void> saveIdiomTapAction(IdiomTapAction action);
+  ContentTapAction getContentTapAction();
+  Future<void> saveContentTapAction(ContentTapAction action);
   DefaultAppTab getDefaultTab();
   Future<void> saveDefaultTab(DefaultAppTab tab);
   TtsAccent getTtsAccent();
@@ -78,18 +78,18 @@ class SettingsLocalDataSourceImpl implements SettingsLocalDataSource {
   }
 
   @override
-  IdiomTapAction getIdiomTapAction() {
-    final stored = _cashService.getString(CashKeys.idiomTapAction);
-    if (stored == null) return IdiomTapAction.details;
-    return IdiomTapAction.values.firstWhere(
+  ContentTapAction getContentTapAction() {
+    final stored = _cashService.getString(CashKeys.contentTapAction);
+    if (stored == null) return ContentTapAction.details;
+    return ContentTapAction.values.firstWhere(
       (action) => action.name == stored,
-      orElse: () => IdiomTapAction.details,
+      orElse: () => ContentTapAction.details,
     );
   }
 
   @override
-  Future<void> saveIdiomTapAction(IdiomTapAction action) async {
-    await _cashService.setString(CashKeys.idiomTapAction, action.name);
+  Future<void> saveContentTapAction(ContentTapAction action) async {
+    await _cashService.setString(CashKeys.contentTapAction, action.name);
   }
 
   @override

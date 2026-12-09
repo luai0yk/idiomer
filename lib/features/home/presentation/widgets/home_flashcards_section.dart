@@ -115,7 +115,7 @@ class _HomeFlashcardDeckCard extends StatelessWidget {
           ),
           context.verticalSpace(2),
           Text(
-            l10n.flashcardsCount(group.idiomCount),
+            l10n.flashcardsCount(group.contentCount),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: textTheme.bodySmall?.copyWith(

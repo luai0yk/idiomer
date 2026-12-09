@@ -243,7 +243,8 @@ class MyTextField extends StatelessWidget {
                   )
                 : InputBorder.none;
 
-            final InputBorder disabledBorder = _type == _MyTextFieldType.standard
+            final InputBorder disabledBorder =
+                _type == _MyTextFieldType.standard
                 ? OutlineInputBorder(
                     borderRadius: resolvedRadius,
                     borderSide: BorderSide(

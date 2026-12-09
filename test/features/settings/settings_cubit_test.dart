@@ -31,7 +31,7 @@ void main() {
           themeMode: ThemeMode.system,
           langCode: LangCode.system,
           showTranslation: true,
-          idiomTapAction: IdiomTapAction.details,
+          contentTapAction: ContentTapAction.details,
           defaultTab: DefaultAppTab.home,
           ttsAccent: TtsAccent.us,
           ttsVoiceName: null,
@@ -49,7 +49,7 @@ void main() {
         CashKeys.themeMode: ThemeMode.dark.name,
         CashKeys.languageCode: LangCode.ar.name,
         CashKeys.showTranslation: false,
-        CashKeys.idiomTapAction: IdiomTapAction.share.name,
+        CashKeys.contentTapAction: ContentTapAction.share.name,
         CashKeys.defaultTab: DefaultAppTab.flashcards.name,
         CashKeys.ttsAccent: TtsAccent.uk.name,
         CashKeys.ttsVoiceName: 'en-gb-x-rjs-local',
@@ -64,7 +64,7 @@ void main() {
       expect(cubit.state.langCode, LangCode.ar);
       expect(cubit.state.locale, const Locale('ar'));
       expect(cubit.state.showTranslation, isFalse);
-      expect(cubit.state.idiomTapAction, IdiomTapAction.share);
+      expect(cubit.state.contentTapAction, ContentTapAction.share);
       expect(cubit.state.defaultTab, DefaultAppTab.flashcards);
       expect(cubit.state.ttsAccent, TtsAccent.uk);
       expect(cubit.state.ttsVoiceName, 'en-gb-x-rjs-local');
@@ -101,11 +101,11 @@ void main() {
         expect(cubit.state.showTranslation, isFalse);
         expect(cash.getBool(CashKeys.showTranslation), isFalse);
 
-        await cubit.changeIdiomTapAction(IdiomTapAction.share);
-        expect(cubit.state.idiomTapAction, IdiomTapAction.share);
+        await cubit.changeContentTapAction(ContentTapAction.share);
+        expect(cubit.state.contentTapAction, ContentTapAction.share);
         expect(
-          cash.getString(CashKeys.idiomTapAction),
-          IdiomTapAction.share.name,
+          cash.getString(CashKeys.contentTapAction),
+          ContentTapAction.share.name,
         );
 
         await cubit.changeDefaultTab(DefaultAppTab.explore);

@@ -7,15 +7,15 @@ import 'package:idiomer/core/constants/app_icons.dart';
 import 'package:idiomer/core/utils/extensions/context_extension.dart';
 import 'package:idiomer/core/utils/extensions/responsive_size.dart';
 import 'package:idiomer/core/utils/extensions/responsive_values.dart';
+import 'package:idiomer/features/content/domain/entities/content_type.dart';
 import 'package:idiomer/features/home/presentation/cubit/home_cubit.dart';
 import 'package:idiomer/features/home/presentation/cubit/home_state.dart';
-import 'package:idiomer/features/home/presentation/widgets/home_categories_section.dart';
+import 'package:idiomer/features/home/presentation/widgets/daily_pick_card.dart';
+import 'package:idiomer/features/home/presentation/widgets/home_content_types_section.dart';
 import 'package:idiomer/features/home/presentation/widgets/home_flashcards_section.dart';
 import 'package:idiomer/features/home/presentation/widgets/home_quiz_card.dart';
 import 'package:idiomer/features/home/presentation/widgets/home_welcome_header.dart';
-import 'package:idiomer/features/home/presentation/widgets/idiom_of_the_day_card.dart';
-import 'package:idiomer/features/idioms/domain/entities/idiom_type.dart';
-import 'package:idiomer/features/idioms/presentation/utils/idiom_tap_helper.dart';
+import 'package:idiomer/shared/helpers/content_tap_helper.dart';
 import 'package:idiomer/shared/widgets/misc/my_empty_state.dart';
 import 'package:idiomer/shared/widgets/misc/my_loading_state.dart';
 
@@ -70,17 +70,17 @@ class HomePage extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     context.verticalSpace(8),
-                    if (state.idiomOfTheDay != null) ...[
-                      IdiomOfTheDayCard(
-                        idiom: state.idiomOfTheDay!,
-                        onTap: () => IdiomTapHelper.handleIdiomTap(
+                    if (state.dailyContent != null) ...[
+                      DailyPickCard(
+                        content: state.dailyContent!,
+                        onTap: () => ContentTapHelper.handleContentTap(
                           context,
-                          idiomId: state.idiomOfTheDay!.id,
-                          detail: state.idiomOfTheDay!,
+                          contentId: state.dailyContent!.id,
+                          detail: state.dailyContent!,
                         ),
                         onToggleFavorite: () => context
                             .read<HomeCubit>()
-                            .toggleIdiomOfTheDayFavorite(),
+                            .toggleDailyContentFavorite(),
                       ),
                       context.verticalSpace(16),
                     ],
@@ -99,7 +99,7 @@ class HomePage extends StatelessWidget {
               ),
 
               context.verticalSpace(16),
-              HomeCategoriesSection(
+              HomeContentTypesSection(
                 onTapType: (type) => _navigateToExplore(context, type: type),
               ),
               if (studyableGroups.isNotEmpty) ...[
@@ -118,9 +118,9 @@ class HomePage extends StatelessWidget {
     );
   }
 
-  void _navigateToExplore(BuildContext context, {required IdiomType type}) {
+  void _navigateToExplore(BuildContext context, {required ContentType type}) {
     context.go(
-      AppRoutes.idiomsFilterPath(type: type),
+      AppRoutes.exploreFilterPath(type: type),
       extra: DateTime.now().microsecondsSinceEpoch,
     );
   }

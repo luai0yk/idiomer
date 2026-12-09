@@ -8,7 +8,7 @@ abstract interface class SettingsRepository {
   Future<void> saveThemeMode(ThemeMode themeMode);
   Future<void> saveLanguage(LangCode langCode);
   Future<void> saveShowTranslation(bool showTranslation);
-  Future<void> saveIdiomTapAction(IdiomTapAction action);
+  Future<void> saveContentTapAction(ContentTapAction action);
   Future<void> saveDefaultTab(DefaultAppTab tab);
   Future<void> saveTtsAccent(TtsAccent accent);
   Future<void> saveTtsVoice(TtsVoiceOption? voice);

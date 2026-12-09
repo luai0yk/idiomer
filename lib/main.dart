@@ -43,7 +43,7 @@ Future<void> main() async {
   FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
 
   var initialLocation = AppRoutes.dbSetup;
-  int? launchIdiomId;
+  int? launchContentId;
   try {
     await initDependencies();
     initialLocation = await resolveInitialLocation(
@@ -53,8 +53,10 @@ Future<void> main() async {
     await notificationService.init();
     final payload = await notificationService.getLaunchNotificationPayload();
     final parsedId = int.tryParse(payload ?? '');
-    if (parsedId != null && parsedId > 0 && initialLocation != AppRoutes.dbSetup) {
-      launchIdiomId = parsedId;
+    if (parsedId != null &&
+        parsedId > 0 &&
+        initialLocation != AppRoutes.dbSetup) {
+      launchContentId = parsedId;
     }
   } finally {
     FlutterNativeSplash.remove();
@@ -63,7 +65,7 @@ Future<void> main() async {
   runApp(
     MyApp(
       initialLocation: initialLocation,
-      initialNotificationIdiomId: launchIdiomId,
+      initialNotificationContentId: launchContentId,
     ),
   );
 }
@@ -71,13 +73,13 @@ Future<void> main() async {
 class MyApp extends StatefulWidget {
   final GoRouter? router;
   final String? initialLocation;
-  final int? initialNotificationIdiomId;
+  final int? initialNotificationContentId;
 
   const MyApp({
     super.key,
     this.router,
     this.initialLocation,
-    this.initialNotificationIdiomId,
+    this.initialNotificationContentId,
   });
 
   @override
@@ -109,11 +111,11 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
       unawaited(_syncReminders());
     }
 
-    final initialIdiomId = widget.initialNotificationIdiomId;
-    if (initialIdiomId != null) {
+    final initialContentId = widget.initialNotificationContentId;
+    if (initialContentId != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
-        _router.push(AppRoutes.idiomDetailPath(initialIdiomId));
+        _router.push(AppRoutes.contentDetailPath(initialContentId));
       });
     }
   }
@@ -126,15 +128,15 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   }
 
   Future<void> _handleNotificationPayload(String? payload) async {
-    final idiomId = int.tryParse(payload ?? '');
-    if (idiomId == null || idiomId <= 0) return;
+    final contentId = int.tryParse(payload ?? '');
+    if (contentId == null || contentId <= 0) return;
 
     if (sl.isRegistered<CheckDatabaseReadyUseCase>()) {
       final isReady = await sl<CheckDatabaseReadyUseCase>()();
       if (!isReady || !mounted) return;
     }
 
-    _router.push(AppRoutes.idiomDetailPath(idiomId));
+    _router.push(AppRoutes.contentDetailPath(contentId));
   }
 
   Future<void> _syncReminders({bool? showTranslation}) async {

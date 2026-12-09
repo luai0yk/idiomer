@@ -1,14 +1,14 @@
 import 'package:equatable/equatable.dart';
 
 class QuizOptionEntity extends Equatable {
-  final int idiomId;
+  final int contentId;
   final String englishText;
   final String englishMeaning;
   final String arabicText;
   final String arabicMeaning;
 
   const QuizOptionEntity({
-    required this.idiomId,
+    required this.contentId,
     required this.englishText,
     required this.englishMeaning,
     required this.arabicText,
@@ -17,7 +17,7 @@ class QuizOptionEntity extends Equatable {
 
   @override
   List<Object?> get props => [
-    idiomId,
+    contentId,
     englishText,
     englishMeaning,
     arabicText,
@@ -26,29 +26,29 @@ class QuizOptionEntity extends Equatable {
 }
 
 class QuizQuestionEntity extends Equatable {
-  final int idiomId;
+  final int contentId;
   final String englishText;
   final String englishMeaning;
   final String arabicText;
   final List<QuizOptionEntity> options;
-  final int correctIdiomId;
+  final int correctContentId;
 
   const QuizQuestionEntity({
-    required this.idiomId,
+    required this.contentId,
     required this.englishText,
     required this.englishMeaning,
     required this.arabicText,
     required this.options,
-    required this.correctIdiomId,
+    required this.correctContentId,
   });
 
   @override
   List<Object?> get props => [
-    idiomId,
+    contentId,
     englishText,
     englishMeaning,
     arabicText,
     options,
-    correctIdiomId,
+    correctContentId,
   ];
 }

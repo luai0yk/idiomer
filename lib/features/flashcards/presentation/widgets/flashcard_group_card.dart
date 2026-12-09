@@ -95,7 +95,7 @@ class FlashcardGroupCard extends StatelessWidget {
                 ),
                 context.verticalSpace(4),
                 Text(
-                  l10n.flashcardsCount(group.idiomCount),
+                  l10n.flashcardsCount(group.contentCount),
                   style: textTheme.bodySmall?.copyWith(
                     color: colorScheme.onSurfaceVariant,
                   ),

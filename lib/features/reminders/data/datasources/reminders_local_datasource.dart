@@ -2,21 +2,21 @@ import 'package:drift/drift.dart';
 import 'package:idiomer/core/database/app_database.dart';
 import 'package:idiomer/core/services/cash/cash_keys.dart';
 import 'package:idiomer/core/services/cash/cash_service.dart';
-import 'package:idiomer/features/idioms/domain/entities/idiom_region.dart';
-import 'package:idiomer/features/idioms/domain/entities/idiom_type.dart';
-import 'package:idiomer/features/reminders/data/models/idiom_reminder_settings_model.dart';
-import 'package:idiomer/features/reminders/domain/entities/idiom_reminder_settings.dart';
-import 'package:idiomer/features/reminders/domain/entities/reminder_idiom_item.dart';
+import 'package:idiomer/features/content/domain/entities/content_region.dart';
+import 'package:idiomer/features/content/domain/entities/content_type.dart';
+import 'package:idiomer/features/reminders/data/models/reminder_settings_model.dart';
+import 'package:idiomer/features/reminders/domain/entities/reminder_content_item.dart';
+import 'package:idiomer/features/reminders/domain/entities/reminder_settings.dart';
 
 abstract interface class RemindersLocalDataSource {
-  IdiomReminderSettings getReminderSettings();
+  ReminderSettings getReminderSettings();
 
-  Future<void> saveReminderSettings(IdiomReminderSettings settings);
+  Future<void> saveReminderSettings(ReminderSettings settings);
 
-  Future<List<ReminderIdiomItem>> getIdiomsForFilters({
+  Future<List<ReminderContentItem>> getContentsForFilters({
     int? categoryId,
-    IdiomType? type,
-    IdiomRegion? region,
+    ContentType? type,
+    ContentRegion? region,
   });
 }
 
@@ -31,100 +31,98 @@ class RemindersLocalDataSourceImpl implements RemindersLocalDataSource {
        _db = database;
 
   @override
-  IdiomReminderSettings getReminderSettings() {
-    final model = _cashService.getModel<IdiomReminderSettingsModel>(
-      CashKeys.idiomReminder,
-      IdiomReminderSettingsModel.fromJson,
+  ReminderSettings getReminderSettings() {
+    final model = _cashService.getModel<ReminderSettingsModel>(
+      CashKeys.contentReminder,
+      ReminderSettingsModel.fromJson,
     );
-    return model?.toEntity() ?? const IdiomReminderSettings();
+    return model?.toEntity() ?? const ReminderSettings();
   }
 
   @override
-  Future<void> saveReminderSettings(IdiomReminderSettings settings) async {
-    final model = IdiomReminderSettingsModel.fromEntity(settings);
-    await _cashService.setModel(CashKeys.idiomReminder, model.toJson());
+  Future<void> saveReminderSettings(ReminderSettings settings) async {
+    final model = ReminderSettingsModel.fromEntity(settings);
+    await _cashService.setModel(CashKeys.contentReminder, model.toJson());
   }
 
   @override
-  Future<List<ReminderIdiomItem>> getIdiomsForFilters({
+  Future<List<ReminderContentItem>> getContentsForFilters({
     int? categoryId,
-    IdiomType? type,
-    IdiomRegion? region,
+    ContentType? type,
+    ContentRegion? region,
   }) async {
-    final itEn = _db.alias(_db.idiomTranslations, 'r_it_en');
-    final itAr = _db.alias(_db.idiomTranslations, 'r_it_ar');
+    final ctEn = _db.alias(_db.contentTranslations, 'r_it_en');
+    final ctAr = _db.alias(_db.contentTranslations, 'r_it_ar');
     final defFirst = _db.alias(_db.definitions, 'r_def_first');
     final dtEn = _db.alias(_db.definitionTranslations, 'r_dt_en');
     final dtAr = _db.alias(_db.definitionTranslations, 'r_dt_ar');
     final exFirst = _db.alias(_db.examples, 'r_ex_first');
     final etEn = _db.alias(_db.exampleTranslations, 'r_et_en');
 
-    final query =
-        _db.select(_db.idioms).join([
-            if (categoryId != null)
-              innerJoin(
-                _db.idiomCategories,
-                _db.idiomCategories.idiomId.equalsExp(_db.idioms.id) &
-                    _db.idiomCategories.categoryId.equals(categoryId),
-                useColumns: false,
-              ),
-            leftOuterJoin(
-              itEn,
-              itEn.idiomId.equalsExp(_db.idioms.id) &
-                  itEn.languageCode.equals('en'),
-            ),
-            leftOuterJoin(
-              itAr,
-              itAr.idiomId.equalsExp(_db.idioms.id) &
-                  itAr.languageCode.equals('ar'),
-            ),
-            leftOuterJoin(
-              defFirst,
-              defFirst.idiomId.equalsExp(_db.idioms.id) &
-                  defFirst.displayOrder.equals(1),
-            ),
-            leftOuterJoin(
-              dtEn,
-              dtEn.definitionId.equalsExp(defFirst.id) &
-                  dtEn.languageCode.equals('en'),
-            ),
-            leftOuterJoin(
-              dtAr,
-              dtAr.definitionId.equalsExp(defFirst.id) &
-                  dtAr.languageCode.equals('ar'),
-            ),
-            leftOuterJoin(
-              exFirst,
-              exFirst.idiomId.equalsExp(_db.idioms.id) &
-                  exFirst.displayOrder.equals(1),
-            ),
-            leftOuterJoin(
-              etEn,
-              etEn.exampleId.equalsExp(exFirst.id) &
-                  etEn.languageCode.equals('en'),
-            ),
-          ]);
+    final query = _db.select(_db.contentEntries).join([
+      if (categoryId != null)
+        innerJoin(
+          _db.contentCategories,
+          _db.contentCategories.contentId.equalsExp(_db.contentEntries.id) &
+              _db.contentCategories.categoryId.equals(categoryId),
+          useColumns: false,
+        ),
+      leftOuterJoin(
+        ctEn,
+        ctEn.contentId.equalsExp(_db.contentEntries.id) &
+            ctEn.languageCode.equals('en'),
+      ),
+      leftOuterJoin(
+        ctAr,
+        ctAr.contentId.equalsExp(_db.contentEntries.id) &
+            ctAr.languageCode.equals('ar'),
+      ),
+      leftOuterJoin(
+        defFirst,
+        defFirst.contentId.equalsExp(_db.contentEntries.id) &
+            defFirst.displayOrder.equals(1),
+      ),
+      leftOuterJoin(
+        dtEn,
+        dtEn.definitionId.equalsExp(defFirst.id) &
+            dtEn.languageCode.equals('en'),
+      ),
+      leftOuterJoin(
+        dtAr,
+        dtAr.definitionId.equalsExp(defFirst.id) &
+            dtAr.languageCode.equals('ar'),
+      ),
+      leftOuterJoin(
+        exFirst,
+        exFirst.contentId.equalsExp(_db.contentEntries.id) &
+            exFirst.displayOrder.equals(1),
+      ),
+      leftOuterJoin(
+        etEn,
+        etEn.exampleId.equalsExp(exFirst.id) & etEn.languageCode.equals('en'),
+      ),
+    ]);
 
     if (type != null) {
-      query.where(_db.idioms.type.equals(type.dbValue));
+      query.where(_db.contentEntries.type.equals(type.dbValue));
     }
     if (region != null) {
-      query.where(_db.idioms.region.equals(region.dbValue));
+      query.where(_db.contentEntries.region.equals(region.dbValue));
     }
-    query.orderBy([OrderingTerm.asc(_db.idioms.id)]);
+    query.orderBy([OrderingTerm.asc(_db.contentEntries.id)]);
 
     final rows = await query.get();
     return rows
         .map((row) {
-          final idiom = row.readTable(_db.idioms);
-          final en = row.readTableOrNull(itEn);
-          final ar = row.readTableOrNull(itAr);
+          final entry = row.readTable(_db.contentEntries);
+          final en = row.readTableOrNull(ctEn);
+          final ar = row.readTableOrNull(ctAr);
           final defEn = row.readTableOrNull(dtEn);
           final defAr = row.readTableOrNull(dtAr);
           final exEn = row.readTableOrNull(etEn);
 
-          return ReminderIdiomItem(
-            id: idiom.id,
+          return ReminderContentItem(
+            id: entry.id,
             englishText: en?.textValue ?? '',
             arabicText: ar?.textValue ?? '',
             englishMeaning: defEn?.meaning ?? '',

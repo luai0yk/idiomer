@@ -4,7 +4,7 @@ class FlashcardGroupEntity extends Equatable {
   final int id;
   final String name;
   final int? categoryId;
-  final int idiomCount;
+  final int contentCount;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -12,7 +12,7 @@ class FlashcardGroupEntity extends Equatable {
     required this.id,
     required this.name,
     this.categoryId,
-    required this.idiomCount,
+    required this.contentCount,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -22,7 +22,7 @@ class FlashcardGroupEntity extends Equatable {
     id,
     name,
     categoryId,
-    idiomCount,
+    contentCount,
     createdAt,
     updatedAt,
   ];

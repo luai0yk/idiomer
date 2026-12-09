@@ -5,14 +5,14 @@ import 'package:idiomer/core/constants/app_icons.dart';
 import 'package:idiomer/core/utils/extensions/context_extension.dart';
 import 'package:idiomer/core/utils/extensions/responsive_size.dart';
 import 'package:idiomer/core/utils/extensions/responsive_values.dart';
-import 'package:idiomer/features/reminders/domain/entities/idiom_reminder_settings.dart';
+import 'package:idiomer/features/reminders/domain/entities/reminder_settings.dart';
 import 'package:idiomer/features/reminders/presentation/utils/reminder_summary_formatter.dart';
-import 'package:idiomer/features/settings/presentation/widgets/expandable_setting_card.dart';
-import 'package:idiomer/features/settings/presentation/widgets/setting_icon_badge.dart';
 import 'package:idiomer/shared/widgets/animations/my_animated_fade_switcher.dart';
+import 'package:idiomer/shared/widgets/cards/expandable_option_card.dart';
 import 'package:idiomer/shared/widgets/cards/my_card.dart';
 import 'package:idiomer/shared/widgets/cards/my_section_card.dart';
 import 'package:idiomer/shared/widgets/chips/animated_chip.dart';
+import 'package:idiomer/shared/widgets/misc/icon_badge.dart';
 import 'package:idiomer/shared/widgets/pickers/my_date_time_picker.dart';
 import 'package:idiomer/shared/widgets/tiles/my_list_tile.dart';
 
@@ -48,19 +48,19 @@ class ReminderScheduleSection extends StatelessWidget {
       title: l10n.schedule,
       color: Colors.transparent,
       children: [
-        ExpandableSettingCard<ReminderFrequency>(
+        ExpandableOptionCard<ReminderFrequency>(
           icon: AppIcons.repeat,
           iconColor: colorScheme.primary,
           title: l10n.repeat,
           selectedLabel: isWeekly ? l10n.weekly : l10n.daily,
           selectedValue: cadence.frequency,
           options: [
-            SettingOptionItem(
+            OptionCardItem(
               value: ReminderFrequency.daily,
               label: l10n.daily,
               icon: AppIcons.sun,
             ),
-            SettingOptionItem(
+            OptionCardItem(
               value: ReminderFrequency.weekly,
               label: l10n.weekly,
               icon: AppIcons.calendar,
@@ -69,25 +69,25 @@ class ReminderScheduleSection extends StatelessWidget {
           onSelect: onFrequencyChanged,
         ),
         context.verticalSpace(10),
-        ExpandableSettingCard<int>(
+        ExpandableOptionCard<int>(
           icon: AppIcons.oneTwoThree,
           iconColor: extendedColors.warning.color,
           title: isWeekly ? l10n.timesPerWeek : l10n.timesPerDay,
           selectedLabel: _timesPerPeriodLabel(l10n, cadence.timesPerPeriod),
           selectedValue: cadence.timesPerPeriod,
           options: [
-            SettingOptionItem(
+            OptionCardItem(
               value: 1,
               label: l10n.once,
               icon: AppIcons.notifications,
             ),
-            SettingOptionItem(
+            OptionCardItem(
               value: 2,
               label: l10n.twice,
               icon: AppIcons.notifications,
             ),
             if (isWeekly)
-              SettingOptionItem(
+              OptionCardItem(
                 value: 3,
                 label: l10n.threeTimes,
                 icon: AppIcons.notifications,
@@ -237,7 +237,7 @@ class _ReminderTimeTile extends StatelessWidget {
       borderRadius: context.brXl,
       padding: EdgeInsets.zero,
       child: MyListTile(
-        leading: SettingIconBadge(icon: AppIcons.time, color: badgeColor),
+        leading: IconBadge(icon: AppIcons.time, color: badgeColor),
         borderRadius: context.brXl,
         title: title,
         subtitle: ReminderSummaryFormatter.formatTime(time),

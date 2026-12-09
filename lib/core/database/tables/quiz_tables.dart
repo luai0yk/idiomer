@@ -1,7 +1,7 @@
 import 'package:drift/drift.dart';
-import 'package:idiomer/core/database/tables/idiom_tables.dart';
+import 'package:idiomer/core/database/tables/content_tables.dart';
 
-/// Stores completed idiom quiz attempts for overview stats and history.
+/// Stores completed quiz attempts for overview stats and history.
 @TableIndex(
   name: 'quiz_attempts_completed_at_idx',
   columns: {IndexedColumn(#completedAt, orderBy: OrderingMode.desc)},
@@ -46,29 +46,29 @@ class QuizAttemptAnswers extends Table {
 
   IntColumn get questionOrder => integer()();
 
-  IntColumn get idiomId => integer().references(
-    Idioms,
+  IntColumn get contentId => integer().references(
+    ContentEntries,
     #id,
     onDelete: KeyAction.cascade,
     onUpdate: KeyAction.cascade,
   )();
 
-  IntColumn get selectedIdiomId => integer().nullable().references(
-    Idioms,
+  IntColumn get selectedContentId => integer().nullable().references(
+    ContentEntries,
     #id,
     onDelete: KeyAction.setNull,
     onUpdate: KeyAction.cascade,
   )();
 
-  IntColumn get correctIdiomId => integer().references(
-    Idioms,
+  IntColumn get correctContentId => integer().references(
+    ContentEntries,
     #id,
     onDelete: KeyAction.cascade,
     onUpdate: KeyAction.cascade,
   )();
 
-  /// JSON-encoded list of option idiom IDs preserving the original option order.
-  TextColumn get optionIdiomIds => text()();
+  /// JSON-encoded list of option content IDs preserving the original option order.
+  TextColumn get optionContentIds => text()();
 
   @override
   List<Set<Column<Object>>> get uniqueKeys => [

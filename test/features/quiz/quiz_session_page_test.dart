@@ -61,7 +61,7 @@ void main() {
       );
       await cubit.startQuiz();
       final initialQuestionIds = [
-        for (final q in cubit.state.questions) q.idiomId,
+        for (final q in cubit.state.questions) q.contentId,
       ];
 
       QuizSessionCubit? retriedCubit;
@@ -213,7 +213,7 @@ void main() {
       expect(find.byType(QuizSessionPage), findsOneWidget);
       expect(retriedCubit, isNotNull);
       final retriedIds = [
-        for (final q in retriedCubit!.state.questions) q.idiomId,
+        for (final q in retriedCubit!.state.questions) q.contentId,
       ];
       expect(retriedIds.toSet(), initialQuestionIds.toSet());
       expect(retriedIds, isNot(equals(initialQuestionIds)));

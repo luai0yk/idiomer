@@ -5,7 +5,6 @@ import 'package:idiomer/app/l10n/app_localizations.dart';
 import 'package:idiomer/app/routes/app_routes.dart';
 import 'package:idiomer/core/constants/app_icons.dart';
 import 'package:idiomer/core/utils/extensions/context_extension.dart';
-import 'package:idiomer/core/utils/extensions/responsive_size.dart';
 import 'package:idiomer/core/utils/extensions/responsive_values.dart';
 import 'package:idiomer/core/utils/helpers/ui/dialog_helper.dart';
 import 'package:idiomer/core/utils/helpers/ui/toast_helper.dart';
@@ -17,13 +16,12 @@ import 'package:idiomer/features/quiz/presentation/utils/quiz_section_picker_hel
 import 'package:idiomer/features/quiz/presentation/widgets/quiz_attempt_history_card.dart';
 import 'package:idiomer/features/quiz/presentation/widgets/quiz_attempts_bottom_sheet.dart';
 import 'package:idiomer/features/quiz/presentation/widgets/quiz_header.dart';
+import 'package:idiomer/features/quiz/presentation/widgets/quiz_start_card.dart';
 import 'package:idiomer/features/quiz/presentation/widgets/quiz_stat_card.dart';
 import 'package:idiomer/shared/widgets/appbars/my_gradient_header.dart';
 import 'package:idiomer/shared/widgets/buttons/my_icon_button.dart';
-import 'package:idiomer/shared/widgets/cards/my_card.dart';
 import 'package:idiomer/shared/widgets/dialogs/my_dialog.dart';
 import 'package:idiomer/shared/widgets/misc/my_empty_state.dart';
-import 'package:idiomer/shared/widgets/misc/my_icon.dart';
 import 'package:idiomer/shared/widgets/misc/my_loading_state.dart';
 import 'package:idiomer/shared/widgets/misc/my_toast.dart';
 
@@ -62,9 +60,7 @@ class QuizOverviewPage extends StatelessWidget {
           builder: (context, state) {
             if (state.status == QuizOverviewStatus.initial ||
                 state.status == QuizOverviewStatus.loading) {
-              return Center(
-                child: MyLoadingState(label: l10n.loadingQuizzes),
-              );
+              return Center(child: MyLoadingState(label: l10n.loadingQuizzes));
             }
 
             if (state.status == QuizOverviewStatus.error) {
@@ -126,7 +122,7 @@ class QuizOverviewPage extends StatelessWidget {
                   ],
                 ),
                 context.verticalSpace(12),
-                _StartQuizCard(
+                QuizStartCard(
                   title: l10n.newQuiz,
                   subtitle: l10n.quizFirstTimeSubtitle,
                   onStartRandomQuiz: () => context.push(AppRoutes.quizSession),
@@ -197,7 +193,10 @@ class QuizOverviewPage extends StatelessWidget {
       );
     } catch (_) {
       if (!context.mounted) return;
-      ToastHelper.show(msg: l10n.somethingWentWrong, status: ToastStatus.danger);
+      ToastHelper.show(
+        msg: l10n.somethingWentWrong,
+        status: ToastStatus.danger,
+      );
     }
   }
 
@@ -213,7 +212,10 @@ class QuizOverviewPage extends StatelessWidget {
       await QuizAttemptsBottomSheet.show(context, logs: logs);
     } catch (_) {
       if (!context.mounted) return;
-      ToastHelper.show(msg: l10n.somethingWentWrong, status: ToastStatus.danger);
+      ToastHelper.show(
+        msg: l10n.somethingWentWrong,
+        status: ToastStatus.danger,
+      );
     }
   }
 
@@ -275,136 +277,6 @@ class QuizOverviewPage extends StatelessWidget {
           },
         ),
         secondaryButton: DialogButton(text: l10n.cancel),
-      ),
-    );
-  }
-}
-
-class _StartQuizCard extends StatelessWidget {
-  final String title;
-  final String subtitle;
-  final VoidCallback onStartRandomQuiz;
-  final VoidCallback onCustomQuiz;
-
-  const _StartQuizCard({
-    required this.title,
-    required this.subtitle,
-    required this.onStartRandomQuiz,
-    required this.onCustomQuiz,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final textTheme = context.textTheme;
-    final colorScheme = context.colorScheme;
-    final primary = colorScheme.primary;
-    final baseSurface = colorScheme.surfaceContainerLow;
-
-    return MyCard.bordered(
-      color: Color.alphaBlend(primary.withValues(alpha: 0.08), baseSurface),
-      borderColor: primary.withValues(alpha: 0.22),
-      borderRadius: context.brXl,
-      padding: EdgeInsets.zero,
-      onTap: onStartRandomQuiz,
-      child: Stack(
-        children: [
-          PositionedDirectional(
-            end: -context.setSize(10),
-            top: -context.setSize(16),
-            child: Transform.rotate(
-              angle: -0.18,
-              child: MyIcon(
-                icon: AppIcons.help,
-                size: context.setSize(120),
-                color: primary.withValues(alpha: 0.11),
-              ),
-            ),
-          ),
-          Padding(
-            padding: context.insetsAllL,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    color: colorScheme.onSurface,
-                  ),
-                ),
-                context.verticalSpace(6),
-                Text(
-                  subtitle,
-                  style: textTheme.bodySmall?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                    height: 1.5,
-                  ),
-                ),
-                context.verticalSpace(16),
-                Wrap(
-                  spacing: context.spaceS,
-                  runSpacing: context.spaceS,
-                  children: [
-                    MyCard.filled(
-                      color: primary,
-                      borderRadius: context.brCircular,
-                      padding: EdgeInsets.symmetric(
-                        horizontal: context.spaceM,
-                        vertical: context.spaceS,
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            l10n.startQuiz,
-                            style: textTheme.labelMedium?.copyWith(
-                              fontWeight: FontWeight.w700,
-                              color: colorScheme.onPrimary,
-                            ),
-                          ),
-                          context.horizontalSpace(6),
-                          MyIcon(
-                            icon: AppIcons.arrowForward(context),
-                            color: colorScheme.onPrimary,
-                            size: context.iconS,
-                          ),
-                        ],
-                      ),
-                    ),
-                    MyCard.outlined(
-                      borderColor: primary.withValues(alpha: 0.35),
-                      borderRadius: context.brCircular,
-                      padding: EdgeInsets.symmetric(
-                        horizontal: context.spaceM,
-                        vertical: context.spaceS,
-                      ),
-                      onTap: onCustomQuiz,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          MyIcon(
-                            icon: AppIcons.filter,
-                            color: primary,
-                            size: context.iconS,
-                          ),
-                          context.horizontalSpace(6),
-                          Text(
-                            l10n.customQuiz,
-                            style: textTheme.labelMedium?.copyWith(
-                              fontWeight: FontWeight.w700,
-                              color: primary,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ],
       ),
     );
   }

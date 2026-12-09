@@ -1,28 +1,28 @@
-import 'package:idiomer/features/idioms/domain/entities/idiom_region.dart';
-import 'package:idiomer/features/idioms/domain/entities/idiom_type.dart';
-import 'package:idiomer/features/reminders/domain/entities/idiom_reminder_settings.dart';
-import 'package:idiomer/features/reminders/domain/entities/reminder_idiom_item.dart';
+import 'package:idiomer/features/content/domain/entities/content_region.dart';
+import 'package:idiomer/features/content/domain/entities/content_type.dart';
+import 'package:idiomer/features/reminders/domain/entities/reminder_content_item.dart';
+import 'package:idiomer/features/reminders/domain/entities/reminder_settings.dart';
 
 enum ReminderScheduleOutcome {
   scheduled,
   disabled,
   permissionDenied,
-  noIdiomsInCategory,
+  noMatchingItems,
 }
 
 abstract interface class RemindersRepository {
-  IdiomReminderSettings getReminderSettings();
+  ReminderSettings getReminderSettings();
 
-  Future<void> saveReminderSettings(IdiomReminderSettings settings);
+  Future<void> saveReminderSettings(ReminderSettings settings);
 
-  Future<List<ReminderIdiomItem>> getIdiomsForFilters({
+  Future<List<ReminderContentItem>> getContentsForFilters({
     int? categoryId,
-    IdiomType? type,
-    IdiomRegion? region,
+    ContentType? type,
+    ContentRegion? region,
   });
 
   Future<ReminderScheduleOutcome> applyReminderSettings(
-    IdiomReminderSettings settings, {
+    ReminderSettings settings, {
     required bool showTranslation,
     required String channelName,
     required String channelDescription,

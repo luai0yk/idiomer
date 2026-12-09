@@ -4,8 +4,8 @@ import 'package:idiomer/app/l10n/app_localizations.dart';
 import 'package:idiomer/app/theme/material_theme.dart';
 import 'package:idiomer/core/constants/app_icons.dart';
 import 'package:idiomer/features/flashcards/presentation/widgets/flashcard_back_card.dart';
-import 'package:idiomer/features/idioms/domain/entities/category_entity.dart';
-import 'package:idiomer/features/idioms/domain/entities/idiom_detail_entity.dart';
+import 'package:idiomer/features/content/domain/entities/category_entity.dart';
+import 'package:idiomer/features/content/domain/entities/content_detail_entity.dart';
 import 'package:idiomer/shared/widgets/cards/my_card.dart';
 
 Widget _buildTestHarness(Widget child, {Locale locale = const Locale('en')}) {
@@ -28,7 +28,7 @@ void main() {
   testWidgets(
     'FlashcardBackCard renders category pill, idiom, translation, meaning, and example panels',
     (tester) async {
-      const card = IdiomDetailEntity(
+      const card = ContentDetailEntity(
         id: 1,
         englishText: 'Bite the bullet',
         arabicText: 'تقبّل الأمر الصعب',
@@ -42,7 +42,7 @@ void main() {
           ),
         ],
         definitions: [
-          IdiomDefinitionEntity(
+          ContentDefinitionEntity(
             id: 1,
             displayOrder: 1,
             englishMeaning: 'To face a **difficult** situation bravely.',
@@ -50,7 +50,7 @@ void main() {
           ),
         ],
         examples: [
-          IdiomExampleEntity(
+          ContentExampleEntity(
             id: 1,
             displayOrder: 1,
             englishSentence:
@@ -115,7 +115,10 @@ void main() {
       final badgeRect = tester.getRect(find.text('Courage'));
       final meaningWatermarkRect = tester.getRect(find.text('Meaning'));
       final exampleWatermarkRect = tester.getRect(find.text('Example'));
-      expect(exampleWatermarkRect.top, greaterThan(meaningWatermarkRect.bottom));
+      expect(
+        exampleWatermarkRect.top,
+        greaterThan(meaningWatermarkRect.bottom),
+      );
       expect(badgeRect.top, greaterThanOrEqualTo(scrollRect.bottom));
       expect(
         badgeRect.left - cardRect.left,
@@ -158,7 +161,7 @@ void main() {
   testWidgets('FlashcardBackCard omits optional sections cleanly when empty', (
     tester,
   ) async {
-    const card = IdiomDetailEntity(
+    const card = ContentDetailEntity(
       id: 2,
       englishText: 'Break the ice',
       arabicText: '',
@@ -180,14 +183,14 @@ void main() {
   testWidgets(
     'FlashcardBackCard places speak buttons at LTR start of English text and localizes watermarks in Arabic',
     (tester) async {
-      const card = IdiomDetailEntity(
+      const card = ContentDetailEntity(
         id: 3,
         englishText: 'Break the ice',
         arabicText: 'يكسر الجمود',
         isFavorite: false,
         categories: [],
         definitions: [
-          IdiomDefinitionEntity(
+          ContentDefinitionEntity(
             id: 10,
             displayOrder: 1,
             englishMeaning: 'To ease tension in a **new** group.',
@@ -195,7 +198,7 @@ void main() {
           ),
         ],
         examples: [
-          IdiomExampleEntity(
+          ContentExampleEntity(
             id: 20,
             displayOrder: 1,
             englishSentence: 'She told a joke to **break the ice**.',
@@ -256,14 +259,14 @@ void main() {
   testWidgets(
     'FlashcardBackCard shows copy buttons for idiom, meaning, and example with markers stripped',
     (tester) async {
-      const card = IdiomDetailEntity(
+      const card = ContentDetailEntity(
         id: 4,
         englishText: 'Break the ice',
         arabicText: 'يكسر الجمود',
         isFavorite: false,
         categories: [],
         definitions: [
-          IdiomDefinitionEntity(
+          ContentDefinitionEntity(
             id: 11,
             displayOrder: 1,
             englishMeaning: 'To ease tension in a **new** group.',
@@ -271,7 +274,7 @@ void main() {
           ),
         ],
         examples: [
-          IdiomExampleEntity(
+          ContentExampleEntity(
             id: 21,
             displayOrder: 1,
             englishSentence: 'She told a joke to **break the ice**.',
@@ -283,12 +286,7 @@ void main() {
       final copied = <String>[];
 
       await tester.pumpWidget(
-        _buildTestHarness(
-          FlashcardBackCard(
-            card: card,
-            onCopy: copied.add,
-          ),
-        ),
+        _buildTestHarness(FlashcardBackCard(card: card, onCopy: copied.add)),
       );
 
       final copyButtons = find.byIcon(AppIcons.copy);
