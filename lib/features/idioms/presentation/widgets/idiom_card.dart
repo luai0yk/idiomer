@@ -12,7 +12,7 @@ import 'package:idiomer/shared/widgets/texts/highlighted_markup_text.dart';
 
 /// List card displaying an idiom, its Arabic translation, an optional
 /// highlighted usage example, and a bottom metadata row with type/region and
-/// favorite status.
+/// flashcard / favorite status indicators.
 class IdiomCard extends StatelessWidget {
   final IdiomEntity idiom;
   final VoidCallback onTap;
@@ -128,8 +128,16 @@ class IdiomCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                  if (idiom.isFavorite) ...[
+                  if (idiom.isInFlashcards) ...[
                     context.horizontalSpace(8),
+                    MyIcon(
+                      icon: AppIcons.flashcardsFilled,
+                      size: context.iconXs,
+                      color: colorScheme.primary,
+                    ),
+                  ],
+                  if (idiom.isFavorite) ...[
+                    context.horizontalSpace(idiom.isInFlashcards ? 6 : 8),
                     MyIcon(
                       icon: AppIcons.favoriteFilled,
                       size: context.iconXs,

@@ -415,4 +415,50 @@ void main() {
       expect(favoriteByVariant.first.id, 1);
     },
   );
+
+  test(
+    'watchIdioms reports isInFlashcards without duplicating rows across groups',
+    () async {
+      final initial = await dataSource.watchIdioms().first;
+      expect(initial.every((e) => !e.isInFlashcards), isTrue);
+
+      final group1Id = await db
+          .into(db.flashcardGroups)
+          .insert(FlashcardGroupsCompanion.insert(name: 'Group A'));
+      final group2Id = await db
+          .into(db.flashcardGroups)
+          .insert(FlashcardGroupsCompanion.insert(name: 'Group B'));
+
+      await db
+          .into(db.flashcardGroupItems)
+          .insert(
+            FlashcardGroupItemsCompanion.insert(groupId: group1Id, idiomId: 1),
+          );
+      await db
+          .into(db.flashcardGroupItems)
+          .insert(
+            FlashcardGroupItemsCompanion.insert(groupId: group2Id, idiomId: 1),
+          );
+
+      final afterAdd = await dataSource.watchIdioms().first;
+      expect(afterAdd.length, 2);
+      expect(afterAdd.firstWhere((e) => e.id == 1).isInFlashcards, isTrue);
+      expect(afterAdd.firstWhere((e) => e.id == 2).isInFlashcards, isFalse);
+
+      await (db.delete(
+        db.flashcardGroups,
+      )..where((t) => t.id.equals(group1Id))).go();
+      final afterOneDelete = await dataSource.watchIdioms().first;
+      expect(afterOneDelete.firstWhere((e) => e.id == 1).isInFlashcards, isTrue);
+
+      await (db.delete(
+        db.flashcardGroups,
+      )..where((t) => t.id.equals(group2Id))).go();
+      final afterAllDeleted = await dataSource.watchIdioms().first;
+      expect(
+        afterAllDeleted.firstWhere((e) => e.id == 1).isInFlashcards,
+        isFalse,
+      );
+    },
+  );
 }

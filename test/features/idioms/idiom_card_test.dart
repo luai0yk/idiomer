@@ -95,6 +95,44 @@ void main() {
     expect(find.text('Hit the sack'), findsOneWidget);
     expect(find.text('مصطلح / أمريكي • بريطاني'), findsOneWidget);
     expect(find.byIcon(AppIcons.favoriteFilled), findsNothing);
+    expect(find.byIcon(AppIcons.flashcardsFilled), findsNothing);
     expect(find.byIcon(AppIcons.quoteUp), findsNothing);
   });
+
+  testWidgets(
+    'IdiomCard shows small flashcard icon alongside favorite icon when added to a flashcard group',
+    (tester) async {
+      const idiom = IdiomEntity(
+        id: 3,
+        englishText: 'Piece of cake',
+        arabicText: 'سهل جداً',
+        type: IdiomType.idiom,
+        region: IdiomRegion.us,
+        isFavorite: true,
+        isInFlashcards: true,
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: const MaterialTheme().light(),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: IdiomCard(idiom: idiom, onTap: () {}),
+          ),
+        ),
+      );
+
+      expect(find.byIcon(AppIcons.flashcardsFilled), findsOneWidget);
+      expect(find.byIcon(AppIcons.favoriteFilled), findsOneWidget);
+
+      final metadataTopLeft = tester.getTopLeft(find.text('Idiom / US'));
+      final flashcardTopLeft = tester.getTopLeft(
+        find.byIcon(AppIcons.flashcardsFilled),
+      );
+      final favTopLeft = tester.getTopLeft(find.byIcon(AppIcons.favoriteFilled));
+      expect(flashcardTopLeft.dx, greaterThan(metadataTopLeft.dx));
+      expect(favTopLeft.dx, greaterThan(flashcardTopLeft.dx));
+    },
+  );
 }

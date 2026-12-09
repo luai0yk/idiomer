@@ -200,6 +200,7 @@ class FlashcardsLocalDataSourceImpl implements FlashcardsLocalDataSource {
           type: IdiomType.fromDb(idiom.type),
           region: IdiomRegion.fromDb(idiom.region),
           isFavorite: fav != null,
+          isInFlashcards: true,
         );
       }).toList();
     });

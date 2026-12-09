@@ -43,7 +43,7 @@ class HomePage extends StatelessWidget {
               child: Center(
                 child: MyEmptyState(
                   icon: AppIcons.error,
-                  title: l10n.loadErrorTitle,
+                  title: l10n.somethingWentWrong,
                   subtitle: l10n.loadErrorSubtitle,
                   actionText: l10n.retry,
                   onAction: () => context.read<HomeCubit>().watchHome(),
@@ -59,7 +59,7 @@ class HomePage extends StatelessWidget {
             children: [
               HomeWelcomeHeader(
                 greeting: _greetingForHour(DateTime.now().hour, l10n),
-                subtitle: l10n.homeMotivationalSubtitle,
+                subtitle: l10n.homeSubtitle,
                 onOpenReminder: () => context.push(AppRoutes.reminder),
                 onOpenSettings: () => context.push(AppRoutes.settings),
               ),

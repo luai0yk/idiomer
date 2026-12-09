@@ -70,7 +70,7 @@ class FlashcardFrontCard extends StatelessWidget {
                 iconColor: isSpeaking
                     ? colorScheme.primary
                     : colorScheme.onSurfaceVariant,
-                tooltip: isSpeaking ? l10n.stopSpeaking : l10n.listen,
+                tooltip: isSpeaking ? l10n.stop : l10n.listen,
                 autoLoading: false,
                 onPressed: onSpeak,
               ),

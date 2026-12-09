@@ -337,7 +337,7 @@ class MyImagePicker extends StatelessWidget {
     DialogHelper.show(
       child: MyDialog(
         title: l10n.clearRecentImagesTitle,
-        content: l10n.clearAllMessage,
+        content: l10n.clearRecentImagesMessage,
         status: DialogStatus.danger,
         statusIcon: AppIcons.clear,
         primaryButton: DialogButton(

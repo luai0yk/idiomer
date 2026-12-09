@@ -54,7 +54,7 @@ class ReminderSummaryCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  l10n.reminderScheduleSummaryTitle,
+                  l10n.scheduleSummary,
                   style: textTheme.labelLarge?.copyWith(
                     color: isReady
                         ? colorScheme.primary

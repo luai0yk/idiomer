@@ -136,7 +136,7 @@ class _IdiomShareSheetState extends State<IdiomShareSheet> {
       if (bytes == null) {
         if (context.mounted) {
           ToastHelper.show(
-            msg: l10n.failedToSaveImage,
+            msg: l10n.couldNotSaveImage,
             status: ToastStatus.danger,
           );
         }
@@ -153,14 +153,14 @@ class _IdiomShareSheetState extends State<IdiomShareSheet> {
 
       if (savedPath != null && context.mounted) {
         ToastHelper.show(
-          msg: l10n.imageSavedToDownloads,
+          msg: l10n.savedToDownloads,
           status: ToastStatus.success,
         );
       }
     } catch (_) {
       if (context.mounted) {
         ToastHelper.show(
-          msg: l10n.failedToSaveImage,
+          msg: l10n.couldNotSaveImage,
           status: ToastStatus.danger,
         );
       }
@@ -269,7 +269,7 @@ class _IdiomShareSheetState extends State<IdiomShareSheet> {
                 child: SlideTransition(
                   position: sheetSlide,
                   child: MyBottomSheet(
-                    title: l10n.shareIdiom,
+                    title: l10n.share,
                     hideHandle: false,
                     padding: EdgeInsets.fromLTRB(
                       context.spaceM,
@@ -287,7 +287,7 @@ class _IdiomShareSheetState extends State<IdiomShareSheet> {
                       children: [
                         _ShareGridButton(
                           icon: AppIcons.importBackup,
-                          label: l10n.saveAsImage,
+                          label: l10n.saveImage,
                           accentColor: extendedColors.info.color,
                           onTap: () => _handleSaveImage(context),
                         ),
@@ -299,25 +299,25 @@ class _IdiomShareSheetState extends State<IdiomShareSheet> {
                         ),
                         _ShareGridButton(
                           icon: AppIcons.gallery,
-                          label: l10n.shareAsImage,
+                          label: l10n.shareImage,
                           accentColor: colorScheme.tertiary,
                           onTap: () => _handleShareImage(context),
                         ),
                         _ShareGridButton(
                           icon: AppIcons.text,
-                          label: l10n.shareAsText,
+                          label: l10n.shareText,
                           accentColor: colorScheme.secondary,
                           onTap: () => _handleShareText(context),
                         ),
                         _ShareGridButton(
                           icon: AppIcons.whatsapp,
-                          label: l10n.shareViaWhatsApp,
+                          label: l10n.whatsapp,
                           accentColor: extendedColors.success.color,
                           onTap: () => _handleWhatsApp(context),
                         ),
                         _ShareGridButton(
                           icon: AppIcons.more,
-                          label: l10n.shareOther,
+                          label: l10n.other,
                           accentColor: colorScheme.onSurfaceVariant,
                           onTap: () =>
                               _handleShareText(context, withSubject: true),

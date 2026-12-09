@@ -39,7 +39,7 @@ class IdiomReminderPage extends StatelessWidget {
           backgroundColor: colorScheme.surface,
           body: ScrollUnderHeaderColumn(
             headerBuilder: (context, showBottomBorder) => MyGradientHeader(
-              title: l10n.idiomReminder,
+              title: l10n.learningReminder,
               withLeading: true,
               showBottomBorder: showBottomBorder,
             ),
@@ -76,7 +76,7 @@ class IdiomReminderPage extends StatelessWidget {
                             } else if (!value) {
                               await cubit.disableIfCurrentlyScheduled(
                                 showTranslation: showTranslation,
-                                channelName: l10n.reminderChannelName,
+                                channelName: l10n.learningReminders,
                                 channelDescription:
                                     l10n.reminderChannelDescription,
                               );
@@ -127,7 +127,7 @@ class IdiomReminderPage extends StatelessWidget {
                         showTranslation: SettingsHelper.readShowTranslation(
                           context,
                         ),
-                        channelName: l10n.reminderChannelName,
+                        channelName: l10n.learningReminders,
                         channelDescription: l10n.reminderChannelDescription,
                       ),
                     ),
@@ -172,13 +172,13 @@ class IdiomReminderPage extends StatelessWidget {
     int requiredWeekdays,
   ) {
     return switch (feedback) {
-      IdiomReminderFeedback.saved => (l10n.reminderSaved, ToastStatus.success),
+      IdiomReminderFeedback.saved => (l10n.reminderScheduled, ToastStatus.success),
       IdiomReminderFeedback.disabled => (
-        l10n.reminderDisabledMessage,
+        l10n.reminderTurnedOff,
         ToastStatus.info,
       ),
       IdiomReminderFeedback.categoryRequired => (
-        l10n.reminderCategoryRequiredError,
+        l10n.reminderFiltersRequiredError,
         ToastStatus.warning,
       ),
       IdiomReminderFeedback.weekdaysRequired => (
@@ -194,11 +194,11 @@ class IdiomReminderPage extends StatelessWidget {
         ToastStatus.danger,
       ),
       IdiomReminderFeedback.noIdiomsInCategory => (
-        l10n.reminderNoIdiomsInCategory,
+        l10n.reminderNoMatchingItems,
         ToastStatus.warning,
       ),
       IdiomReminderFeedback.saveError => (
-        l10n.loadErrorTitle,
+        l10n.somethingWentWrong,
         ToastStatus.danger,
       ),
     };

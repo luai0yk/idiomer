@@ -78,7 +78,7 @@ class HomeWelcomeHeader extends StatelessWidget {
             if (onOpenReminder != null) ...[
               MyIconButton.ghost(
                 icon: AppIcons.notifications,
-                tooltip: l10n.idiomReminder,
+                tooltip: l10n.learningReminder,
                 iconColor: primary,
                 onPressed: onOpenReminder!,
               ),

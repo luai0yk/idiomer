@@ -44,7 +44,7 @@ class ReminderCategoryCard extends StatelessWidget {
     final badgeColor = hasError
         ? extendedColors.danger.color
         : colorScheme.primary;
-    final subtitle = filterSummary ?? l10n.reminderCategoryRequiredHint;
+    final subtitle = filterSummary ?? l10n.reminderFiltersRequiredHint;
     final subtitleColor = hasAnyFilter
         ? colorScheme.primary
         : (hasError
@@ -60,7 +60,7 @@ class ReminderCategoryCard extends StatelessWidget {
       child: MyListTile(
         leading: SettingIconBadge(icon: AppIcons.filter, color: badgeColor),
         borderRadius: context.brXl,
-        title: l10n.reminderCategoryTitle,
+        title: l10n.filters,
         subtitle: subtitle,
         subtitleColor: subtitleColor,
         trailingIcon: AppIcons.arrowForward(context),

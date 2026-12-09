@@ -61,12 +61,12 @@ class IdiomSortMenu extends StatelessWidget {
           items: [
             MyPopupMenuItem(
               value: IdiomSortOption.mostPopular,
-              label: l10n.sortMostPopular,
+              label: l10n.mostPopular,
               isSelected: sortOption == IdiomSortOption.mostPopular,
             ),
             MyPopupMenuItem(
               value: IdiomSortOption.leastPopular,
-              label: l10n.sortLeastPopular,
+              label: l10n.leastPopular,
               isSelected: sortOption == IdiomSortOption.leastPopular,
             ),
             MyPopupMenuItem(
@@ -123,8 +123,8 @@ class IdiomSortMenu extends StatelessWidget {
     return switch (option) {
       IdiomSortOption.aToZ => l10n.sortAZ,
       IdiomSortOption.zToA => l10n.sortZA,
-      IdiomSortOption.mostPopular => l10n.sortMostPopular,
-      IdiomSortOption.leastPopular => l10n.sortLeastPopular,
+      IdiomSortOption.mostPopular => l10n.mostPopular,
+      IdiomSortOption.leastPopular => l10n.leastPopular,
     };
   }
 }

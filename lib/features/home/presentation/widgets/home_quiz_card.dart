@@ -56,7 +56,7 @@ class HomeQuizCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  l10n.dailyQuizTitle,
+                  l10n.quickQuiz,
                   style: textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w800,
                     color: colorScheme.onSurface,

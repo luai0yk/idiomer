@@ -69,11 +69,11 @@ void main() {
         ),
       );
 
-      expect(find.text('Idiom of the Day'), findsOneWidget);
+      expect(find.text('Daily Pick'), findsOneWidget);
       final titleBadge = tester.widget<MyCard>(
         find
             .ancestor(
-              of: find.text('Idiom of the Day'),
+              of: find.text('Daily Pick'),
               matching: find.byType(MyCard),
             )
             .first,
@@ -157,7 +157,7 @@ void main() {
       ),
     );
 
-    expect(find.text('تعبير اليوم'), findsOneWidget);
+    expect(find.text('اختيار اليوم'), findsOneWidget);
     expect(find.text('مثال'), findsNothing);
     expect(find.text('المعنى'), findsNothing);
   });

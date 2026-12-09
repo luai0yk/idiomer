@@ -229,7 +229,7 @@ class _IdiomsPageState extends State<IdiomsPage> {
         state.status == IdiomsStatus.loading) {
       return SliverFillRemaining(
         hasScrollBody: false,
-        child: Center(child: MyLoadingState(label: l10n.loadingIdioms)),
+        child: Center(child: MyLoadingState(label: l10n.loadingContent)),
       );
     }
 
@@ -239,7 +239,7 @@ class _IdiomsPageState extends State<IdiomsPage> {
         child: Center(
           child: MyEmptyState(
             icon: AppIcons.error,
-            title: l10n.loadErrorTitle,
+            title: l10n.somethingWentWrong,
             subtitle: l10n.loadErrorSubtitle,
             actionText: l10n.retry,
             onAction: () {
@@ -274,8 +274,8 @@ class _IdiomsPageState extends State<IdiomsPage> {
         child: Center(
           child: MyEmptyState(
             icon: AppIcons.idioms,
-            title: l10n.noIdiomsTitle,
-            subtitle: l10n.noIdiomsSubtitle,
+            title: l10n.noEntriesYet,
+            subtitle: l10n.noEntriesSubtitle,
           ),
         ),
       );

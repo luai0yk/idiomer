@@ -92,7 +92,7 @@ class TtsSpeakerPickerSheet extends StatelessWidget {
     final choices = <_SpeakerChoice>[
       _SpeakerChoice(
         voice: null,
-        title: l10n.ttsDefaultVoice,
+        title: l10n.defaultOption,
         subtitle: accent.localeCode,
       ),
       for (final voice in voices)
@@ -116,7 +116,7 @@ class TtsSpeakerPickerSheet extends StatelessWidget {
     final enableSearch = voices.length > 6;
 
     return MyBottomSheet(
-      title: l10n.ttsVoice,
+      title: l10n.speaker,
       padding: EdgeInsets.zero,
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -165,8 +165,8 @@ class TtsSpeakerPickerSheet extends StatelessWidget {
                       isSelected: isSelected,
                       isPlaying: isPlaying,
                       playTooltip: isPlaying
-                          ? l10n.stopSpeaking
-                          : l10n.ttsSample,
+                          ? l10n.stop
+                          : l10n.voiceSample,
                       dangerColor: extendedColors.danger.color,
                       textTheme: textTheme,
                       colorScheme: colorScheme,

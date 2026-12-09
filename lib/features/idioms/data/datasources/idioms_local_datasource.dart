@@ -129,7 +129,13 @@ class IdiomsLocalDataSourceImpl implements IdiomsLocalDataSource {
         ),
     ];
 
-    final statement = _db.select(_db.idioms).join(joins);
+    final flashcardMatch = _db.selectOnly(_db.flashcardGroupItems)
+      ..addColumns([_db.flashcardGroupItems.id])
+      ..where(_db.flashcardGroupItems.idiomId.equalsExp(_db.idioms.id));
+    final isInFlashcardsExpr = existsQuery(flashcardMatch);
+
+    final statement = _db.select(_db.idioms).join(joins)
+      ..addColumns([isInFlashcardsExpr]);
 
     if (type != null) {
       statement.where(_db.idioms.type.equals(type.dbValue));
@@ -175,6 +181,7 @@ class IdiomsLocalDataSourceImpl implements IdiomsLocalDataSource {
           type: IdiomType.fromDb(idiom.type),
           region: IdiomRegion.fromDb(idiom.region),
           isFavorite: fav != null,
+          isInFlashcards: row.read(isInFlashcardsExpr) ?? false,
         );
       }).toList();
     });

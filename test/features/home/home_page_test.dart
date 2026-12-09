@@ -130,7 +130,7 @@ void main() {
       await tester.pump();
 
       expect(find.byType(HomeFlashcardsSection), findsNothing);
-      expect(find.text('Continue Studying'), findsNothing);
+      expect(find.text('Flashcards'), findsNothing);
       expect(find.byType(HomeCategoriesSection), findsOneWidget);
       expect(find.text('Browse Idioms'), findsNothing);
       expect(find.text('View All'), findsNothing);
@@ -200,9 +200,9 @@ void main() {
       await tester.pump();
 
       expect(find.byType(HomeFlashcardsSection), findsOneWidget);
-      expect(find.text('Continue Studying'), findsOneWidget);
+      expect(find.text('Flashcards'), findsOneWidget);
       expect(find.text('Travel Idioms'), findsOneWidget);
-      expect(find.text('5 idioms'), findsOneWidget);
+      expect(find.text('5 Flashcards'), findsOneWidget);
       expect(find.text('Empty Deck'), findsNothing);
 
       final quizBottom = tester.getBottomLeft(find.byType(HomeQuizCard)).dy;
@@ -509,7 +509,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Idiom Quiz'));
+      await tester.tap(find.text('Quick Quiz'));
       await tester.pumpAndSettle();
 
       expect(find.byType(IdiomFilterSheet), findsNothing);

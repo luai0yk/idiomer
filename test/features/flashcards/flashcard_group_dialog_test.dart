@@ -105,7 +105,7 @@ void main() {
 
       expect(find.byIcon(AppIcons.flashcards), findsOneWidget);
       expect(find.byType(MyCheckboxTile), findsOneWidget);
-      expect(find.text('Fill with 8 idioms'), findsOneWidget);
+      expect(find.text('Fill with 8 cards'), findsOneWidget);
       expect(find.byIcon(AppIcons.filter), findsNothing);
 
       await tester.enterText(find.byType(TextFormField), 'Business Deck');

@@ -87,11 +87,11 @@ class SettingsHelper {
     final l10n = context.l10n;
     switch (accent) {
       case TtsAccent.us:
-        return l10n.ttsAccentUs;
+        return l10n.us;
       case TtsAccent.uk:
-        return l10n.ttsAccentUk;
+        return l10n.uk;
       case TtsAccent.au:
-        return l10n.ttsAccentAu;
+        return l10n.au;
     }
   }
 
@@ -119,9 +119,9 @@ class SettingsHelper {
     final l10n = context.l10n;
     switch (action) {
       case IdiomTapAction.details:
-        return l10n.idiomDetails;
+        return l10n.details;
       case IdiomTapAction.share:
-        return l10n.shareSheetOption;
+        return l10n.shareSheet;
     }
   }
 

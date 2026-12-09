@@ -4,27 +4,27 @@ import 'package:idiomer/features/idioms/domain/entities/idiom_type.dart';
 
 String idiomTypeLabel(AppLocalizations l10n, IdiomType type) {
   return switch (type) {
-    IdiomType.idiom => l10n.idiomTypeIdiom,
-    IdiomType.expression => l10n.idiomTypeExpression,
-    IdiomType.slang => l10n.idiomTypeSlang,
-    IdiomType.proverb => l10n.idiomTypeProverb,
+    IdiomType.idiom => l10n.idioms,
+    IdiomType.expression => l10n.expressions,
+    IdiomType.slang => l10n.slang,
+    IdiomType.proverb => l10n.proverbs,
   };
 }
 
 String idiomTypePluralLabel(AppLocalizations l10n, IdiomType type) {
   return switch (type) {
-    IdiomType.idiom => l10n.idiomTypesIdioms,
-    IdiomType.expression => l10n.idiomTypesExpressions,
-    IdiomType.slang => l10n.idiomTypesSlang,
-    IdiomType.proverb => l10n.idiomTypesProverbs,
+    IdiomType.idiom => l10n.idioms,
+    IdiomType.expression => l10n.expressions,
+    IdiomType.slang => l10n.slang,
+    IdiomType.proverb => l10n.proverbs,
   };
 }
 
 String idiomRegionLabel(AppLocalizations l10n, IdiomRegion region) {
   return switch (region) {
-    IdiomRegion.us => l10n.idiomRegionUs,
-    IdiomRegion.uk => l10n.idiomRegionUk,
-    IdiomRegion.both => l10n.idiomRegionBoth,
+    IdiomRegion.us => l10n.us,
+    IdiomRegion.uk => l10n.uk,
+    IdiomRegion.both => l10n.usUk,
   };
 }
 

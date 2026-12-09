@@ -63,7 +63,7 @@ class QuizOverviewPage extends StatelessWidget {
             if (state.status == QuizOverviewStatus.initial ||
                 state.status == QuizOverviewStatus.loading) {
               return Center(
-                child: MyLoadingState(label: l10n.loadingQuizOverview),
+                child: MyLoadingState(label: l10n.loadingQuizzes),
               );
             }
 
@@ -71,7 +71,7 @@ class QuizOverviewPage extends StatelessWidget {
               return Center(
                 child: MyEmptyState(
                   icon: AppIcons.error,
-                  title: l10n.loadErrorTitle,
+                  title: l10n.somethingWentWrong,
                   subtitle: l10n.loadErrorSubtitle,
                   actionText: l10n.retry,
                   onAction: () =>
@@ -183,7 +183,7 @@ class QuizOverviewPage extends StatelessWidget {
       if (!context.mounted) return;
       if (questions.isEmpty) {
         ToastHelper.show(
-          msg: l10n.notEnoughIdiomsForQuiz,
+          msg: l10n.notEnoughItemsForQuiz,
           status: ToastStatus.warning,
         );
         return;
@@ -197,7 +197,7 @@ class QuizOverviewPage extends StatelessWidget {
       );
     } catch (_) {
       if (!context.mounted) return;
-      ToastHelper.show(msg: l10n.loadErrorTitle, status: ToastStatus.danger);
+      ToastHelper.show(msg: l10n.somethingWentWrong, status: ToastStatus.danger);
     }
   }
 
@@ -213,7 +213,7 @@ class QuizOverviewPage extends StatelessWidget {
       await QuizAttemptsBottomSheet.show(context, logs: logs);
     } catch (_) {
       if (!context.mounted) return;
-      ToastHelper.show(msg: l10n.loadErrorTitle, status: ToastStatus.danger);
+      ToastHelper.show(msg: l10n.somethingWentWrong, status: ToastStatus.danger);
     }
   }
 
@@ -237,7 +237,7 @@ class QuizOverviewPage extends StatelessWidget {
               ToastHelper.show(msg: l10n.quizDeleted, status: ToastStatus.info);
             } catch (_) {
               ToastHelper.show(
-                msg: l10n.loadErrorTitle,
+                msg: l10n.somethingWentWrong,
                 status: ToastStatus.danger,
               );
             }
@@ -268,7 +268,7 @@ class QuizOverviewPage extends StatelessWidget {
               );
             } catch (_) {
               ToastHelper.show(
-                msg: l10n.loadErrorTitle,
+                msg: l10n.somethingWentWrong,
                 status: ToastStatus.danger,
               );
             }
@@ -372,8 +372,7 @@ class _StartQuizCard extends StatelessWidget {
                         ],
                       ),
                     ),
-                    MyCard.bordered(
-                      color: colorScheme.surface.withValues(alpha: 0.7),
+                    MyCard.outlined(
                       borderColor: primary.withValues(alpha: 0.35),
                       borderRadius: context.brCircular,
                       padding: EdgeInsets.symmetric(

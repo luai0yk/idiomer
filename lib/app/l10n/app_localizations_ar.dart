@@ -12,7 +12,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get required => 'مطلوب';
 
   @override
-  String get invalidEmail => 'إيميل غير صالح';
+  String get invalidEmail => 'بريد إلكتروني غير صالح';
 
   @override
   String get invalidPhoneNumber => 'رقم هاتف غير صحيح';
@@ -27,7 +27,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get viewAll => 'عرض الكل';
 
   @override
-  String get ok => 'حسنا';
+  String get ok => 'حسنًا';
 
   @override
   String get date => 'التاريخ';
@@ -63,16 +63,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get clearRecentImagesTitle => 'مسح الصور الحديثة؟';
 
   @override
-  String get clearAllMessage => 'هل أنت متأكد من مسح جميع الصور الحديثة؟';
+  String get clearRecentImagesMessage =>
+      'هل أنت متأكد من مسح جميع الصور الحديثة؟';
 
   @override
   String get clear => 'مسح';
 
   @override
   String get cancel => 'إلغاء';
-
-  @override
-  String get generalSettings => 'التفضيلات';
 
   @override
   String get theme => 'السمة';
@@ -96,22 +94,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get arabic => 'العربية';
 
   @override
-  String get selectTheme => 'اختر المظهر';
-
-  @override
-  String get selectLanguage => 'اختر اللغة';
-
-  @override
-  String get search => 'بحث..';
+  String get search => 'بحث...';
 
   @override
   String get noResultsFound => 'لم يتم العثور على نتائج';
 
   @override
-  String get tryDifferentSearchTerms => 'جرّب كلمات بحث مختلفة';
-
-  @override
-  String get tryAdjustingSearch => 'حاول تعديل كلمات البحث';
+  String get tryAdjustingSearch => 'جرّب تعديل كلمات البحث';
 
   @override
   String get noData => 'لا توجد بيانات';
@@ -120,7 +109,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noDataSubtitle => 'لا يوجد شيء لعرضه هنا';
 
   @override
-  String get selectColor => 'اختر لون';
+  String get selectColor => 'اختر لونًا';
 
   @override
   String get customColor => 'لون مخصص';
@@ -147,7 +136,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get back => 'رجوع';
 
   @override
-  String get setAsFavorite => 'تعيين كمفضلة';
+  String get setAsFavorite => 'إضافة إلى المفضلة';
 
   @override
   String get removeFavorite => 'إزالة من المفضلة';
@@ -162,7 +151,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get selectIcon => 'اختر أيقونة';
 
   @override
-  String get idioms => 'التعابير';
+  String get idioms => 'مصطلحات';
+
+  @override
+  String get expressions => 'عبارات';
+
+  @override
+  String get slang => 'عامية';
+
+  @override
+  String get proverbs => 'أمثال';
 
   @override
   String get favorites => 'المفضلة';
@@ -171,57 +169,55 @@ class AppLocalizationsAr extends AppLocalizations {
   String get flashcards => 'البطاقات';
 
   @override
-  String get noIdiomsTitle => 'لا توجد تعابير بعد';
+  String get noEntriesYet => 'لا توجد عناصر بعد';
 
   @override
-  String get noIdiomsSubtitle => 'ستظهر مجموعة التعابير الخاصة بك هنا.';
+  String get noEntriesSubtitle =>
+      'ستظهر المصطلحات والعبارات والعامية والأمثال هنا.';
 
   @override
-  String get noFavoritesTitle => 'لا توجد مفضلات بعد';
+  String get noFavoritesYet => 'لا توجد مفضلات بعد';
 
   @override
   String get noFavoritesSubtitle =>
-      'احفظ التعابير التي تعجبك للوصول إليها بسرعة هنا.';
+      'احفظ المصطلحات والعبارات المفضلة لديك للوصول إليها بسرعة هنا.';
 
   @override
-  String get noFlashcardsTitle => 'لا توجد بطاقات بعد';
+  String get noFlashcardsYet => 'لا توجد بطاقات بعد';
 
   @override
-  String get noFlashcardsSubtitle =>
-      'تدرّب وراجع التعابير باستخدام البطاقات هنا.';
-
-  @override
-  String get appName => 'Idiomer';
+  String get noFlashcardsSubtitle => 'تدرّب وراجع باستخدام البطاقات هنا.';
 
   @override
   String get retry => 'إعادة المحاولة';
 
   @override
-  String get dbSetupSubtitle => 'جارٍ تجهيز مكتبة التعابير الإنجليزية والعربية';
+  String get dbSetupSubtitle =>
+      'جارٍ تجهيز مكتبة المصطلحات والعبارات والعامية والأمثال';
 
   @override
-  String get dbSetupBadgeLabel => 'التعابير الإنجليزية والعربية';
+  String get dbSetupBadgeLabel => 'المكتبة الإنجليزية والعربية';
 
   @override
   String get dbSetupOneTimeNote => 'إعداد لمرة واحدة للاستخدام دون إنترنت';
 
   @override
-  String get dbStepCheck => 'فحص';
+  String get check => 'فحص';
 
   @override
-  String get dbStepDownload => 'تحميل';
+  String get download => 'تحميل';
 
   @override
-  String get dbStepExtract => 'استخراج';
+  String get extract => 'استخراج';
 
   @override
-  String get dbStepVerify => 'تحقق';
+  String get verify => 'تحقق';
 
   @override
   String get dbChecking => 'جارٍ التحقق من قاعدة البيانات المحلية...';
 
   @override
-  String get dbDownloading => 'جارٍ تحميل قاعدة بيانات التعابير...';
+  String get dbDownloading => 'جارٍ تحميل قاعدة البيانات...';
 
   @override
   String get dbExtracting => 'جارٍ استخراج قاعدة البيانات...';
@@ -230,88 +226,73 @@ class AppLocalizationsAr extends AppLocalizations {
   String get dbVerifying => 'جارٍ التحقق من سلامة قاعدة البيانات...';
 
   @override
-  String get dbReady => 'جاهز';
+  String get ready => 'جاهز';
 
   @override
-  String get noInternetTitle => 'لا يوجد اتصال بالإنترنت';
+  String get noInternetConnection => 'لا يوجد اتصال بالإنترنت';
 
   @override
   String get noInternetSubtitle =>
-      'يرجى التحقق من اتصالك بالإنترنت والمحاولة مرة أخرى لتحميل قاعدة بيانات التعابير.';
+      'يرجى التحقق من اتصالك بالإنترنت والمحاولة مرة أخرى لتحميل قاعدة البيانات.';
 
   @override
-  String get dbDownloadFailedTitle => 'فشل التحميل';
+  String get downloadFailed => 'فشل التحميل';
 
   @override
   String get dbDownloadFailedSubtitle =>
-      'تعذّر تحميل قاعدة بيانات التعابير. يرجى المحاولة مرة أخرى.';
+      'تعذّر تحميل قاعدة البيانات. يرجى المحاولة مرة أخرى.';
 
   @override
-  String get dbExtractionFailedTitle => 'فشل الاستخراج';
+  String get extractionFailed => 'فشل الاستخراج';
 
   @override
   String get dbExtractionFailedSubtitle =>
       'تعذّر استخراج الملف المحمّل. يرجى إعادة المحاولة.';
 
   @override
-  String get dbVerificationFailedTitle => 'فشل التحقق من قاعدة البيانات';
+  String get databaseVerificationFailed => 'فشل التحقق من قاعدة البيانات';
 
   @override
   String get dbVerificationFailedSubtitle =>
       'تبدو قاعدة البيانات المحلية غير مكتملة أو تالفة. يرجى إعادة المحاولة.';
 
   @override
-  String get dbSetupFailedTitle => 'فشل الإعداد';
+  String get setupFailed => 'فشل الإعداد';
 
   @override
   String get dbSetupFailedSubtitle =>
       'حدث خطأ غير متوقع أثناء تجهيز قاعدة البيانات.';
 
   @override
-  String get searchIdiomsHint => 'ابحث في التعابير أو الترجمات أو الأمثلة...';
+  String get all => 'الكل';
 
   @override
-  String get allCategories => 'الكل';
-
-  @override
-  String get expandCategories => 'عرض جميع التصنيفات';
-
-  @override
-  String get collapseCategories => 'طيّ التصنيفات';
-
-  @override
-  String get loadErrorTitle => 'حدث خطأ ما';
+  String get somethingWentWrong => 'حدث خطأ ما';
 
   @override
   String get loadErrorSubtitle =>
-      'تعذّر تحميل التعابير حالياً. يرجى المحاولة مرة أخرى.';
+      'تعذّر تحميل المحتوى حاليًا. يرجى المحاولة مرة أخرى.';
 
   @override
-  String get idiomDetails => 'تفاصيل التعبير';
+  String get details => 'التفاصيل';
 
   @override
-  String get idiomLabel => 'التعبير';
+  String get meaning => 'المعنى';
 
   @override
-  String get translationLabel => 'الترجمة';
+  String get meanings => 'المعاني';
 
   @override
-  String get meaningLabel => 'المعنى';
+  String get example => 'المثال';
 
   @override
-  String get meaningsLabel => 'المعاني';
+  String get examples => 'الأمثلة';
 
   @override
-  String get exampleLabel => 'المثال';
+  String get notes => 'ملاحظات';
 
   @override
-  String get examplesLabel => 'الأمثلة';
-
-  @override
-  String get notesLabel => 'ملاحظات';
-
-  @override
-  String get categoriesLabel => 'التصنيفات';
+  String get categories => 'التصنيفات';
 
   @override
   String get share => 'مشاركة';
@@ -320,57 +301,42 @@ class AppLocalizationsAr extends AppLocalizations {
   String get copy => 'نسخ';
 
   @override
-  String get copyAll => 'نسخ الكل';
-
-  @override
   String get copiedToClipboard => 'تم النسخ إلى الحافظة';
 
   @override
-  String get idiomNotFoundTitle => 'التعبير غير موجود';
+  String get entryNotFound => 'العنصر غير موجود';
 
   @override
-  String get idiomNotFoundSubtitle =>
-      'تعذّر تحميل هذا التعبير من قاعدة البيانات.';
+  String get entryNotFoundSubtitle =>
+      'تعذّر تحميل هذا العنصر من قاعدة البيانات.';
 
   @override
-  String get addedToFavorites => 'تمت الإضافة إلى المفضلة';
+  String get clearAllFavoritesTitle => 'مسح جميع المفضلات؟';
 
   @override
-  String get removedFromFavorites => 'تمت الإزالة من المفضلة';
+  String get clearAllFavoritesMessage =>
+      'هل أنت متأكد من إزالة جميع العناصر المحفوظة من المفضلة؟';
 
   @override
-  String get clearFavoritesTitle => 'مسح جميع المفضلات؟';
+  String get allFavoritesCleared => 'تم مسح جميع المفضلات';
 
   @override
-  String get clearFavoritesMessage =>
-      'هل أنت متأكد من إزالة جميع التعابير المحفوظة من المفضلة؟';
+  String get whatsapp => 'واتساب';
 
   @override
-  String get favoritesCleared => 'تم مسح جميع المفضلات';
+  String get saveImage => 'حفظ كصورة';
 
   @override
-  String get shareIdiom => 'مشاركة التعبير';
+  String get shareImage => 'مشاركة كصورة';
 
   @override
-  String get shareViaWhatsApp => 'واتساب';
+  String get shareText => 'مشاركة كنص';
 
   @override
-  String get saveAsImage => 'حفظ كصورة';
+  String get other => 'أخرى';
 
   @override
-  String get shareAsImage => 'مشاركة كصورة';
-
-  @override
-  String get shareAsText => 'مشاركة كنص';
-
-  @override
-  String get shareOther => 'أخرى';
-
-  @override
-  String get imageSaved => 'تم حفظ الصورة بنجاح';
-
-  @override
-  String get failedToSaveImage => 'تعذّر حفظ الصورة';
+  String get couldNotSaveImage => 'تعذّر حفظ الصورة';
 
   @override
   String get failedToShare => 'فشلت المشاركة';
@@ -394,20 +360,30 @@ class AppLocalizationsAr extends AppLocalizations {
   String get goodEvening => 'مساء الخير';
 
   @override
-  String get homeMotivationalSubtitle => 'أتقن تعبيراً إنجليزياً جديداً كل يوم';
+  String get homeSubtitle => 'تعلّم الإنجليزية إلى ما هو أبعد من الكلمات';
 
   @override
-  String get idiomOfTheDay => 'تعبير اليوم';
+  String get dailyPick => 'اختيار اليوم';
 
   @override
-  String get dailyQuizTitle => 'اختبار التعابير';
+  String get quickQuiz => 'اختبار سريع';
 
   @override
-  String get quizFirstTimeSubtitle => 'اختبر نفسك في 8 تعابير خلال دقيقتين';
+  String get quizFirstTimeSubtitle => 'اختبر نفسك في 8 أسئلة خلال دقيقتين';
 
   @override
   String quizOverviewSubtitle(int count, int avg) {
-    return 'تم إكمال $count اختبارات • المتوسط $avg%';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تم إكمال $count اختبار',
+      many: 'تم إكمال $count اختبارًا',
+      few: 'تم إكمال $count اختبارات',
+      two: 'تم إكمال اختبارين',
+      one: 'تم إكمال اختبار واحد',
+      zero: 'لم يُكمل أي اختبار',
+    );
+    return '$_temp0 • المتوسط $avg%';
   }
 
   @override
@@ -418,9 +394,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get selectCategory => 'اختر التصنيف';
-
-  @override
-  String get filterByCategory => 'تصفية حسب التصنيف';
 
   @override
   String get quizOverview => 'ملخص الاختبارات';
@@ -497,16 +470,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get submitQuiz => 'تأكيد الإجابات';
 
   @override
-  String get quizQuestionPrompt => 'أي تعبير يطابق هذا التعريف؟';
-
-  @override
-  String get quizCompletedTitle => 'تم إكمال الاختبار!';
-
-  @override
-  String get timeUpTitle => 'انتهى الوقت!';
-
-  @override
-  String get completionTime => 'وقت الإنجاز';
+  String get quizQuestionPrompt => 'أي خيار يطابق هذا التعريف؟';
 
   @override
   String get yourScore => 'نتيجتك';
@@ -515,16 +479,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tryAgain => 'حاول مرة أخرى';
 
   @override
-  String get backToOverview => 'عرض الملخص';
+  String get leaveQuizTitle => 'مغادرة الاختبار؟';
 
   @override
-  String get backToHome => 'العودة للرئيسية';
-
-  @override
-  String get exitQuizTitle => 'مغادرة الاختبار؟';
-
-  @override
-  String get exitQuizMessage => 'سيتم فقدان تقدمك الحالي في الاختبار.';
+  String get leaveQuizMessage => 'سيتم فقدان تقدمك الحالي في الاختبار.';
 
   @override
   String get leave => 'مغادرة';
@@ -533,7 +491,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get stay => 'البقاء';
 
   @override
-  String get notEnoughIdiomsForQuiz => 'لا توجد تعابير كافية لبدء الاختبار.';
+  String get notEnoughItemsForQuiz => 'لا تتوفر عناصر كافية لبدء الاختبار.';
 
   @override
   String get noQuizzesYet => 'لم تكمل أي اختبار بعد';
@@ -548,11 +506,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get unanswered => 'لم تتم الإجابة';
 
   @override
-  String correctAnswerLabel(String answer) {
-    return 'الصحيح: $answer';
-  }
-
-  @override
   String get addToFlashcards => 'إضافة إلى البطاقات';
 
   @override
@@ -561,18 +514,10 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String alreadyInGroup(String group) {
-    return 'موجود بالفعل في \"$group\"';
-  }
-
-  @override
-  String get changeGroup => 'تغيير';
+  String get change => 'تغيير';
 
   @override
   String get chooseFlashcardGroup => 'اختر مجموعة البطاقات';
-
-  @override
-  String get moveToGroup => 'نقل إلى مجموعة';
 
   @override
   String movedToGroup(String group) {
@@ -595,9 +540,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get renameGroup => 'إعادة تسمية المجموعة';
 
   @override
-  String get deleteGroup => 'حذف المجموعة';
-
-  @override
   String get deleteGroupTitle => 'حذف المجموعة؟';
 
   @override
@@ -606,20 +548,20 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get clearFlashcardsTitle => 'مسح جميع البطاقات؟';
+  String get clearAllFlashcardsTitle => 'مسح جميع البطاقات؟';
 
   @override
-  String get clearFlashcardsMessage =>
+  String get clearAllFlashcardsMessage =>
       'هل أنت متأكد من حذف جميع مجموعات البطاقات وبطاقاتها؟';
 
   @override
-  String get flashcardsCleared => 'تم مسح جميع البطاقات';
+  String get allFlashcardsCleared => 'تم مسح جميع البطاقات';
 
   @override
   String get groupName => 'اسم المجموعة';
 
   @override
-  String get groupNameHint => 'أدخل اسم المجموعة...';
+  String get enterGroupName => 'أدخل اسم المجموعة...';
 
   @override
   String get groupAlreadyExists => 'توجد مجموعة بهذا الاسم بالفعل';
@@ -634,22 +576,22 @@ class AppLocalizationsAr extends AppLocalizations {
   String get groupDeleted => 'تم حذف المجموعة';
 
   @override
-  String idiomsCount(int count) {
+  String flashcardsCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count تعبير',
-      many: '$count تعبيراً',
-      few: '$count تعابير',
-      two: 'تعبيران',
-      one: 'تعبير واحد',
-      zero: '0 تعابير',
+      other: '$count بطاقة',
+      many: '$count بطاقة',
+      few: '$count بطاقات',
+      two: 'بطاقتان',
+      one: 'بطاقة واحدة',
+      zero: '0 بطاقات',
     );
     return '$_temp0';
   }
 
   @override
-  String get studyFlashcards => 'دراسة';
+  String get study => 'دراسة';
 
   @override
   String get tapCardToFlip => 'اضغط على البطاقة لإظهار الترجمة والمعنى';
@@ -658,14 +600,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noOtherGroups => 'لا توجد مجموعات أخرى';
 
   @override
-  String get noGroupIdiomsTitle => 'لا توجد تعابير في هذه المجموعة';
+  String get noGroupCardsTitle => 'لا توجد بطاقات في هذه المجموعة';
 
   @override
-  String get noGroupIdiomsSubtitle =>
-      'أضف تعابير من صفحة التفاصيل أو انقل تعابير من مجموعة أخرى.';
+  String get noGroupCardsSubtitle =>
+      'أضف بطاقات من صفحة التفاصيل أو انقلها من مجموعة أخرى.';
 
   @override
-  String get generalGroup => 'عام';
+  String get general => 'عام';
 
   @override
   String get viewDetails => 'عرض التفاصيل';
@@ -683,34 +625,28 @@ class AppLocalizationsAr extends AppLocalizations {
   String get create => 'إنشاء';
 
   @override
-  String get flipCard => 'اقلب البطاقة';
-
-  @override
   String get shuffle => 'خلط';
 
   @override
-  String get imageSavedToDownloads => 'تم الحفظ في Downloads/Idiomer';
+  String get savedToDownloads => 'تم الحفظ في Downloads/Idiomer';
 
   @override
-  String get readOnlyReview => 'للمراجعة فقط';
-
-  @override
-  String get reviewQuizNotFound => 'لم يتم العثور على الاختبار';
+  String get quizAttemptNotFound => 'لم يتم العثور على الاختبار';
 
   @override
   String get takeQuiz => 'إجراء اختبار';
 
   @override
-  String get showIdiomsList => 'عرض التعبيرات';
+  String get showCards => 'عرض البطاقات';
 
   @override
   String get loading => 'جارٍ التحميل...';
 
   @override
-  String get loadingIdioms => 'جارٍ تحميل التعابير...';
+  String get loadingContent => 'جارٍ تحميل المحتوى...';
 
   @override
-  String get loadingIdiomDetails => 'جارٍ تحميل التعبير...';
+  String get loadingDetails => 'جارٍ تحميل التفاصيل...';
 
   @override
   String get loadingFavorites => 'جارٍ تحميل المفضلة...';
@@ -722,69 +658,60 @@ class AppLocalizationsAr extends AppLocalizations {
   String get preparingQuiz => 'جارٍ تجهيز الاختبار...';
 
   @override
-  String get loadingQuizOverview => 'جارٍ تحميل الاختبارات...';
+  String get loadingQuizzes => 'جارٍ تحميل الاختبارات...';
 
   @override
-  String get loadingQuizReview => 'جارٍ تحميل المراجعة...';
+  String get loadingReview => 'جارٍ تحميل المراجعة...';
 
   @override
-  String get continueStudying => 'مواصلة الدراسة';
-
-  @override
-  String get browseCategories => 'تصفح التصنيفات';
-
-  @override
-  String get browseIdioms => 'تصفح المصطلحات';
-
-  @override
-  String get behaviorSettings => 'المحتوى والسلوك';
+  String get contentAndBehavior => 'المحتوى والسلوك';
 
   @override
   String get showTranslation => 'إظهار الترجمة';
 
   @override
   String get showTranslationSubtitle =>
-      'عرض الترجمة العربية للتعابير والأمثلة في التطبيق';
+      'عرض الترجمة العربية للمصطلحات والعبارات والأمثلة';
 
   @override
-  String get idiomTapAction => 'عند الضغط على تعبير';
+  String get whenTappingAnItem => 'عند الضغط على عنصر';
 
   @override
-  String get shareSheetOption => 'نافذة المشاركة';
+  String get shareSheet => 'نافذة المشاركة';
 
   @override
   String get defaultTab => 'التبويب الافتراضي';
 
   @override
-  String get ttsSettings => 'النطق الصوتي';
+  String get textToSpeech => 'النطق الصوتي';
 
   @override
-  String get ttsAccent => 'اللهجة';
+  String get accent => 'اللهجة';
 
   @override
-  String get ttsAccentUs => 'أمريكي';
+  String get us => 'أمريكي';
 
   @override
-  String get ttsAccentUk => 'بريطاني';
+  String get uk => 'بريطاني';
 
   @override
-  String get ttsAccentAu => 'أسترالي';
+  String get au => 'أسترالي';
 
   @override
-  String get ttsVoice => 'المتحدث';
+  String get speaker => 'المتحدث';
 
   @override
-  String get ttsDefaultVoice => 'افتراضي';
+  String get defaultOption => 'افتراضي';
 
   @override
   String get ttsNoVoicesAvailable =>
       'لا توجد أصوات إنجليزية مثبّتة في هذا المحرك';
 
   @override
-  String get ttsSpeed => 'سرعة النطق';
+  String get speechSpeed => 'سرعة النطق';
 
   @override
-  String get ttsSample => 'تجربة الصوت';
+  String get voiceSample => 'تجربة الصوت';
 
   @override
   String get ttsSampleSentence =>
@@ -794,7 +721,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get listen => 'استماع';
 
   @override
-  String get stopSpeaking => 'إيقاف';
+  String get stop => 'إيقاف';
 
   @override
   String get deviceTtsSettings => 'إعدادات النطق في الجهاز';
@@ -808,49 +735,45 @@ class AppLocalizationsAr extends AppLocalizations {
       'تعذّر فتح إعدادات النطق في الجهاز';
 
   @override
-  String get sharedByIdiomer => 'تمت المشاركة عبر تطبيق Idiomer';
+  String get sharedViaIdiomerApp => 'تمت المشاركة عبر تطبيق Idiomer';
 
   @override
-  String get idiomReminder => 'تذكير التعابير';
+  String get learningReminder => 'تذكير التعلّم';
 
   @override
-  String get idiomReminderSubtitle =>
-      'احصل على إشعارات مجدولة لتعابير من التصنيف الذي تختاره';
+  String get notificationsAndReminders => 'الإشعارات والتذكيرات';
 
   @override
-  String get remindersSectionTitle => 'الإشعارات والتذكيرات';
-
-  @override
-  String get reminderOff => 'متوقف';
+  String get off => 'متوقف';
 
   @override
   String get enableReminder => 'تفعيل التذكير';
 
   @override
-  String get enableReminderSubtitle => 'استلام إشعارات التعابير حسب جدولك';
+  String get enableReminderSubtitle => 'استلام إشعارات التعلّم حسب جدولك';
 
   @override
-  String get reminderCategoryTitle => 'الفلاتر';
+  String get filters => 'الفلاتر';
 
   @override
-  String get reminderCategoryRequiredHint =>
-      'اختر فلتراً واحداً على الأقل (مطلوب)';
+  String get reminderFiltersRequiredHint =>
+      'اختر فلترًا واحدًا على الأقل (مطلوب)';
 
   @override
-  String get reminderCategoryRequiredError =>
+  String get reminderFiltersRequiredError =>
       'يرجى اختيار فلتر واحد على الأقل لإشعارات التذكير';
 
   @override
-  String get reminderScheduleTitle => 'الجدول';
+  String get schedule => 'الجدول';
 
   @override
-  String get reminderFrequencyTitle => 'التكرار';
+  String get repeat => 'التكرار';
 
   @override
-  String get daily => 'يومياً';
+  String get daily => 'يوميًا';
 
   @override
-  String get weekly => 'أسبوعياً';
+  String get weekly => 'أسبوعيًا';
 
   @override
   String get timesPerDay => 'مرات في اليوم';
@@ -872,10 +795,10 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count يوماً',
+      other: '$count يومًا',
       few: '$count أيام',
       two: 'يومين',
-      one: 'يوماً واحداً',
+      one: 'يومًا واحدًا',
     );
     return 'اختر $_temp0 ($selected/$count)';
   }
@@ -885,7 +808,7 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count يوماً',
+      other: '$count يومًا',
       few: '$count أيام',
       two: 'يومين',
       one: 'يوم واحد',
@@ -897,40 +820,40 @@ class AppLocalizationsAr extends AppLocalizations {
   String get reminderTime => 'وقت التذكير';
 
   @override
-  String get firstReminderTime => 'التذكير الأول';
+  String get firstReminder => 'التذكير الأول';
 
   @override
-  String get secondReminderTime => 'التذكير الثاني';
+  String get secondReminder => 'التذكير الثاني';
 
   @override
   String get reminderDuplicateTimesError =>
       'يرجى اختيار وقتين مختلفين للتذكير اليومي';
 
   @override
-  String get reminderScheduleSummaryTitle => 'ملخص الجدول';
+  String get scheduleSummary => 'ملخص الجدول';
 
   @override
   String get saveReminder => 'حفظ التذكير';
 
   @override
-  String get reminderSaved => 'تمت جدولة تذكير التعابير';
+  String get reminderScheduled => 'تمت جدولة التذكير';
 
   @override
-  String get reminderDisabledMessage => 'تم إيقاف تذكير التعابير';
+  String get reminderTurnedOff => 'تم إيقاف التذكير';
 
   @override
   String get reminderPermissionDenied => 'مطلوب إذن الإشعارات لجدولة التذكيرات';
 
   @override
-  String get reminderNoIdiomsInCategory =>
-      'لم يتم العثور على تعابير تطابق الفلاتر المحددة';
+  String get reminderNoMatchingItems =>
+      'لم يتم العثور على عناصر تطابق الفلاتر المحددة';
 
   @override
-  String get reminderChannelName => 'تذكيرات التعابير';
+  String get learningReminders => 'تذكيرات التعلّم';
 
   @override
   String get reminderChannelDescription =>
-      'تذكيرات مجدولة لتعلّم التعابير الإنجليزية والعربية';
+      'تذكيرات مجدولة لتعلّم الإنجليزية والعربية';
 
   @override
   String get reminderDisabledSummary => 'فعّل التذكير واختر الفلاتر للبدء';
@@ -950,20 +873,20 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get flashcardAutoplay => 'نطق التعبير تلقائياً في البطاقات';
+  String get autoplayFlashcardAudio => 'نطق البطاقة تلقائيًا';
 
   @override
-  String get flashcardAutoplaySubtitle =>
-      'تشغيل النطق تلقائياً للتعبير عند عرض البطاقة غير المقلوبة';
+  String get autoplayFlashcardAudioSubtitle =>
+      'تشغيل النطق تلقائيًا عند عرض البطاقة غير المقلوبة';
 
   @override
-  String fillGroupWithIdioms(int count) {
-    return 'تعبئة المجموعة بـ $count تعابير';
+  String fillWithCards(int count) {
+    return 'تعبئة المجموعة بـ $count بطاقات';
   }
 
   @override
-  String get fillGroupWithIdiomsSubtitle =>
-      'إضافة تعابير عشوائية تلقائياً حسب الفلاتر المختارة';
+  String get fillWithCardsSubtitle =>
+      'إضافة بطاقات عشوائية تلقائيًا حسب الفلاتر المختارة';
 
   @override
   String get deleteQuizTitle => 'حذف الاختبار؟';
@@ -1000,7 +923,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get quizAttemptsHistory => 'المحاولات';
+  String get attempts => 'المحاولات';
 
   @override
   String attemptNumberLabel(int number) {
@@ -1008,82 +931,43 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get latestBadge => 'الأحدث';
+  String get latest => 'الأحدث';
 
   @override
   String get sortBy => 'ترتيب حسب';
 
   @override
-  String get sortAZ => 'أبجدياً (A–Z)';
+  String get sortAZ => 'أبجديًا (A–Z)';
 
   @override
-  String get sortZA => 'عكسياً (Z–A)';
+  String get sortZA => 'عكسيًا (Z–A)';
 
   @override
-  String get sortMostPopular => 'الأكثر شيوعاً';
+  String get mostPopular => 'الأكثر شيوعًا';
 
   @override
-  String get sortLeastPopular => 'الأقل شيوعاً';
+  String get leastPopular => 'الأقل شيوعًا';
 
   @override
-  String get idiomTypeAll => 'كل الأنواع';
+  String get usUk => 'أمريكي • بريطاني';
 
   @override
-  String get idiomTypeIdiom => 'مصطلح';
+  String get type => 'النوع';
 
   @override
-  String get idiomTypeExpression => 'عبارة';
+  String get region => 'المنطقة';
 
   @override
-  String get idiomTypeSlang => 'عامية';
-
-  @override
-  String get idiomTypeProverb => 'مثل';
-
-  @override
-  String get idiomTypesIdioms => 'مصطلحات';
-
-  @override
-  String get idiomTypesExpressions => 'عبارات';
-
-  @override
-  String get idiomTypesSlang => 'عامية';
-
-  @override
-  String get idiomTypesProverbs => 'أمثال';
-
-  @override
-  String get idiomRegionAll => 'كل اللهجات';
-
-  @override
-  String get idiomRegionUs => 'أمريكي';
-
-  @override
-  String get idiomRegionUk => 'بريطاني';
-
-  @override
-  String get idiomRegionBoth => 'أمريكي • بريطاني';
-
-  @override
-  String get filterByType => 'النوع';
-
-  @override
-  String get filterByRegion => 'المنطقة';
-
-  @override
-  String get filterIdioms => 'تصفية المصطلحات';
-
-  @override
-  String get done => 'تم';
+  String get filter => 'تصفية';
 
   @override
   String get apply => 'تطبيق';
 
   @override
-  String get variantsLabel => 'صيغ بديلة';
+  String get alsoPhrasedAs => 'صيغ بديلة';
 
   @override
-  String get selectQuizSections => 'اختر أقسام الاختبار';
+  String get chooseQuizSections => 'اختر أقسام الاختبار';
 
   @override
   String get customQuiz => 'اختبار مخصص';

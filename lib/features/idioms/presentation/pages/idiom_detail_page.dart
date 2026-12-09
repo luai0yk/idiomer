@@ -92,7 +92,7 @@ class _IdiomDetailPageState extends State<IdiomDetailPage> {
           backgroundColor: colorScheme.surface,
           body: ScrollUnderHeaderColumn(
             headerBuilder: (context, showBottomBorder) => IdiomDetailHeader(
-              title: l10n.idiomDetails,
+              title: l10n.details,
               showBottomBorder: showBottomBorder,
               actions: idiom == null
                   ? const []
@@ -139,14 +139,14 @@ class _IdiomDetailPageState extends State<IdiomDetailPage> {
   ) {
     if (state.status == IdiomDetailStatus.initial ||
         state.status == IdiomDetailStatus.loading) {
-      return Center(child: MyLoadingState(label: l10n.loadingIdiomDetails));
+      return Center(child: MyLoadingState(label: l10n.loadingDetails));
     }
 
     if (state.status == IdiomDetailStatus.error) {
       return Center(
         child: MyEmptyState(
           icon: AppIcons.error,
-          title: l10n.loadErrorTitle,
+          title: l10n.somethingWentWrong,
           subtitle: l10n.loadErrorSubtitle,
           actionText: l10n.retry,
           onAction: () => context.read<IdiomDetailCubit>().retry(),
@@ -159,8 +159,8 @@ class _IdiomDetailPageState extends State<IdiomDetailPage> {
       return Center(
         child: MyEmptyState(
           icon: AppIcons.idioms,
-          title: l10n.idiomNotFoundTitle,
-          subtitle: l10n.idiomNotFoundSubtitle,
+          title: l10n.entryNotFound,
+          subtitle: l10n.entryNotFoundSubtitle,
         ),
       );
     }
@@ -200,7 +200,7 @@ class _IdiomDetailPageState extends State<IdiomDetailPage> {
               context.verticalSpace(20),
               _buildSectionTitle(
                 context,
-                l10n.variantsLabel,
+                l10n.alsoPhrasedAs,
                 AppIcons.idioms,
                 textTheme,
                 colorScheme,
@@ -220,8 +220,8 @@ class _IdiomDetailPageState extends State<IdiomDetailPage> {
               _buildSectionTitle(
                 context,
                 idiom.definitions.length > 1
-                    ? l10n.meaningsLabel
-                    : l10n.meaningLabel,
+                    ? l10n.meanings
+                    : l10n.meaning,
                 AppIcons.info,
                 textTheme,
                 colorScheme,
@@ -242,8 +242,8 @@ class _IdiomDetailPageState extends State<IdiomDetailPage> {
               _buildSectionTitle(
                 context,
                 idiom.examples.length > 1
-                    ? l10n.examplesLabel
-                    : l10n.exampleLabel,
+                    ? l10n.examples
+                    : l10n.example,
                 AppIcons.text,
                 textTheme,
                 colorScheme,
@@ -263,7 +263,7 @@ class _IdiomDetailPageState extends State<IdiomDetailPage> {
               context.verticalSpace(20),
               _buildSectionTitle(
                 context,
-                l10n.notesLabel,
+                l10n.notes,
                 AppIcons.notes,
                 textTheme,
                 colorScheme,
@@ -557,7 +557,7 @@ class _IdiomDetailPageState extends State<IdiomDetailPage> {
                   iconColor: isSpeaking
                       ? colorScheme.primary
                       : colorScheme.onSurfaceVariant,
-                  tooltip: isSpeaking ? l10n.stopSpeaking : l10n.listen,
+                  tooltip: isSpeaking ? l10n.stop : l10n.listen,
                   autoLoading: false,
                   onPressed: () =>
                       _speakText(speakText, utteranceId: utteranceId),
@@ -699,7 +699,7 @@ class _IdiomDetailPageState extends State<IdiomDetailPage> {
     final isArabic = Directionality.of(context) == TextDirection.rtl;
     final firstCategory = idiom.categories.firstOrNull;
     final defaultGroupName =
-        firstCategory?.localizedName(isArabic: isArabic) ?? l10n.generalGroup;
+        firstCategory?.localizedName(isArabic: isArabic) ?? l10n.general;
 
     final result = await cubit.saveToDefaultFlashcardGroup(
       groupName: defaultGroupName,
@@ -710,7 +710,7 @@ class _IdiomDetailPageState extends State<IdiomDetailPage> {
     SnackBarHelper.show(
       msg: l10n.savedToGroup(result.group.name),
       status: SnackBarStatus.success,
-      actionText: l10n.changeGroup,
+      actionText: l10n.change,
       onAction: () {
         if (!context.mounted) return;
         _showChangeGroupSheet(

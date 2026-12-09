@@ -130,7 +130,7 @@ class _FlashcardGroupDialogState extends State<FlashcardGroupDialog> {
         status: ToastStatus.warning,
       );
     } catch (_) {
-      ToastHelper.show(msg: l10n.loadErrorTitle, status: ToastStatus.danger);
+      ToastHelper.show(msg: l10n.somethingWentWrong, status: ToastStatus.danger);
     }
   }
 
@@ -173,7 +173,7 @@ class _FlashcardGroupDialogState extends State<FlashcardGroupDialog> {
           region: _selectedRegion,
           categoryName: selectedCategory?.localizedName(isArabic: isArabic),
         ) ??
-        l10n.allCategories;
+        l10n.all;
 
     return MyDialog(
       title: widget.title,
@@ -198,7 +198,7 @@ class _FlashcardGroupDialogState extends State<FlashcardGroupDialog> {
                 isRequired: true,
                 maxLength: AppConstants.maxNameLength,
                 labelText: l10n.groupName,
-                hintText: l10n.groupNameHint,
+                hintText: l10n.enterGroupName,
                 textInputAction: TextInputAction.done,
                 onFieldSubmitted: (_) => _handleSubmit(),
               ),
@@ -209,10 +209,10 @@ class _FlashcardGroupDialogState extends State<FlashcardGroupDialog> {
                   borderRadius: context.brL,
                   padding: EdgeInsets.zero,
                   child: MyCheckboxTile(
-                    title: l10n.fillGroupWithIdioms(
+                    title: l10n.fillWithCards(
                       AppConstants.quizQuestionCount,
                     ),
-                    subtitle: l10n.fillGroupWithIdiomsSubtitle,
+                    subtitle: l10n.fillWithCardsSubtitle,
                     value: _fillWithIdioms,
                     controlAffinity: ListTileControlAffinity.leading,
                     onChanged: (value) {
@@ -235,7 +235,7 @@ class _FlashcardGroupDialogState extends State<FlashcardGroupDialog> {
                             padding: EdgeInsets.zero,
                             child: MyListTile(
                               leadingIcon: AppIcons.filter,
-                              title: l10n.reminderCategoryTitle,
+                              title: l10n.filters,
                               subtitle: selectedFilterLabel,
                               subtitleColor: colorScheme.primary,
                               trailingIcon: AppIcons.arrowForward(context),

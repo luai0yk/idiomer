@@ -169,8 +169,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(HomePage), findsOneWidget);
-      expect(find.text('Idiom of the Day'), findsOneWidget);
-      expect(find.text('Idiom Quiz'), findsOneWidget);
+      expect(find.text('Daily Pick'), findsOneWidget);
+      expect(find.text('Quick Quiz'), findsOneWidget);
       // Daily card shows idiom and translation without Meaning or Example panels.
       expect(find.text('Meaning'), findsNothing);
       expect(find.text('Example'), findsNothing);
@@ -229,12 +229,15 @@ void main() {
       expect(find.byType(HomePage), findsOneWidget);
 
       // First-time quiz tap starts QuizSessionPage directly instead of QuizOverviewPage.
-      await tester.tap(find.text('Idiom Quiz'));
+      await tester.tap(find.text('Quick Quiz'));
       await tester.pumpAndSettle();
       expect(find.byType(QuizSessionPage), findsOneWidget);
       expect(find.byType(LinearProgressIndicator), findsNothing);
       expect(find.text('Question 1 of 8'), findsOneWidget);
-      expect(find.text('Which idiom matches this definition?'), findsOneWidget);
+      expect(
+        find.text('Which option matches this definition?'),
+        findsOneWidget,
+      );
 
       // Answer all 8 questions (auto-advancing between slides), then submit.
       expect(find.text('Submit Quiz'), findsNothing);
@@ -265,7 +268,7 @@ void main() {
       expect(find.byType(HomePage), findsOneWidget);
 
       // Subsequent tap on Home Quiz Card now opens QuizOverviewPage.
-      await tester.tap(find.text('Idiom Quiz'));
+      await tester.tap(find.text('Quick Quiz'));
       await tester.pump();
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 50)),
@@ -358,7 +361,7 @@ void main() {
       await tester.tap(find.byIcon(AppIcons.filter));
       await tester.pumpAndSettle();
       expect(find.byType(IdiomFilterSheet), findsOneWidget);
-      expect(find.text('Filter Idioms'), findsOneWidget);
+      expect(find.text('Filter'), findsOneWidget);
       await tester.tap(find.text('Business'));
       await tester.pump();
       await tester.runAsync(
@@ -502,6 +505,60 @@ void main() {
       expect(find.text('يكسر الجليد'), findsOneWidget);
       final backSize = tester.getSize(find.byType(FlashcardBackCard));
       expect(backSize.height, frontSize.height);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpAndSettle();
+      final resetFuture = sl.reset();
+      await tester.pump(const Duration(milliseconds: 50));
+      await resetFuture;
+    },
+  );
+
+  testWidgets(
+    'AppShellPage supports horizontal swiping across Home, Explore, Flashcards, and Favorites',
+    (WidgetTester tester) async {
+      final fakeRepo = _FakeDbSetupRepository(
+        () => const Stream.empty(),
+        onCheckReady: () async => false,
+      );
+      await initDependencies(database: testDb, dbSetupRepository: fakeRepo);
+
+      final router = AppRouter.createRouter(initialLocation: AppRoutes.home);
+      addTearDown(router.dispose);
+
+      await tester.pumpWidget(MyApp(router: router));
+      await tester.pumpAndSettle();
+
+      int currentNavIndex() => tester
+          .widget<MyBottomNavigationBar>(find.byType(MyBottomNavigationBar))
+          .currentIndex;
+
+      expect(currentNavIndex(), 0);
+      expect(find.byType(HomePage), findsOneWidget);
+
+      // Swipe Home -> Explore
+      await tester.fling(find.byType(PageView), const Offset(-400, 0), 1000);
+      await tester.pumpAndSettle();
+      expect(currentNavIndex(), 1);
+      expect(find.byType(IdiomsPage), findsOneWidget);
+
+      // Swipe Explore -> Flashcards
+      await tester.fling(find.byType(PageView), const Offset(-400, 0), 1000);
+      await tester.pumpAndSettle();
+      expect(currentNavIndex(), 2);
+      expect(find.byType(FlashcardsPage), findsOneWidget);
+
+      // Swipe Flashcards -> Favorites
+      await tester.fling(find.byType(PageView), const Offset(-400, 0), 1000);
+      await tester.pumpAndSettle();
+      expect(currentNavIndex(), 3);
+      expect(find.byType(FavoritesPage), findsOneWidget);
+
+      // Swipe back Favorites -> Flashcards
+      await tester.fling(find.byType(PageView), const Offset(400, 0), 1000);
+      await tester.pumpAndSettle();
+      expect(currentNavIndex(), 2);
+      expect(find.byType(FlashcardsPage), findsOneWidget);
 
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpAndSettle();

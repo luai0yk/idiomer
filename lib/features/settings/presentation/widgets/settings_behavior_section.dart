@@ -23,7 +23,7 @@ class SettingsBehaviorSection extends StatelessWidget {
     final extendedColors = context.extendedColors;
 
     return MySectionCard(
-      title: l10n.behaviorSettings,
+      title: l10n.contentAndBehavior,
       color: Colors.transparent,
       children: [
         BlocSelector<SettingsCubit, SettingsState, DefaultAppTab>(
@@ -67,7 +67,7 @@ class SettingsBehaviorSection extends StatelessWidget {
             return ExpandableSettingCard<IdiomTapAction>(
               icon: AppIcons.idioms,
               iconColor: colorScheme.tertiary,
-              title: l10n.idiomTapAction,
+              title: l10n.whenTappingAnItem,
               selectedLabel: SettingsHelper.getIdiomTapActionName(
                 context,
                 action,
@@ -76,12 +76,12 @@ class SettingsBehaviorSection extends StatelessWidget {
               options: [
                 SettingOptionItem(
                   value: IdiomTapAction.details,
-                  label: l10n.idiomDetails,
+                  label: l10n.details,
                   icon: AppIcons.idioms,
                 ),
                 SettingOptionItem(
                   value: IdiomTapAction.share,
-                  label: l10n.shareSheetOption,
+                  label: l10n.shareSheet,
                   icon: AppIcons.share,
                 ),
               ],

@@ -247,7 +247,7 @@ class _FavoritesPageState extends State<FavoritesPage> {
         child: Center(
           child: MyEmptyState(
             icon: AppIcons.error,
-            title: l10n.loadErrorTitle,
+            title: l10n.somethingWentWrong,
             subtitle: l10n.loadErrorSubtitle,
             actionText: l10n.retry,
             onAction: () {
@@ -282,7 +282,7 @@ class _FavoritesPageState extends State<FavoritesPage> {
         child: Center(
           child: MyEmptyState(
             icon: AppIcons.favorite,
-            title: l10n.noFavoritesTitle,
+            title: l10n.noFavoritesYet,
             subtitle: l10n.noFavoritesSubtitle,
           ),
         ),
@@ -326,15 +326,15 @@ class _FavoritesPageState extends State<FavoritesPage> {
       child: MyDialog(
         status: DialogStatus.danger,
         statusIcon: AppIcons.clear,
-        title: l10n.clearFavoritesTitle,
-        content: l10n.clearFavoritesMessage,
+        title: l10n.clearAllFavoritesTitle,
+        content: l10n.clearAllFavoritesMessage,
         primaryButton: DialogButton(
           text: l10n.clearAll,
           timerSeconds: 10,
           onPressed: () {
             bloc.add(const FavoritesClearedRequested());
             ToastHelper.show(
-              msg: l10n.favoritesCleared,
+              msg: l10n.allFavoritesCleared,
               status: ToastStatus.info,
             );
           },

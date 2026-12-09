@@ -45,13 +45,13 @@ class ReminderScheduleSection extends StatelessWidget {
     final isWeekly = cadence.isWeekly;
 
     return MySectionCard(
-      title: l10n.reminderScheduleTitle,
+      title: l10n.schedule,
       color: Colors.transparent,
       children: [
         ExpandableSettingCard<ReminderFrequency>(
           icon: AppIcons.repeat,
           iconColor: colorScheme.primary,
-          title: l10n.reminderFrequencyTitle,
+          title: l10n.repeat,
           selectedLabel: isWeekly ? l10n.weekly : l10n.daily,
           selectedValue: cadence.frequency,
           options: [
@@ -138,7 +138,7 @@ class ReminderScheduleSection extends StatelessWidget {
 
   String _timeTileTitle(AppLocalizations l10n, int index) {
     if (cadence == ReminderCadence.dailyTwice) {
-      return index == 0 ? l10n.firstReminderTime : l10n.secondReminderTime;
+      return index == 0 ? l10n.firstReminder : l10n.secondReminder;
     }
     return l10n.reminderTime;
   }

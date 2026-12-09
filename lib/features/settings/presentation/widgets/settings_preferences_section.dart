@@ -19,7 +19,7 @@ class SettingsPreferencesSection extends StatelessWidget {
     final extendedColors = context.extendedColors;
 
     return MySectionCard(
-      title: l10n.generalSettings,
+      title: l10n.preferences,
       color: Colors.transparent,
       children: [
         BlocSelector<SettingsCubit, SettingsState, ThemeMode>(

@@ -16,7 +16,7 @@ void main() {
             body: Padding(
               padding: EdgeInsets.all(16),
               child: QuizQuestionCard(
-                prompt: 'Which idiom matches this definition?',
+                prompt: 'Which option matches this definition?',
                 englishMeaning: 'To **bite the bullet** with courage.',
                 questionCounterLabel: '1 / 8',
               ),
@@ -26,7 +26,7 @@ void main() {
       );
 
       expect(
-        find.text('Which idiom matches this definition?'),
+        find.text('Which option matches this definition?'),
         findsOneWidget,
       );
       expect(find.text('1 / 8'), findsOneWidget);

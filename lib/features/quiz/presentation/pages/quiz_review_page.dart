@@ -88,7 +88,7 @@ class _QuizReviewPageState extends State<QuizReviewPage> {
             if (state.status == QuizReviewStatus.initial ||
                 state.status == QuizReviewStatus.loading) {
               return Center(
-                child: MyLoadingState(label: l10n.loadingQuizReview),
+                child: MyLoadingState(label: l10n.loadingReview),
               );
             }
 
@@ -96,7 +96,7 @@ class _QuizReviewPageState extends State<QuizReviewPage> {
               return Center(
                 child: MyEmptyState(
                   icon: AppIcons.error,
-                  title: l10n.loadErrorTitle,
+                  title: l10n.somethingWentWrong,
                   subtitle: l10n.loadErrorSubtitle,
                   actionText: l10n.retry,
                   onAction: () => context.read<QuizReviewCubit>().retry(),
@@ -109,7 +109,7 @@ class _QuizReviewPageState extends State<QuizReviewPage> {
               return Center(
                 child: MyEmptyState(
                   icon: AppIcons.help,
-                  title: l10n.reviewQuizNotFound,
+                  title: l10n.quizAttemptNotFound,
                   subtitle: l10n.noDataSubtitle,
                 ),
               );
@@ -363,7 +363,7 @@ class _ReviewSummaryCard extends StatelessWidget {
                               ),
                               context.horizontalSpace(6),
                               Text(
-                                l10n.quizAttemptsHistory,
+                                l10n.attempts,
                                 style: textTheme.labelMedium?.copyWith(
                                   fontWeight: FontWeight.w700,
                                   color: primary,

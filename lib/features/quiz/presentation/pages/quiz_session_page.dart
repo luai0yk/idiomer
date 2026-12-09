@@ -85,7 +85,7 @@ class QuizSessionPage extends StatelessWidget {
             body: Column(
               children: [
                 QuizHeader(
-                  title: title ?? l10n.dailyQuizTitle,
+                  title: title ?? l10n.quickQuiz,
                   trailing: isInProgress
                       ? _Timer(remainingSeconds: state.remainingSeconds)
                       : null,
@@ -110,14 +110,14 @@ class QuizSessionPage extends StatelessWidget {
     }
 
     if (state.status == QuizSessionStatus.completed) {
-      return Center(child: MyLoadingState(label: l10n.loadingQuizReview));
+      return Center(child: MyLoadingState(label: l10n.loadingReview));
     }
 
     if (state.status == QuizSessionStatus.error) {
       return Center(
         child: MyEmptyState(
           icon: AppIcons.error,
-          title: l10n.loadErrorTitle,
+          title: l10n.somethingWentWrong,
           subtitle: l10n.loadErrorSubtitle,
           actionText: l10n.retry,
           onAction: () => context.read<QuizSessionCubit>().restartQuiz(),
@@ -131,8 +131,8 @@ class QuizSessionPage extends StatelessWidget {
           padding: context.insetsAllM,
           child: MyEmptyState(
             icon: AppIcons.help,
-            title: l10n.noIdiomsTitle,
-            subtitle: l10n.notEnoughIdiomsForQuiz,
+            title: l10n.noEntriesYet,
+            subtitle: l10n.notEnoughItemsForQuiz,
           ),
         ),
       );
@@ -145,8 +145,8 @@ class QuizSessionPage extends StatelessWidget {
     DialogHelper.show(
       child: MyDialog(
         status: DialogStatus.warning,
-        title: l10n.exitQuizTitle,
-        content: l10n.exitQuizMessage,
+        title: l10n.leaveQuizTitle,
+        content: l10n.leaveQuizMessage,
         primaryButton: DialogButton(
           text: l10n.leave,
           onPressed: () {

@@ -153,7 +153,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     try {
       await sl<SyncReminderNotificationsUseCase>()(
         showTranslation: showTranslation ?? SettingsHelper.showTranslation,
-        channelName: l10n.reminderChannelName,
+        channelName: l10n.learningReminders,
         channelDescription: l10n.reminderChannelDescription,
       );
     } catch (error, stackTrace) {

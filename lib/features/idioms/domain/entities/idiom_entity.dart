@@ -11,6 +11,7 @@ class IdiomEntity extends Equatable {
   final IdiomType type;
   final IdiomRegion region;
   final bool isFavorite;
+  final bool isInFlashcards;
 
   const IdiomEntity({
     required this.id,
@@ -21,6 +22,7 @@ class IdiomEntity extends Equatable {
     this.type = IdiomType.idiom,
     this.region = IdiomRegion.both,
     this.isFavorite = false,
+    this.isInFlashcards = false,
   });
 
   @override
@@ -33,5 +35,6 @@ class IdiomEntity extends Equatable {
     type,
     region,
     isFavorite,
+    isInFlashcards,
   ];
 }

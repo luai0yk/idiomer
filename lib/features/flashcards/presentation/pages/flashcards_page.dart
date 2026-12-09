@@ -90,7 +90,7 @@ class FlashcardsPage extends StatelessWidget {
               return Center(
                 child: MyEmptyState(
                   icon: AppIcons.error,
-                  title: l10n.loadErrorTitle,
+                  title: l10n.somethingWentWrong,
                   subtitle: l10n.loadErrorSubtitle,
                   actionText: l10n.retry,
                   onAction: () => context.read<FlashcardsCubit>().watchAll(),
@@ -104,7 +104,7 @@ class FlashcardsPage extends StatelessWidget {
                   padding: context.insetsAllM,
                   child: MyEmptyState(
                     icon: AppIcons.flashcards,
-                    title: l10n.noFlashcardsTitle,
+                    title: l10n.noFlashcardsYet,
                     subtitle: l10n.noFlashcardsSubtitle,
                     actionText: l10n.createGroup,
                     onAction: () => _showCreateDialog(context, l10n),
@@ -130,7 +130,7 @@ class FlashcardsPage extends StatelessWidget {
                     if (group.idiomCount == 0) {
                       ToastHelper.show(
                         msg:
-                            '${l10n.noGroupIdiomsTitle}: ${l10n.noGroupIdiomsSubtitle}',
+                            '${l10n.noGroupCardsTitle}: ${l10n.noGroupCardsSubtitle}',
                         longSec: 3,
                         status: ToastStatus.info,
                         preventDuplication: true,
@@ -222,15 +222,15 @@ class FlashcardsPage extends StatelessWidget {
       child: MyDialog(
         status: DialogStatus.danger,
         statusIcon: AppIcons.clear,
-        title: l10n.clearFlashcardsTitle,
-        content: l10n.clearFlashcardsMessage,
+        title: l10n.clearAllFlashcardsTitle,
+        content: l10n.clearAllFlashcardsMessage,
         primaryButton: DialogButton(
           text: l10n.clearAll,
           timerSeconds: 10,
           onPressed: () async {
             await cubit.clearAllGroups();
             ToastHelper.show(
-              msg: l10n.flashcardsCleared,
+              msg: l10n.allFlashcardsCleared,
               status: ToastStatus.info,
             );
           },

@@ -132,7 +132,7 @@ class _SettingsTtsSectionState extends State<SettingsTtsSection>
     final textTheme = context.textTheme;
 
     return MySectionCard(
-      title: l10n.ttsSettings,
+      title: l10n.textToSpeech,
       color: Colors.transparent,
       children: [
         BlocSelector<SettingsCubit, SettingsState, TtsAccent>(
@@ -141,23 +141,23 @@ class _SettingsTtsSectionState extends State<SettingsTtsSection>
             return ExpandableSettingCard<TtsAccent>(
               icon: AppIcons.globe,
               iconColor: colorScheme.primary,
-              title: l10n.ttsAccent,
+              title: l10n.accent,
               selectedLabel: SettingsHelper.getTtsAccentName(context, accent),
               selectedValue: accent,
               options: [
                 SettingOptionItem(
                   value: TtsAccent.us,
-                  label: l10n.ttsAccentUs,
+                  label: l10n.us,
                   icon: AppIcons.globe,
                 ),
                 SettingOptionItem(
                   value: TtsAccent.uk,
-                  label: l10n.ttsAccentUk,
+                  label: l10n.uk,
                   icon: AppIcons.globe,
                 ),
                 SettingOptionItem(
                   value: TtsAccent.au,
-                  label: l10n.ttsAccentAu,
+                  label: l10n.au,
                   icon: AppIcons.globe,
                 ),
               ],
@@ -189,8 +189,11 @@ class _SettingsTtsSectionState extends State<SettingsTtsSection>
                       v.locale == voiceState.voiceLocale,
                 )
                 .firstOrNull;
+            final isOfflineSavedVoice =
+                voiceState.voiceName != null &&
+                !voiceState.voiceName!.toLowerCase().contains('network');
             final fallbackVoice =
-                voiceState.voiceName != null && voiceState.voiceLocale != null
+                isOfflineSavedVoice && voiceState.voiceLocale != null
                 ? TtsVoiceOption(
                     name: voiceState.voiceName!,
                     locale: voiceState.voiceLocale!,
@@ -199,7 +202,9 @@ class _SettingsTtsSectionState extends State<SettingsTtsSection>
             final speakerSubtitle =
                 matchedVoice?.displayName ??
                 fallbackVoice?.displayName ??
-                (voiceState.voiceName ?? l10n.ttsDefaultVoice);
+                (isOfflineSavedVoice
+                    ? voiceState.voiceName!
+                    : l10n.defaultOption);
 
             return MyCard.filled(
               borderRadius: context.brXl,
@@ -210,7 +215,7 @@ class _SettingsTtsSectionState extends State<SettingsTtsSection>
                   color: colorScheme.tertiary,
                 ),
                 borderRadius: context.brXl,
-                title: l10n.ttsVoice,
+                title: l10n.speaker,
                 subtitle: speakerSubtitle,
                 subtitleColor: colorScheme.primary,
                 trailingIcon: AppIcons.arrowForward(context),
@@ -243,7 +248,7 @@ class _SettingsTtsSectionState extends State<SettingsTtsSection>
                       context.horizontalSpace(12),
                       Expanded(
                         child: Text(
-                          l10n.ttsSpeed,
+                          l10n.speechSpeed,
                           style: textTheme.titleMedium?.copyWith(
                             color: colorScheme.onSurface,
                           ),
@@ -341,8 +346,8 @@ class _SettingsTtsSectionState extends State<SettingsTtsSection>
               borderRadius: context.brXl,
               padding: EdgeInsets.zero,
               child: MySwitchTile(
-                title: l10n.flashcardAutoplay,
-                subtitle: l10n.flashcardAutoplaySubtitle,
+                title: l10n.autoplayFlashcardAudio,
+                subtitle: l10n.autoplayFlashcardAudioSubtitle,
                 value: flashcardAutoplay,
                 secondary: SettingIconBadge(
                   icon: AppIcons.flashcards,
@@ -388,7 +393,7 @@ class _SettingsTtsSectionState extends State<SettingsTtsSection>
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          l10n.ttsSample,
+                          l10n.voiceSample,
                           style: textTheme.titleMedium?.copyWith(
                             color: colorScheme.onSurface,
                           ),
@@ -413,7 +418,7 @@ class _SettingsTtsSectionState extends State<SettingsTtsSection>
                     iconColor: isPlaying
                         ? extendedColors.danger.onColor
                         : colorScheme.onPrimary,
-                    tooltip: isPlaying ? l10n.stopSpeaking : l10n.ttsSample,
+                    tooltip: isPlaying ? l10n.stop : l10n.voiceSample,
                     autoLoading: false,
                     onPressed: toggleSample,
                   ),

@@ -27,6 +27,7 @@ import 'package:idiomer/features/flashcards/presentation/widgets/flashcard_group
 import 'package:idiomer/features/flashcards/presentation/widgets/flashcard_group_idioms_sheet.dart';
 import 'package:idiomer/features/flashcards/presentation/widgets/flashcard_group_picker_sheet.dart';
 import 'package:idiomer/features/idioms/data/datasources/idioms_local_datasource.dart';
+import 'package:idiomer/shared/widgets/buttons/my_button.dart';
 
 import '../idioms/idioms_local_datasource_test.dart';
 import '../quiz/quiz_test.dart';
@@ -97,7 +98,7 @@ void main() {
       await tester.tap(find.byIcon(AppIcons.more));
       await tester.pumpAndSettle();
 
-      expect(find.text('Show Idioms'), findsOneWidget);
+      expect(find.text('Show Cards'), findsOneWidget);
       final takeQuizFinder = find.text('Take Quiz');
       expect(takeQuizFinder, findsOneWidget);
       final takeQuizItem = tester.widget<PopupMenuItem<Object?>>(
@@ -109,7 +110,7 @@ void main() {
       expect(takeQuizItem.enabled, isFalse);
 
       // Open bottom sheet listing idioms in the group and jump to card 2.
-      await tester.tap(find.text('Show Idioms'));
+      await tester.tap(find.text('Show Cards'));
       await tester.pumpAndSettle();
 
       expect(find.byType(FlashcardGroupIdiomsSheet), findsOneWidget);
@@ -245,7 +246,7 @@ void main() {
     await tester.tap(find.byIcon(AppIcons.more));
     await tester.pumpAndSettle();
 
-    expect(find.text('Show Idioms'), findsOneWidget);
+    expect(find.text('Show Cards'), findsOneWidget);
     final quizFinder = find.text('Take Quiz');
     expect(quizFinder, findsOneWidget);
     final enabledItem = tester.widget<PopupMenuItem<Object?>>(
@@ -303,7 +304,7 @@ void main() {
 
       expect(find.byType(FlashcardsPage), findsOneWidget);
       expect(find.byType(FlashcardStudyPage), findsNothing);
-      expect(find.textContaining('No Idioms in This Group'), findsOneWidget);
+      expect(find.textContaining('No Cards in This Group'), findsOneWidget);
 
       // Wait out toast dismiss duration so no pending timer remains.
       await tester.pump(const Duration(seconds: 4));
@@ -459,6 +460,98 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Settings Target'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'FlashcardStudyPage deletes group from popup menu after confirmation and pops back',
+    (tester) async {
+      final db = AppDatabase(NativeDatabase.memory());
+      await seedTestDatabase(db);
+
+      final idiomsDs = IdiomsLocalDataSourceImpl(database: db);
+      final flashcardsDs = FlashcardsLocalDataSourceImpl(
+        database: db,
+        idiomsLocalDataSource: idiomsDs,
+      );
+      final repository = FlashcardsRepositoryImpl(
+        localDataSource: flashcardsDs,
+      );
+
+      final group = await repository.createGroup(name: 'Travel Idioms');
+      await repository.addIdiomToGroup(groupId: group.id, idiomId: 1);
+
+      final router = GoRouter(
+        navigatorKey: AppNavigator.key,
+        initialLocation: '/',
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (context, _) => Scaffold(
+              body: Center(
+                child: MyButton.primary(
+                  text: 'Open Study',
+                  onPressed: () => context.push('/study/${group.id}'),
+                ),
+              ),
+            ),
+          ),
+          GoRoute(
+            path: '/study/:id',
+            builder: (_, state) {
+              final groupId = int.parse(state.pathParameters['id']!);
+              return FlashcardStudyPage(
+                groupId: groupId,
+                getStudyCards: GetGroupStudyCardsUseCase(repository),
+                watchGroup: WatchFlashcardGroupUseCase(repository),
+                deleteGroup: DeleteFlashcardGroupUseCase(repository),
+              );
+            },
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+
+      await tester.pumpWidget(
+        MaterialApp.router(
+          theme: const MaterialTheme().light(),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          routerConfig: router,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Open Study'));
+      await tester.pumpAndSettle();
+      expect(find.byType(FlashcardStudyPage), findsOneWidget);
+      expect(find.text('Travel Idioms'), findsOneWidget);
+
+      await tester.tap(find.byIcon(AppIcons.more));
+      await tester.pumpAndSettle();
+      expect(find.text('Delete'), findsOneWidget);
+
+      await tester.tap(find.text('Delete'));
+      await tester.pumpAndSettle();
+      expect(find.text('Delete Group?'), findsOneWidget);
+
+      await tester.tap(find.text('Delete').last);
+      await tester.pump();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(FlashcardStudyPage), findsNothing);
+      expect(find.text('Open Study'), findsOneWidget);
+      final remainingGroups = await (db.select(
+        db.flashcardGroups,
+      )..where((t) => t.id.equals(group.id))).get();
+      expect(remainingGroups, isEmpty);
+
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 50));
+      await db.close();
     },
   );
 }

@@ -125,7 +125,7 @@ class FlashcardBackCard extends StatelessWidget {
                           ),
                           iconColor: onPrimary,
                           tooltip: isSpeakingIdiom
-                              ? l10n.stopSpeaking
+                              ? l10n.stop
                               : l10n.listen,
                           autoLoading: false,
                           onPressed: () => onSpeak!(
@@ -177,7 +177,7 @@ class FlashcardBackCard extends StatelessWidget {
                             context.verticalSpace(18),
                             _buildFrostedPanel(
                               context: context,
-                              watermarkLabel: l10n.meaningLabel,
+                              watermarkLabel: l10n.meaning,
                               englishText: meaning.englishMeaning,
                               arabicText: showTranslation
                                   ? meaning.arabicMeaning
@@ -207,7 +207,7 @@ class FlashcardBackCard extends StatelessWidget {
                             context.verticalSpace(12),
                             _buildFrostedPanel(
                               context: context,
-                              watermarkLabel: l10n.exampleLabel,
+                              watermarkLabel: l10n.example,
                               englishText: '"${example.englishSentence}"',
                               arabicText: showTranslation
                                   ? example.arabicSentence
@@ -358,7 +358,7 @@ class FlashcardBackCard extends StatelessWidget {
                               buttonSize: context.setSize(24),
                               iconColor: onPrimary,
                               tooltip: isSpeaking
-                                  ? l10n.stopSpeaking
+                                  ? l10n.stop
                                   : l10n.listen,
                               autoLoading: false,
                               onPressed: onSpeak,

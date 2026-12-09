@@ -12,7 +12,10 @@ import 'package:idiomer/core/services/tts/tts_service.dart';
 import 'package:idiomer/core/utils/extensions/context_extension.dart';
 import 'package:idiomer/core/utils/extensions/responsive_values.dart';
 import 'package:idiomer/core/utils/helpers/settings_helper.dart';
+import 'package:idiomer/core/utils/helpers/ui/dialog_helper.dart';
+import 'package:idiomer/core/utils/helpers/ui/toast_helper.dart';
 import 'package:idiomer/features/flashcards/domain/entities/flashcard_group_entity.dart';
+import 'package:idiomer/features/flashcards/domain/usecases/delete_flashcard_group_usecase.dart';
 import 'package:idiomer/features/flashcards/domain/usecases/get_group_study_cards_usecase.dart';
 import 'package:idiomer/features/flashcards/domain/usecases/watch_flashcard_group_usecase.dart';
 import 'package:idiomer/features/flashcards/presentation/widgets/flashcard_back_card.dart';
@@ -24,16 +27,19 @@ import 'package:idiomer/features/idioms/domain/entities/idiom_detail_entity.dart
 import 'package:idiomer/shared/widgets/buttons/my_button.dart';
 import 'package:idiomer/shared/widgets/buttons/my_icon_button.dart';
 import 'package:idiomer/shared/widgets/buttons/my_popup_menu.dart';
+import 'package:idiomer/shared/widgets/dialogs/my_dialog.dart';
 import 'package:idiomer/shared/widgets/misc/my_empty_state.dart';
 import 'package:idiomer/shared/widgets/misc/my_loading_state.dart';
 import 'package:idiomer/shared/widgets/misc/my_progress_bar.dart';
+import 'package:idiomer/shared/widgets/misc/my_toast.dart';
 
-enum _StudyMenuAction { showIdioms, takeQuiz }
+enum _StudyMenuAction { showIdioms, takeQuiz, delete }
 
 class FlashcardStudyPage extends StatefulWidget {
   final int groupId;
   final GetGroupStudyCardsUseCase getStudyCards;
   final WatchFlashcardGroupUseCase? watchGroup;
+  final DeleteFlashcardGroupUseCase? deleteGroup;
   final TtsService? ttsService;
 
   const FlashcardStudyPage({
@@ -41,6 +47,7 @@ class FlashcardStudyPage extends StatefulWidget {
     required this.groupId,
     required this.getStudyCards,
     this.watchGroup,
+    this.deleteGroup,
     this.ttsService,
   });
 
@@ -51,6 +58,7 @@ class FlashcardStudyPage extends StatefulWidget {
 class _FlashcardStudyPageState extends State<FlashcardStudyPage> {
   late final PageController _pageController;
   StreamSubscription<FlashcardGroupEntity?>? _groupSub;
+  DeleteFlashcardGroupUseCase? _deleteGroup;
   TtsService? _ttsService;
   String? _groupName;
   List<IdiomDetailEntity> _cards = const [];
@@ -63,6 +71,11 @@ class _FlashcardStudyPageState extends State<FlashcardStudyPage> {
   void initState() {
     super.initState();
     _pageController = PageController();
+    _deleteGroup =
+        widget.deleteGroup ??
+        (sl.isRegistered<DeleteFlashcardGroupUseCase>()
+            ? sl<DeleteFlashcardGroupUseCase>()
+            : null);
     _ttsService =
         widget.ttsService ??
         (sl.isRegistered<TtsService>() ? sl<TtsService>() : null);
@@ -191,7 +204,7 @@ class _FlashcardStudyPageState extends State<FlashcardStudyPage> {
     if (_cards.isEmpty) return;
     FlashcardGroupIdiomsSheet.show(
       context: context,
-      title: _groupName ?? l10n.idioms,
+      title: _groupName ?? l10n.flashcards,
       cards: _cards,
       currentIndex: _currentIndex,
       onSelectCard: _goTo,
@@ -206,20 +219,75 @@ class _FlashcardStudyPageState extends State<FlashcardStudyPage> {
     );
   }
 
+  Future<void> _confirmDeleteGroup(AppLocalizations l10n) async {
+    final deleteGroup = _deleteGroup;
+    if (deleteGroup == null) return;
+
+    final groupLabel = _groupName ?? l10n.flashcards;
+    var deleted = false;
+    var deleteFailed = false;
+
+    await DialogHelper.show(
+      child: MyDialog(
+        status: DialogStatus.danger,
+        statusIcon: AppIcons.delete,
+        title: l10n.deleteGroupTitle,
+        content: l10n.deleteGroupMessage(groupLabel),
+        primaryButton: DialogButton(
+          text: l10n.delete,
+          onPressed: () async {
+            try {
+              await deleteGroup(widget.groupId);
+              deleted = true;
+            } catch (_) {
+              deleteFailed = true;
+            }
+          },
+        ),
+        secondaryButton: DialogButton(text: l10n.cancel),
+      ),
+    );
+
+    if (deleteFailed) {
+      ToastHelper.show(
+        msg: l10n.somethingWentWrong,
+        status: ToastStatus.danger,
+      );
+      return;
+    }
+
+    if (!deleted || !mounted) return;
+    _stopTts();
+    ToastHelper.show(msg: l10n.groupDeleted, status: ToastStatus.info);
+    final router = GoRouter.maybeOf(context);
+    if (router != null) {
+      if (router.canPop()) {
+        router.pop();
+      } else {
+        router.go(AppRoutes.flashcards);
+      }
+    } else {
+      Navigator.of(context).maybePop();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final colorScheme = context.colorScheme;
+    final extendedColors = context.extendedColors;
     final canTakeQuiz = _cards.length >= AppConstants.quizQuestionCount;
+    final canDelete = _deleteGroup != null;
+    final showMenu = !_isLoading && (_cards.isNotEmpty || canDelete);
 
     return Scaffold(
       backgroundColor: colorScheme.surface,
       body: Column(
         children: [
           FlashcardsHeader(
-            title: _groupName ?? l10n.studyFlashcards,
+            title: _groupName ?? l10n.study,
             withLeading: true,
-            trailing: _cards.isEmpty
+            trailing: !showMenu
                 ? null
                 : Row(
                     mainAxisSize: MainAxisSize.min,
@@ -236,8 +304,9 @@ class _FlashcardStudyPageState extends State<FlashcardStudyPage> {
                         items: [
                           MyPopupMenuItem(
                             value: _StudyMenuAction.showIdioms,
-                            label: l10n.showIdiomsList,
+                            label: l10n.showCards,
                             icon: AppIcons.idioms,
+                            enabled: _cards.isNotEmpty,
                           ),
                           MyPopupMenuItem(
                             value: _StudyMenuAction.takeQuiz,
@@ -245,6 +314,13 @@ class _FlashcardStudyPageState extends State<FlashcardStudyPage> {
                             icon: AppIcons.help,
                             enabled: canTakeQuiz,
                           ),
+                          if (canDelete)
+                            MyPopupMenuItem(
+                              value: _StudyMenuAction.delete,
+                              label: l10n.delete,
+                              icon: AppIcons.delete,
+                              color: extendedColors.danger.color,
+                            ),
                         ],
                         onSelected: (action) {
                           switch (action) {
@@ -252,6 +328,8 @@ class _FlashcardStudyPageState extends State<FlashcardStudyPage> {
                               _showIdiomsSheet(l10n);
                             case _StudyMenuAction.takeQuiz:
                               _startGroupQuiz();
+                            case _StudyMenuAction.delete:
+                              _confirmDeleteGroup(l10n);
                           }
                         },
                       ),
@@ -273,7 +351,7 @@ class _FlashcardStudyPageState extends State<FlashcardStudyPage> {
       return Center(
         child: MyEmptyState(
           icon: AppIcons.error,
-          title: l10n.loadErrorTitle,
+          title: l10n.somethingWentWrong,
           subtitle: l10n.loadErrorSubtitle,
           actionText: l10n.retry,
           onAction: _loadCards,
@@ -285,8 +363,8 @@ class _FlashcardStudyPageState extends State<FlashcardStudyPage> {
       return Center(
         child: MyEmptyState(
           icon: AppIcons.flashcards,
-          title: l10n.noGroupIdiomsTitle,
-          subtitle: l10n.noGroupIdiomsSubtitle,
+          title: l10n.noGroupCardsTitle,
+          subtitle: l10n.noGroupCardsSubtitle,
         ),
       );
     }

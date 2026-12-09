@@ -194,7 +194,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('الأكثر شيوعاً'), findsOneWidget);
+    expect(find.text('الأكثر شيوعًا'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -294,7 +294,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(IdiomFilterSheet), findsOneWidget);
-      expect(find.text('Filter Idioms'), findsOneWidget);
+      expect(find.text('Filter'), findsOneWidget);
       expect(find.text('Type'), findsOneWidget);
       expect(find.text('Region'), findsOneWidget);
       expect(find.text('Categories'), findsOneWidget);

@@ -117,7 +117,7 @@ class IdiomShareCard extends StatelessWidget {
                   context.verticalSpace(18),
                   _buildFrostedPanel(
                     context: context,
-                    watermarkLabel: l10n.meaningLabel,
+                    watermarkLabel: l10n.meaning,
                     englishText: primaryDefinition.englishMeaning,
                     arabicText: showTranslation
                         ? primaryDefinition.arabicMeaning
@@ -132,7 +132,7 @@ class IdiomShareCard extends StatelessWidget {
                   context.verticalSpace(12),
                   _buildFrostedPanel(
                     context: context,
-                    watermarkLabel: l10n.exampleLabel,
+                    watermarkLabel: l10n.example,
                     englishText: '"${primaryExample.englishSentence}"',
                     arabicText: showTranslation
                         ? primaryExample.arabicSentence
@@ -379,7 +379,7 @@ class IdiomShareCard extends StatelessWidget {
         Container(height: 1, color: onPrimary.withValues(alpha: 0.14)),
         context.verticalSpace(10),
         Text(
-          l10n.sharedByIdiomer,
+          l10n.sharedViaIdiomerApp,
           textAlign: TextAlign.center,
           style: textTheme.labelSmall?.copyWith(
             color: onPrimary.withValues(alpha: 0.85),

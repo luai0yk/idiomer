@@ -40,7 +40,7 @@ class QuizSectionPickerHelper {
     final l10n = context.l10n;
     return IdiomFilterSheet.show(
       context,
-      title: l10n.selectQuizSections,
+      title: l10n.chooseQuizSections,
       confirmButtonText: l10n.startQuiz,
       categories: categories,
       selectedCategoryId: null,

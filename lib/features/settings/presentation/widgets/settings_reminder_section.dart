@@ -55,10 +55,10 @@ class _SettingsReminderSectionState extends State<SettingsReminderSection> {
             settings: _settings,
             category: null,
           )
-        : l10n.reminderOff;
+        : l10n.off;
 
     return MySectionCard(
-      title: l10n.remindersSectionTitle,
+      title: l10n.notificationsAndReminders,
       color: Colors.transparent,
       children: [
         MyCard.filled(
@@ -72,7 +72,7 @@ class _SettingsReminderSectionState extends State<SettingsReminderSection> {
                   : colorScheme.primary,
             ),
             borderRadius: context.brXl,
-            title: l10n.idiomReminder,
+            title: l10n.learningReminder,
             subtitle: subtitle,
             subtitleColor: isActive
                 ? colorScheme.primary

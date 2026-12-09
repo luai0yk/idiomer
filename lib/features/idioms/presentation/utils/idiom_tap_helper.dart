@@ -31,7 +31,7 @@ class IdiomTapHelper {
     if (!context.mounted) return;
     if (resolved == null) {
       ToastHelper.show(
-        msg: context.l10n.idiomNotFoundTitle,
+        msg: context.l10n.entryNotFound,
         status: ToastStatus.warning,
       );
       return;

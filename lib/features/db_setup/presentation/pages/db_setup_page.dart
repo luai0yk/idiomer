@@ -130,11 +130,11 @@ class _DbSetupPageState extends State<DbSetupPage> {
 
   String _errorTitle(DbSetupErrorType? errorType, AppLocalizations l10n) {
     return switch (errorType) {
-      DbSetupErrorType.noInternet => l10n.noInternetTitle,
-      DbSetupErrorType.networkError => l10n.dbDownloadFailedTitle,
-      DbSetupErrorType.extractionFailed => l10n.dbExtractionFailedTitle,
-      DbSetupErrorType.verificationFailed => l10n.dbVerificationFailedTitle,
-      DbSetupErrorType.unknown || null => l10n.dbSetupFailedTitle,
+      DbSetupErrorType.noInternet => l10n.noInternetConnection,
+      DbSetupErrorType.networkError => l10n.downloadFailed,
+      DbSetupErrorType.extractionFailed => l10n.extractionFailed,
+      DbSetupErrorType.verificationFailed => l10n.databaseVerificationFailed,
+      DbSetupErrorType.unknown || null => l10n.setupFailed,
     };
   }
 

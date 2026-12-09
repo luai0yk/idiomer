@@ -3,10 +3,12 @@ import 'package:go_router/go_router.dart';
 import 'package:idiomer/app/di/injection.dart';
 import 'package:idiomer/core/utils/helpers/ui/app_navigator.dart';
 import 'package:idiomer/features/app_shell/presentation/pages/app_shell_page.dart';
+import 'package:idiomer/features/app_shell/presentation/widgets/swipeable_branch_container.dart';
 import 'package:idiomer/features/db_setup/presentation/cubit/db_setup_cubit.dart';
 import 'package:idiomer/features/db_setup/presentation/pages/db_setup_page.dart';
 import 'package:idiomer/features/favorites/presentation/bloc/favorites_bloc.dart';
 import 'package:idiomer/features/favorites/presentation/pages/favorites_page.dart';
+import 'package:idiomer/features/flashcards/domain/usecases/delete_flashcard_group_usecase.dart';
 import 'package:idiomer/features/flashcards/domain/usecases/get_group_study_cards_usecase.dart';
 import 'package:idiomer/features/flashcards/domain/usecases/watch_flashcard_group_usecase.dart';
 import 'package:idiomer/features/flashcards/presentation/cubit/flashcards_cubit.dart';
@@ -49,12 +51,19 @@ class AppRouter {
             child: const DbSetupPage(),
           ),
         ),
-        StatefulShellRoute.indexedStack(
+        StatefulShellRoute(
+          navigatorContainerBuilder: (context, navigationShell, children) {
+            return SwipeableBranchContainer(
+              navigationShell: navigationShell,
+              children: children,
+            );
+          },
           builder: (context, state, navigationShell) {
             return AppShellPage(navigationShell: navigationShell);
           },
           branches: [
             StatefulShellBranch(
+              preload: true,
               routes: [
                 GoRoute(
                   path: AppRoutes.home,
@@ -67,6 +76,7 @@ class AppRouter {
               ],
             ),
             StatefulShellBranch(
+              preload: true,
               routes: [
                 GoRoute(
                   path: AppRoutes.idioms,
@@ -104,6 +114,7 @@ class AppRouter {
               ],
             ),
             StatefulShellBranch(
+              preload: true,
               routes: [
                 GoRoute(
                   path: AppRoutes.flashcards,
@@ -116,6 +127,7 @@ class AppRouter {
               ],
             ),
             StatefulShellBranch(
+              preload: true,
               routes: [
                 GoRoute(
                   path: AppRoutes.favorites,
@@ -163,6 +175,7 @@ class AppRouter {
               groupId: groupId,
               getStudyCards: sl<GetGroupStudyCardsUseCase>(),
               watchGroup: sl<WatchFlashcardGroupUseCase>(),
+              deleteGroup: sl<DeleteFlashcardGroupUseCase>(),
             );
           },
         ),

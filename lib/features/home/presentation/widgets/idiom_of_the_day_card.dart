@@ -132,7 +132,7 @@ class IdiomOfTheDayCard extends StatelessWidget {
             children: [
               _buildBadgePill(
                 context,
-                l10n.idiomOfTheDay,
+                l10n.dailyPick,
                 textTheme,
                 onPrimary,
               ),
@@ -207,7 +207,7 @@ class IdiomOfTheDayCard extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              isShareAction ? l10n.shareIdiom : l10n.viewDetails,
+              isShareAction ? l10n.share : l10n.viewDetails,
               style: textTheme.labelMedium?.copyWith(
                 color: onPrimary.withValues(alpha: 0.95),
                 fontWeight: FontWeight.w700,

@@ -273,7 +273,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.text('Idiom Reminder'), findsOneWidget);
+        expect(find.text('Learning Reminder'), findsOneWidget);
         expect(
           find.text('Choose at least one filter (Required)'),
           findsOneWidget,

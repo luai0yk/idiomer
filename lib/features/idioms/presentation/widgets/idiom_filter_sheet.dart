@@ -73,7 +73,7 @@ class IdiomFilterSheet extends StatefulWidget {
     return BottomSheetHelper.show<void>(
       child: MyBottomSheet(
         title:
-            title ?? (isFilterMode ? l10n.filterIdioms : l10n.selectCategory),
+            title ?? (isFilterMode ? l10n.filter : l10n.selectCategory),
         padding: EdgeInsets.zero,
         child: IdiomFilterSheet(
           categories: categories,
@@ -181,7 +181,7 @@ class _IdiomFilterSheetState extends State<IdiomFilterSheet> {
               children: [
                 if (widget.showTypeFilter) ...[
                   _buildSectionHeader(
-                    l10n.filterByType,
+                    l10n.type,
                     textTheme,
                     colorScheme,
                   ),
@@ -191,7 +191,7 @@ class _IdiomFilterSheetState extends State<IdiomFilterSheet> {
                 ],
                 if (widget.showRegionFilter) ...[
                   _buildSectionHeader(
-                    l10n.filterByRegion,
+                    l10n.region,
                     textTheme,
                     colorScheme,
                   ),
@@ -201,7 +201,7 @@ class _IdiomFilterSheetState extends State<IdiomFilterSheet> {
                 ],
                 if (_isFilterMode) ...[
                   _buildSectionHeader(
-                    l10n.categoriesLabel,
+                    l10n.categories,
                     textTheme,
                     colorScheme,
                   ),
@@ -243,7 +243,7 @@ class _IdiomFilterSheetState extends State<IdiomFilterSheet> {
       runSpacing: context.spaceS,
       children: [
         AnimatedChip(
-          text: l10n.idiomTypeAll,
+          text: l10n.all,
           isSelected: _selectedType == null,
           onTap: () => _selectType(null),
         ),
@@ -263,7 +263,7 @@ class _IdiomFilterSheetState extends State<IdiomFilterSheet> {
       runSpacing: context.spaceS,
       children: [
         AnimatedChip(
-          text: l10n.idiomRegionAll,
+          text: l10n.all,
           isSelected: _selectedRegion == null,
           onTap: () => _selectRegion(null),
         ),
@@ -295,7 +295,7 @@ class _IdiomFilterSheetState extends State<IdiomFilterSheet> {
         for (final category in categories)
           AnimatedChip(
             text: category == null
-                ? l10n.allCategories
+                ? l10n.all
                 : category.localizedName(isArabic: isArabic),
             isSelected: _selectedCategoryId == category?.id,
             onTap: () => _selectCategory(category?.id),

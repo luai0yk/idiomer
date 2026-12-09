@@ -25,7 +25,7 @@ class QuizAttemptsBottomSheet extends StatelessWidget {
     final l10n = context.l10n;
     return BottomSheetHelper.show<void>(
       child: MyBottomSheet(
-        title: l10n.quizAttemptsHistory,
+        title: l10n.attempts,
         padding: EdgeInsets.zero,
         child: QuizAttemptsBottomSheet(logs: logs),
       ),
@@ -128,7 +128,7 @@ class QuizAttemptsBottomSheet extends StatelessWidget {
                         if (isLatest) ...[
                           context.horizontalSpace(6),
                           Text(
-                            l10n.latestBadge,
+                            l10n.latest,
                             style: textTheme.labelSmall?.copyWith(
                               fontWeight: FontWeight.w700,
                               color: colorScheme.primary,

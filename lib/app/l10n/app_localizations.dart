@@ -206,11 +206,11 @@ abstract class AppLocalizations {
   /// **'Clear Recent Images?'**
   String get clearRecentImagesTitle;
 
-  /// No description provided for @clearAllMessage.
+  /// No description provided for @clearRecentImagesMessage.
   ///
   /// In en, this message translates to:
   /// **'Are you sure you want to clear all recent images?'**
-  String get clearAllMessage;
+  String get clearRecentImagesMessage;
 
   /// No description provided for @clear.
   ///
@@ -223,12 +223,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cancel'**
   String get cancel;
-
-  /// No description provided for @generalSettings.
-  ///
-  /// In en, this message translates to:
-  /// **'Preferences'**
-  String get generalSettings;
 
   /// No description provided for @theme.
   ///
@@ -272,22 +266,10 @@ abstract class AppLocalizations {
   /// **'Arabic'**
   String get arabic;
 
-  /// No description provided for @selectTheme.
-  ///
-  /// In en, this message translates to:
-  /// **'Select Theme'**
-  String get selectTheme;
-
-  /// No description provided for @selectLanguage.
-  ///
-  /// In en, this message translates to:
-  /// **'Select Language'**
-  String get selectLanguage;
-
   /// No description provided for @search.
   ///
   /// In en, this message translates to:
-  /// **'Search..'**
+  /// **'Search...'**
   String get search;
 
   /// No description provided for @noResultsFound.
@@ -295,12 +277,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No results found'**
   String get noResultsFound;
-
-  /// No description provided for @tryDifferentSearchTerms.
-  ///
-  /// In en, this message translates to:
-  /// **'Try different search terms'**
-  String get tryDifferentSearchTerms;
 
   /// No description provided for @tryAdjustingSearch.
   ///
@@ -410,6 +386,24 @@ abstract class AppLocalizations {
   /// **'Idioms'**
   String get idioms;
 
+  /// No description provided for @expressions.
+  ///
+  /// In en, this message translates to:
+  /// **'Expressions'**
+  String get expressions;
+
+  /// No description provided for @slang.
+  ///
+  /// In en, this message translates to:
+  /// **'Slang'**
+  String get slang;
+
+  /// No description provided for @proverbs.
+  ///
+  /// In en, this message translates to:
+  /// **'Proverbs'**
+  String get proverbs;
+
   /// No description provided for @favorites.
   ///
   /// In en, this message translates to:
@@ -422,47 +416,41 @@ abstract class AppLocalizations {
   /// **'Flashcards'**
   String get flashcards;
 
-  /// No description provided for @noIdiomsTitle.
+  /// No description provided for @noEntriesYet.
   ///
   /// In en, this message translates to:
-  /// **'No Idioms Yet'**
-  String get noIdiomsTitle;
+  /// **'No Entries Yet'**
+  String get noEntriesYet;
 
-  /// No description provided for @noIdiomsSubtitle.
+  /// No description provided for @noEntriesSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Your idioms collection will appear here.'**
-  String get noIdiomsSubtitle;
+  /// **'Idioms, expressions, slang, and proverbs will appear here.'**
+  String get noEntriesSubtitle;
 
-  /// No description provided for @noFavoritesTitle.
+  /// No description provided for @noFavoritesYet.
   ///
   /// In en, this message translates to:
   /// **'No Favorites Yet'**
-  String get noFavoritesTitle;
+  String get noFavoritesYet;
 
   /// No description provided for @noFavoritesSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Save idioms you love to find them quickly here.'**
+  /// **'Save idioms, expressions, and more to find them quickly here.'**
   String get noFavoritesSubtitle;
 
-  /// No description provided for @noFlashcardsTitle.
+  /// No description provided for @noFlashcardsYet.
   ///
   /// In en, this message translates to:
   /// **'No Flashcards Yet'**
-  String get noFlashcardsTitle;
+  String get noFlashcardsYet;
 
   /// No description provided for @noFlashcardsSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Practice and review idioms with flashcards here.'**
+  /// **'Practice and review with flashcards here.'**
   String get noFlashcardsSubtitle;
-
-  /// No description provided for @appName.
-  ///
-  /// In en, this message translates to:
-  /// **'Idiomer'**
-  String get appName;
 
   /// No description provided for @retry.
   ///
@@ -473,13 +461,13 @@ abstract class AppLocalizations {
   /// No description provided for @dbSetupSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Preparing your English–Arabic idioms library'**
+  /// **'Preparing your English–Arabic idioms, expressions, slang & proverbs'**
   String get dbSetupSubtitle;
 
   /// No description provided for @dbSetupBadgeLabel.
   ///
   /// In en, this message translates to:
-  /// **'English – Arabic Idioms'**
+  /// **'English – Arabic Library'**
   String get dbSetupBadgeLabel;
 
   /// No description provided for @dbSetupOneTimeNote.
@@ -488,29 +476,29 @@ abstract class AppLocalizations {
   /// **'One-time setup for offline access'**
   String get dbSetupOneTimeNote;
 
-  /// No description provided for @dbStepCheck.
+  /// No description provided for @check.
   ///
   /// In en, this message translates to:
   /// **'Check'**
-  String get dbStepCheck;
+  String get check;
 
-  /// No description provided for @dbStepDownload.
+  /// No description provided for @download.
   ///
   /// In en, this message translates to:
   /// **'Download'**
-  String get dbStepDownload;
+  String get download;
 
-  /// No description provided for @dbStepExtract.
+  /// No description provided for @extract.
   ///
   /// In en, this message translates to:
   /// **'Extract'**
-  String get dbStepExtract;
+  String get extract;
 
-  /// No description provided for @dbStepVerify.
+  /// No description provided for @verify.
   ///
   /// In en, this message translates to:
   /// **'Verify'**
-  String get dbStepVerify;
+  String get verify;
 
   /// No description provided for @dbChecking.
   ///
@@ -521,7 +509,7 @@ abstract class AppLocalizations {
   /// No description provided for @dbDownloading.
   ///
   /// In en, this message translates to:
-  /// **'Downloading idioms database...'**
+  /// **'Downloading database...'**
   String get dbDownloading;
 
   /// No description provided for @dbExtracting.
@@ -536,41 +524,41 @@ abstract class AppLocalizations {
   /// **'Verifying database...'**
   String get dbVerifying;
 
-  /// No description provided for @dbReady.
+  /// No description provided for @ready.
   ///
   /// In en, this message translates to:
   /// **'Ready'**
-  String get dbReady;
+  String get ready;
 
-  /// No description provided for @noInternetTitle.
+  /// No description provided for @noInternetConnection.
   ///
   /// In en, this message translates to:
   /// **'No Internet Connection'**
-  String get noInternetTitle;
+  String get noInternetConnection;
 
   /// No description provided for @noInternetSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Please check your internet connection and try again to download the idioms database.'**
+  /// **'Please check your internet connection and try again to download the database.'**
   String get noInternetSubtitle;
 
-  /// No description provided for @dbDownloadFailedTitle.
+  /// No description provided for @downloadFailed.
   ///
   /// In en, this message translates to:
   /// **'Download Failed'**
-  String get dbDownloadFailedTitle;
+  String get downloadFailed;
 
   /// No description provided for @dbDownloadFailedSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'We couldn\'t download the idioms database. Please try again.'**
+  /// **'We couldn\'t download the database. Please try again.'**
   String get dbDownloadFailedSubtitle;
 
-  /// No description provided for @dbExtractionFailedTitle.
+  /// No description provided for @extractionFailed.
   ///
   /// In en, this message translates to:
   /// **'Extraction Failed'**
-  String get dbExtractionFailedTitle;
+  String get extractionFailed;
 
   /// No description provided for @dbExtractionFailedSubtitle.
   ///
@@ -578,11 +566,11 @@ abstract class AppLocalizations {
   /// **'Could not extract the downloaded archive. Please retry.'**
   String get dbExtractionFailedSubtitle;
 
-  /// No description provided for @dbVerificationFailedTitle.
+  /// No description provided for @databaseVerificationFailed.
   ///
   /// In en, this message translates to:
   /// **'Database Verification Failed'**
-  String get dbVerificationFailedTitle;
+  String get databaseVerificationFailed;
 
   /// No description provided for @dbVerificationFailedSubtitle.
   ///
@@ -590,11 +578,11 @@ abstract class AppLocalizations {
   /// **'The local database appears incomplete or corrupted. Please retry.'**
   String get dbVerificationFailedSubtitle;
 
-  /// No description provided for @dbSetupFailedTitle.
+  /// No description provided for @setupFailed.
   ///
   /// In en, this message translates to:
   /// **'Setup Failed'**
-  String get dbSetupFailedTitle;
+  String get setupFailed;
 
   /// No description provided for @dbSetupFailedSubtitle.
   ///
@@ -602,95 +590,65 @@ abstract class AppLocalizations {
   /// **'An unexpected error occurred while preparing the database.'**
   String get dbSetupFailedSubtitle;
 
-  /// No description provided for @searchIdiomsHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Search idioms, translations, or examples...'**
-  String get searchIdiomsHint;
-
-  /// No description provided for @allCategories.
+  /// No description provided for @all.
   ///
   /// In en, this message translates to:
   /// **'All'**
-  String get allCategories;
+  String get all;
 
-  /// No description provided for @expandCategories.
-  ///
-  /// In en, this message translates to:
-  /// **'Show all categories'**
-  String get expandCategories;
-
-  /// No description provided for @collapseCategories.
-  ///
-  /// In en, this message translates to:
-  /// **'Collapse categories'**
-  String get collapseCategories;
-
-  /// No description provided for @loadErrorTitle.
+  /// No description provided for @somethingWentWrong.
   ///
   /// In en, this message translates to:
   /// **'Something Went Wrong'**
-  String get loadErrorTitle;
+  String get somethingWentWrong;
 
   /// No description provided for @loadErrorSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Unable to load idioms right now. Please try again.'**
+  /// **'Unable to load content right now. Please try again.'**
   String get loadErrorSubtitle;
 
-  /// No description provided for @idiomDetails.
+  /// No description provided for @details.
   ///
   /// In en, this message translates to:
-  /// **'Idiom Details'**
-  String get idiomDetails;
+  /// **'Details'**
+  String get details;
 
-  /// No description provided for @idiomLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Idiom'**
-  String get idiomLabel;
-
-  /// No description provided for @translationLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Translation'**
-  String get translationLabel;
-
-  /// No description provided for @meaningLabel.
+  /// No description provided for @meaning.
   ///
   /// In en, this message translates to:
   /// **'Meaning'**
-  String get meaningLabel;
+  String get meaning;
 
-  /// No description provided for @meaningsLabel.
+  /// No description provided for @meanings.
   ///
   /// In en, this message translates to:
   /// **'Meanings'**
-  String get meaningsLabel;
+  String get meanings;
 
-  /// No description provided for @exampleLabel.
+  /// No description provided for @example.
   ///
   /// In en, this message translates to:
   /// **'Example'**
-  String get exampleLabel;
+  String get example;
 
-  /// No description provided for @examplesLabel.
+  /// No description provided for @examples.
   ///
   /// In en, this message translates to:
   /// **'Examples'**
-  String get examplesLabel;
+  String get examples;
 
-  /// No description provided for @notesLabel.
+  /// No description provided for @notes.
   ///
   /// In en, this message translates to:
   /// **'Notes'**
-  String get notesLabel;
+  String get notes;
 
-  /// No description provided for @categoriesLabel.
+  /// No description provided for @categories.
   ///
   /// In en, this message translates to:
   /// **'Categories'**
-  String get categoriesLabel;
+  String get categories;
 
   /// No description provided for @share.
   ///
@@ -704,107 +662,77 @@ abstract class AppLocalizations {
   /// **'Copy'**
   String get copy;
 
-  /// No description provided for @copyAll.
-  ///
-  /// In en, this message translates to:
-  /// **'Copy All'**
-  String get copyAll;
-
   /// No description provided for @copiedToClipboard.
   ///
   /// In en, this message translates to:
   /// **'Copied to clipboard'**
   String get copiedToClipboard;
 
-  /// No description provided for @idiomNotFoundTitle.
+  /// No description provided for @entryNotFound.
   ///
   /// In en, this message translates to:
-  /// **'Idiom Not Found'**
-  String get idiomNotFoundTitle;
+  /// **'Entry Not Found'**
+  String get entryNotFound;
 
-  /// No description provided for @idiomNotFoundSubtitle.
+  /// No description provided for @entryNotFoundSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'This idiom could not be loaded from the database.'**
-  String get idiomNotFoundSubtitle;
+  /// **'This entry could not be loaded from the database.'**
+  String get entryNotFoundSubtitle;
 
-  /// No description provided for @addedToFavorites.
-  ///
-  /// In en, this message translates to:
-  /// **'Added to favorites'**
-  String get addedToFavorites;
-
-  /// No description provided for @removedFromFavorites.
-  ///
-  /// In en, this message translates to:
-  /// **'Removed from favorites'**
-  String get removedFromFavorites;
-
-  /// No description provided for @clearFavoritesTitle.
+  /// No description provided for @clearAllFavoritesTitle.
   ///
   /// In en, this message translates to:
   /// **'Clear All Favorites?'**
-  String get clearFavoritesTitle;
+  String get clearAllFavoritesTitle;
 
-  /// No description provided for @clearFavoritesMessage.
+  /// No description provided for @clearAllFavoritesMessage.
   ///
   /// In en, this message translates to:
-  /// **'Are you sure you want to remove all saved idioms from your favorites?'**
-  String get clearFavoritesMessage;
+  /// **'Are you sure you want to remove all saved items from your favorites?'**
+  String get clearAllFavoritesMessage;
 
-  /// No description provided for @favoritesCleared.
+  /// No description provided for @allFavoritesCleared.
   ///
   /// In en, this message translates to:
   /// **'All favorites cleared'**
-  String get favoritesCleared;
+  String get allFavoritesCleared;
 
-  /// No description provided for @shareIdiom.
-  ///
-  /// In en, this message translates to:
-  /// **'Share Idiom'**
-  String get shareIdiom;
-
-  /// No description provided for @shareViaWhatsApp.
+  /// No description provided for @whatsapp.
   ///
   /// In en, this message translates to:
   /// **'WhatsApp'**
-  String get shareViaWhatsApp;
+  String get whatsapp;
 
-  /// No description provided for @saveAsImage.
+  /// No description provided for @saveImage.
   ///
   /// In en, this message translates to:
   /// **'Save Image'**
-  String get saveAsImage;
+  String get saveImage;
 
-  /// No description provided for @shareAsImage.
+  /// No description provided for @shareImage.
   ///
   /// In en, this message translates to:
   /// **'Share Image'**
-  String get shareAsImage;
+  String get shareImage;
 
-  /// No description provided for @shareAsText.
+  /// No description provided for @shareText.
   ///
   /// In en, this message translates to:
   /// **'Share Text'**
-  String get shareAsText;
+  String get shareText;
 
-  /// No description provided for @shareOther.
+  /// No description provided for @other.
   ///
   /// In en, this message translates to:
   /// **'Other'**
-  String get shareOther;
+  String get other;
 
-  /// No description provided for @imageSaved.
-  ///
-  /// In en, this message translates to:
-  /// **'Image saved successfully'**
-  String get imageSaved;
-
-  /// No description provided for @failedToSaveImage.
+  /// No description provided for @couldNotSaveImage.
   ///
   /// In en, this message translates to:
   /// **'Could not save image'**
-  String get failedToSaveImage;
+  String get couldNotSaveImage;
 
   /// No description provided for @failedToShare.
   ///
@@ -848,34 +776,34 @@ abstract class AppLocalizations {
   /// **'Good evening'**
   String get goodEvening;
 
-  /// No description provided for @homeMotivationalSubtitle.
+  /// No description provided for @homeSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Master a new English idiom every day'**
-  String get homeMotivationalSubtitle;
+  /// **'Learn English beyond words'**
+  String get homeSubtitle;
 
-  /// No description provided for @idiomOfTheDay.
+  /// No description provided for @dailyPick.
   ///
   /// In en, this message translates to:
-  /// **'Idiom of the Day'**
-  String get idiomOfTheDay;
+  /// **'Daily Pick'**
+  String get dailyPick;
 
-  /// No description provided for @dailyQuizTitle.
+  /// No description provided for @quickQuiz.
   ///
   /// In en, this message translates to:
-  /// **'Idiom Quiz'**
-  String get dailyQuizTitle;
+  /// **'Quick Quiz'**
+  String get quickQuiz;
 
   /// No description provided for @quizFirstTimeSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Test yourself with 8 idioms in 2 minutes'**
+  /// **'Test yourself with 8 questions in 2 minutes'**
   String get quizFirstTimeSubtitle;
 
   /// No description provided for @quizOverviewSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'{count} quizzes completed • Avg {avg}%'**
+  /// **'{count, plural, =1{1 quiz completed} other{{count} quizzes completed}} • Avg {avg}%'**
   String quizOverviewSubtitle(int count, int avg);
 
   /// No description provided for @startQuiz.
@@ -895,12 +823,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Select Category'**
   String get selectCategory;
-
-  /// No description provided for @filterByCategory.
-  ///
-  /// In en, this message translates to:
-  /// **'Filter by category'**
-  String get filterByCategory;
 
   /// No description provided for @quizOverview.
   ///
@@ -989,26 +911,8 @@ abstract class AppLocalizations {
   /// No description provided for @quizQuestionPrompt.
   ///
   /// In en, this message translates to:
-  /// **'Which idiom matches this definition?'**
+  /// **'Which option matches this definition?'**
   String get quizQuestionPrompt;
-
-  /// No description provided for @quizCompletedTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Quiz Completed!'**
-  String get quizCompletedTitle;
-
-  /// No description provided for @timeUpTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Time\'s Up!'**
-  String get timeUpTitle;
-
-  /// No description provided for @completionTime.
-  ///
-  /// In en, this message translates to:
-  /// **'Completion Time'**
-  String get completionTime;
 
   /// No description provided for @yourScore.
   ///
@@ -1022,29 +926,17 @@ abstract class AppLocalizations {
   /// **'Try Again'**
   String get tryAgain;
 
-  /// No description provided for @backToOverview.
-  ///
-  /// In en, this message translates to:
-  /// **'View Overview'**
-  String get backToOverview;
-
-  /// No description provided for @backToHome.
-  ///
-  /// In en, this message translates to:
-  /// **'Back to Home'**
-  String get backToHome;
-
-  /// No description provided for @exitQuizTitle.
+  /// No description provided for @leaveQuizTitle.
   ///
   /// In en, this message translates to:
   /// **'Leave Quiz?'**
-  String get exitQuizTitle;
+  String get leaveQuizTitle;
 
-  /// No description provided for @exitQuizMessage.
+  /// No description provided for @leaveQuizMessage.
   ///
   /// In en, this message translates to:
   /// **'Your current quiz progress will be lost.'**
-  String get exitQuizMessage;
+  String get leaveQuizMessage;
 
   /// No description provided for @leave.
   ///
@@ -1058,11 +950,11 @@ abstract class AppLocalizations {
   /// **'Stay'**
   String get stay;
 
-  /// No description provided for @notEnoughIdiomsForQuiz.
+  /// No description provided for @notEnoughItemsForQuiz.
   ///
   /// In en, this message translates to:
-  /// **'Not enough idioms available to start a quiz.'**
-  String get notEnoughIdiomsForQuiz;
+  /// **'Not enough items available to start a quiz.'**
+  String get notEnoughItemsForQuiz;
 
   /// No description provided for @noQuizzesYet.
   ///
@@ -1088,12 +980,6 @@ abstract class AppLocalizations {
   /// **'Unanswered'**
   String get unanswered;
 
-  /// No description provided for @correctAnswerLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Correct: {answer}'**
-  String correctAnswerLabel(String answer);
-
   /// No description provided for @addToFlashcards.
   ///
   /// In en, this message translates to:
@@ -1106,29 +992,17 @@ abstract class AppLocalizations {
   /// **'Saved to \"{group}\"'**
   String savedToGroup(String group);
 
-  /// No description provided for @alreadyInGroup.
-  ///
-  /// In en, this message translates to:
-  /// **'Already in \"{group}\"'**
-  String alreadyInGroup(String group);
-
-  /// No description provided for @changeGroup.
+  /// No description provided for @change.
   ///
   /// In en, this message translates to:
   /// **'Change'**
-  String get changeGroup;
+  String get change;
 
   /// No description provided for @chooseFlashcardGroup.
   ///
   /// In en, this message translates to:
   /// **'Choose Flashcard Group'**
   String get chooseFlashcardGroup;
-
-  /// No description provided for @moveToGroup.
-  ///
-  /// In en, this message translates to:
-  /// **'Move to Group'**
-  String get moveToGroup;
 
   /// No description provided for @movedToGroup.
   ///
@@ -1166,12 +1040,6 @@ abstract class AppLocalizations {
   /// **'Rename Group'**
   String get renameGroup;
 
-  /// No description provided for @deleteGroup.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete Group'**
-  String get deleteGroup;
-
   /// No description provided for @deleteGroupTitle.
   ///
   /// In en, this message translates to:
@@ -1184,23 +1052,23 @@ abstract class AppLocalizations {
   /// **'Are you sure you want to delete \"{group}\" and remove its cards?'**
   String deleteGroupMessage(String group);
 
-  /// No description provided for @clearFlashcardsTitle.
+  /// No description provided for @clearAllFlashcardsTitle.
   ///
   /// In en, this message translates to:
   /// **'Clear All Flashcards?'**
-  String get clearFlashcardsTitle;
+  String get clearAllFlashcardsTitle;
 
-  /// No description provided for @clearFlashcardsMessage.
+  /// No description provided for @clearAllFlashcardsMessage.
   ///
   /// In en, this message translates to:
   /// **'Are you sure you want to delete all flashcard groups and their cards?'**
-  String get clearFlashcardsMessage;
+  String get clearAllFlashcardsMessage;
 
-  /// No description provided for @flashcardsCleared.
+  /// No description provided for @allFlashcardsCleared.
   ///
   /// In en, this message translates to:
   /// **'All flashcards cleared'**
-  String get flashcardsCleared;
+  String get allFlashcardsCleared;
 
   /// No description provided for @groupName.
   ///
@@ -1208,11 +1076,11 @@ abstract class AppLocalizations {
   /// **'Group Name'**
   String get groupName;
 
-  /// No description provided for @groupNameHint.
+  /// No description provided for @enterGroupName.
   ///
   /// In en, this message translates to:
   /// **'Enter group name...'**
-  String get groupNameHint;
+  String get enterGroupName;
 
   /// No description provided for @groupAlreadyExists.
   ///
@@ -1238,17 +1106,17 @@ abstract class AppLocalizations {
   /// **'Group deleted'**
   String get groupDeleted;
 
-  /// No description provided for @idiomsCount.
+  /// No description provided for @flashcardsCount.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =0{0 idioms} =1{1 idiom} other{{count} idioms}}'**
-  String idiomsCount(int count);
+  /// **'{count, plural, =0{0 Flashcards} =1{1 Flashcard} other{{count} Flashcards}}'**
+  String flashcardsCount(int count);
 
-  /// No description provided for @studyFlashcards.
+  /// No description provided for @study.
   ///
   /// In en, this message translates to:
   /// **'Study'**
-  String get studyFlashcards;
+  String get study;
 
   /// No description provided for @tapCardToFlip.
   ///
@@ -1262,23 +1130,23 @@ abstract class AppLocalizations {
   /// **'No other groups available'**
   String get noOtherGroups;
 
-  /// No description provided for @noGroupIdiomsTitle.
+  /// No description provided for @noGroupCardsTitle.
   ///
   /// In en, this message translates to:
-  /// **'No Idioms in This Group'**
-  String get noGroupIdiomsTitle;
+  /// **'No Cards in This Group'**
+  String get noGroupCardsTitle;
 
-  /// No description provided for @noGroupIdiomsSubtitle.
+  /// No description provided for @noGroupCardsSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Add idioms from Idiom Details or move idioms from another group.'**
-  String get noGroupIdiomsSubtitle;
+  /// **'Add cards from the details page or move them from another group.'**
+  String get noGroupCardsSubtitle;
 
-  /// No description provided for @generalGroup.
+  /// No description provided for @general.
   ///
   /// In en, this message translates to:
   /// **'General'**
-  String get generalGroup;
+  String get general;
 
   /// No description provided for @viewDetails.
   ///
@@ -1310,35 +1178,23 @@ abstract class AppLocalizations {
   /// **'Create'**
   String get create;
 
-  /// No description provided for @flipCard.
-  ///
-  /// In en, this message translates to:
-  /// **'Flip Card'**
-  String get flipCard;
-
   /// No description provided for @shuffle.
   ///
   /// In en, this message translates to:
   /// **'Shuffle'**
   String get shuffle;
 
-  /// No description provided for @imageSavedToDownloads.
+  /// No description provided for @savedToDownloads.
   ///
   /// In en, this message translates to:
   /// **'Saved to Downloads/Idiomer'**
-  String get imageSavedToDownloads;
+  String get savedToDownloads;
 
-  /// No description provided for @readOnlyReview.
-  ///
-  /// In en, this message translates to:
-  /// **'Review Only'**
-  String get readOnlyReview;
-
-  /// No description provided for @reviewQuizNotFound.
+  /// No description provided for @quizAttemptNotFound.
   ///
   /// In en, this message translates to:
   /// **'Quiz attempt not found'**
-  String get reviewQuizNotFound;
+  String get quizAttemptNotFound;
 
   /// No description provided for @takeQuiz.
   ///
@@ -1346,11 +1202,11 @@ abstract class AppLocalizations {
   /// **'Take Quiz'**
   String get takeQuiz;
 
-  /// No description provided for @showIdiomsList.
+  /// No description provided for @showCards.
   ///
   /// In en, this message translates to:
-  /// **'Show Idioms'**
-  String get showIdiomsList;
+  /// **'Show Cards'**
+  String get showCards;
 
   /// No description provided for @loading.
   ///
@@ -1358,17 +1214,17 @@ abstract class AppLocalizations {
   /// **'Loading...'**
   String get loading;
 
-  /// No description provided for @loadingIdioms.
+  /// No description provided for @loadingContent.
   ///
   /// In en, this message translates to:
-  /// **'Loading idioms...'**
-  String get loadingIdioms;
+  /// **'Loading content...'**
+  String get loadingContent;
 
-  /// No description provided for @loadingIdiomDetails.
+  /// No description provided for @loadingDetails.
   ///
   /// In en, this message translates to:
-  /// **'Loading idiom...'**
-  String get loadingIdiomDetails;
+  /// **'Loading details...'**
+  String get loadingDetails;
 
   /// No description provided for @loadingFavorites.
   ///
@@ -1388,41 +1244,23 @@ abstract class AppLocalizations {
   /// **'Preparing quiz...'**
   String get preparingQuiz;
 
-  /// No description provided for @loadingQuizOverview.
+  /// No description provided for @loadingQuizzes.
   ///
   /// In en, this message translates to:
   /// **'Loading quizzes...'**
-  String get loadingQuizOverview;
+  String get loadingQuizzes;
 
-  /// No description provided for @loadingQuizReview.
+  /// No description provided for @loadingReview.
   ///
   /// In en, this message translates to:
   /// **'Loading review...'**
-  String get loadingQuizReview;
+  String get loadingReview;
 
-  /// No description provided for @continueStudying.
-  ///
-  /// In en, this message translates to:
-  /// **'Continue Studying'**
-  String get continueStudying;
-
-  /// No description provided for @browseCategories.
-  ///
-  /// In en, this message translates to:
-  /// **'Browse Categories'**
-  String get browseCategories;
-
-  /// No description provided for @browseIdioms.
-  ///
-  /// In en, this message translates to:
-  /// **'Browse Idioms'**
-  String get browseIdioms;
-
-  /// No description provided for @behaviorSettings.
+  /// No description provided for @contentAndBehavior.
   ///
   /// In en, this message translates to:
   /// **'Content & Behavior'**
-  String get behaviorSettings;
+  String get contentAndBehavior;
 
   /// No description provided for @showTranslation.
   ///
@@ -1433,20 +1271,20 @@ abstract class AppLocalizations {
   /// No description provided for @showTranslationSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Display Arabic translations across idioms and examples'**
+  /// **'Display Arabic translations across idioms, phrases, and examples'**
   String get showTranslationSubtitle;
 
-  /// No description provided for @idiomTapAction.
+  /// No description provided for @whenTappingAnItem.
   ///
   /// In en, this message translates to:
-  /// **'When Tapping an Idiom'**
-  String get idiomTapAction;
+  /// **'When Tapping an Item'**
+  String get whenTappingAnItem;
 
-  /// No description provided for @shareSheetOption.
+  /// No description provided for @shareSheet.
   ///
   /// In en, this message translates to:
   /// **'Share Sheet'**
-  String get shareSheetOption;
+  String get shareSheet;
 
   /// No description provided for @defaultTab.
   ///
@@ -1454,47 +1292,47 @@ abstract class AppLocalizations {
   /// **'Default Tab'**
   String get defaultTab;
 
-  /// No description provided for @ttsSettings.
+  /// No description provided for @textToSpeech.
   ///
   /// In en, this message translates to:
   /// **'Text-to-Speech'**
-  String get ttsSettings;
+  String get textToSpeech;
 
-  /// No description provided for @ttsAccent.
+  /// No description provided for @accent.
   ///
   /// In en, this message translates to:
   /// **'Accent'**
-  String get ttsAccent;
+  String get accent;
 
-  /// No description provided for @ttsAccentUs.
+  /// No description provided for @us.
   ///
   /// In en, this message translates to:
   /// **'US'**
-  String get ttsAccentUs;
+  String get us;
 
-  /// No description provided for @ttsAccentUk.
+  /// No description provided for @uk.
   ///
   /// In en, this message translates to:
   /// **'UK'**
-  String get ttsAccentUk;
+  String get uk;
 
-  /// No description provided for @ttsAccentAu.
+  /// No description provided for @au.
   ///
   /// In en, this message translates to:
   /// **'AU'**
-  String get ttsAccentAu;
+  String get au;
 
-  /// No description provided for @ttsVoice.
+  /// No description provided for @speaker.
   ///
   /// In en, this message translates to:
   /// **'Speaker'**
-  String get ttsVoice;
+  String get speaker;
 
-  /// No description provided for @ttsDefaultVoice.
+  /// No description provided for @defaultOption.
   ///
   /// In en, this message translates to:
   /// **'Default'**
-  String get ttsDefaultVoice;
+  String get defaultOption;
 
   /// No description provided for @ttsNoVoicesAvailable.
   ///
@@ -1502,17 +1340,17 @@ abstract class AppLocalizations {
   /// **'No installed English speakers found on this engine'**
   String get ttsNoVoicesAvailable;
 
-  /// No description provided for @ttsSpeed.
+  /// No description provided for @speechSpeed.
   ///
   /// In en, this message translates to:
   /// **'Speech Speed'**
-  String get ttsSpeed;
+  String get speechSpeed;
 
-  /// No description provided for @ttsSample.
+  /// No description provided for @voiceSample.
   ///
   /// In en, this message translates to:
   /// **'Voice Sample'**
-  String get ttsSample;
+  String get voiceSample;
 
   /// No description provided for @ttsSampleSentence.
   ///
@@ -1526,11 +1364,11 @@ abstract class AppLocalizations {
   /// **'Listen'**
   String get listen;
 
-  /// No description provided for @stopSpeaking.
+  /// No description provided for @stop.
   ///
   /// In en, this message translates to:
   /// **'Stop'**
-  String get stopSpeaking;
+  String get stop;
 
   /// No description provided for @deviceTtsSettings.
   ///
@@ -1550,35 +1388,29 @@ abstract class AppLocalizations {
   /// **'Could not open device TTS settings'**
   String get deviceTtsSettingsUnavailable;
 
-  /// No description provided for @sharedByIdiomer.
+  /// No description provided for @sharedViaIdiomerApp.
   ///
   /// In en, this message translates to:
   /// **'Shared via Idiomer app'**
-  String get sharedByIdiomer;
+  String get sharedViaIdiomerApp;
 
-  /// No description provided for @idiomReminder.
+  /// No description provided for @learningReminder.
   ///
   /// In en, this message translates to:
-  /// **'Idiom Reminder'**
-  String get idiomReminder;
+  /// **'Learning Reminder'**
+  String get learningReminder;
 
-  /// No description provided for @idiomReminderSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Get scheduled idiom notifications from your chosen category'**
-  String get idiomReminderSubtitle;
-
-  /// No description provided for @remindersSectionTitle.
+  /// No description provided for @notificationsAndReminders.
   ///
   /// In en, this message translates to:
   /// **'Notifications & Reminders'**
-  String get remindersSectionTitle;
+  String get notificationsAndReminders;
 
-  /// No description provided for @reminderOff.
+  /// No description provided for @off.
   ///
   /// In en, this message translates to:
   /// **'Off'**
-  String get reminderOff;
+  String get off;
 
   /// No description provided for @enableReminder.
   ///
@@ -1589,38 +1421,38 @@ abstract class AppLocalizations {
   /// No description provided for @enableReminderSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Receive idiom notifications on your schedule'**
+  /// **'Receive learning notifications on your schedule'**
   String get enableReminderSubtitle;
 
-  /// No description provided for @reminderCategoryTitle.
+  /// No description provided for @filters.
   ///
   /// In en, this message translates to:
   /// **'Filters'**
-  String get reminderCategoryTitle;
+  String get filters;
 
-  /// No description provided for @reminderCategoryRequiredHint.
+  /// No description provided for @reminderFiltersRequiredHint.
   ///
   /// In en, this message translates to:
   /// **'Choose at least one filter (Required)'**
-  String get reminderCategoryRequiredHint;
+  String get reminderFiltersRequiredHint;
 
-  /// No description provided for @reminderCategoryRequiredError.
+  /// No description provided for @reminderFiltersRequiredError.
   ///
   /// In en, this message translates to:
   /// **'Please choose at least one filter for your reminder notifications'**
-  String get reminderCategoryRequiredError;
+  String get reminderFiltersRequiredError;
 
-  /// No description provided for @reminderScheduleTitle.
+  /// No description provided for @schedule.
   ///
   /// In en, this message translates to:
   /// **'Schedule'**
-  String get reminderScheduleTitle;
+  String get schedule;
 
-  /// No description provided for @reminderFrequencyTitle.
+  /// No description provided for @repeat.
   ///
   /// In en, this message translates to:
   /// **'Repeat'**
-  String get reminderFrequencyTitle;
+  String get repeat;
 
   /// No description provided for @daily.
   ///
@@ -1682,17 +1514,17 @@ abstract class AppLocalizations {
   /// **'Reminder Time'**
   String get reminderTime;
 
-  /// No description provided for @firstReminderTime.
+  /// No description provided for @firstReminder.
   ///
   /// In en, this message translates to:
   /// **'First Reminder'**
-  String get firstReminderTime;
+  String get firstReminder;
 
-  /// No description provided for @secondReminderTime.
+  /// No description provided for @secondReminder.
   ///
   /// In en, this message translates to:
   /// **'Second Reminder'**
-  String get secondReminderTime;
+  String get secondReminder;
 
   /// No description provided for @reminderDuplicateTimesError.
   ///
@@ -1700,11 +1532,11 @@ abstract class AppLocalizations {
   /// **'Please choose two different times for daily reminders'**
   String get reminderDuplicateTimesError;
 
-  /// No description provided for @reminderScheduleSummaryTitle.
+  /// No description provided for @scheduleSummary.
   ///
   /// In en, this message translates to:
   /// **'Schedule Summary'**
-  String get reminderScheduleSummaryTitle;
+  String get scheduleSummary;
 
   /// No description provided for @saveReminder.
   ///
@@ -1712,17 +1544,17 @@ abstract class AppLocalizations {
   /// **'Save Reminder'**
   String get saveReminder;
 
-  /// No description provided for @reminderSaved.
+  /// No description provided for @reminderScheduled.
   ///
   /// In en, this message translates to:
-  /// **'Idiom reminder scheduled'**
-  String get reminderSaved;
+  /// **'Reminder scheduled'**
+  String get reminderScheduled;
 
-  /// No description provided for @reminderDisabledMessage.
+  /// No description provided for @reminderTurnedOff.
   ///
   /// In en, this message translates to:
-  /// **'Idiom reminder turned off'**
-  String get reminderDisabledMessage;
+  /// **'Reminder turned off'**
+  String get reminderTurnedOff;
 
   /// No description provided for @reminderPermissionDenied.
   ///
@@ -1730,22 +1562,22 @@ abstract class AppLocalizations {
   /// **'Notification permission is required to schedule reminders'**
   String get reminderPermissionDenied;
 
-  /// No description provided for @reminderNoIdiomsInCategory.
+  /// No description provided for @reminderNoMatchingItems.
   ///
   /// In en, this message translates to:
-  /// **'No idioms found matching the selected filters'**
-  String get reminderNoIdiomsInCategory;
+  /// **'No items found matching the selected filters'**
+  String get reminderNoMatchingItems;
 
-  /// No description provided for @reminderChannelName.
+  /// No description provided for @learningReminders.
   ///
   /// In en, this message translates to:
-  /// **'Idiom Reminders'**
-  String get reminderChannelName;
+  /// **'Learning Reminders'**
+  String get learningReminders;
 
   /// No description provided for @reminderChannelDescription.
   ///
   /// In en, this message translates to:
-  /// **'Scheduled English–Arabic idiom learning reminders'**
+  /// **'Scheduled English–Arabic learning reminders'**
   String get reminderChannelDescription;
 
   /// No description provided for @reminderDisabledSummary.
@@ -1766,29 +1598,29 @@ abstract class AppLocalizations {
   /// **'{days} at {time} • {category}'**
   String reminderWeeklySummary(String days, String time, String category);
 
-  /// No description provided for @flashcardAutoplay.
+  /// No description provided for @autoplayFlashcardAudio.
   ///
   /// In en, this message translates to:
-  /// **'Autoplay Flashcard Idiom'**
-  String get flashcardAutoplay;
+  /// **'Autoplay Flashcard Audio'**
+  String get autoplayFlashcardAudio;
 
-  /// No description provided for @flashcardAutoplaySubtitle.
+  /// No description provided for @autoplayFlashcardAudioSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Automatically pronounce the idiom on unflipped flashcards'**
-  String get flashcardAutoplaySubtitle;
+  /// **'Automatically pronounce the front text on unflipped flashcards'**
+  String get autoplayFlashcardAudioSubtitle;
 
-  /// No description provided for @fillGroupWithIdioms.
+  /// No description provided for @fillWithCards.
   ///
   /// In en, this message translates to:
-  /// **'Fill with {count} idioms'**
-  String fillGroupWithIdioms(int count);
+  /// **'Fill with {count} cards'**
+  String fillWithCards(int count);
 
-  /// No description provided for @fillGroupWithIdiomsSubtitle.
+  /// No description provided for @fillWithCardsSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Seed this group with random idioms matching your filters'**
-  String get fillGroupWithIdiomsSubtitle;
+  /// **'Add random cards matching your selected filters'**
+  String get fillWithCardsSubtitle;
 
   /// No description provided for @deleteQuizTitle.
   ///
@@ -1832,11 +1664,11 @@ abstract class AppLocalizations {
   /// **'Repeated {count, plural, =1{1 time} other{{count} times}}'**
   String repeatedCount(int count);
 
-  /// No description provided for @quizAttemptsHistory.
+  /// No description provided for @attempts.
   ///
   /// In en, this message translates to:
   /// **'Attempts'**
-  String get quizAttemptsHistory;
+  String get attempts;
 
   /// No description provided for @attemptNumberLabel.
   ///
@@ -1844,11 +1676,11 @@ abstract class AppLocalizations {
   /// **'Attempt #{number}'**
   String attemptNumberLabel(int number);
 
-  /// No description provided for @latestBadge.
+  /// No description provided for @latest.
   ///
   /// In en, this message translates to:
   /// **'Latest'**
-  String get latestBadge;
+  String get latest;
 
   /// No description provided for @sortBy.
   ///
@@ -1868,119 +1700,41 @@ abstract class AppLocalizations {
   /// **'Z–A'**
   String get sortZA;
 
-  /// No description provided for @sortMostPopular.
+  /// No description provided for @mostPopular.
   ///
   /// In en, this message translates to:
   /// **'Most popular'**
-  String get sortMostPopular;
+  String get mostPopular;
 
-  /// No description provided for @sortLeastPopular.
+  /// No description provided for @leastPopular.
   ///
   /// In en, this message translates to:
   /// **'Least popular'**
-  String get sortLeastPopular;
+  String get leastPopular;
 
-  /// No description provided for @idiomTypeAll.
-  ///
-  /// In en, this message translates to:
-  /// **'All types'**
-  String get idiomTypeAll;
-
-  /// No description provided for @idiomTypeIdiom.
-  ///
-  /// In en, this message translates to:
-  /// **'Idiom'**
-  String get idiomTypeIdiom;
-
-  /// No description provided for @idiomTypeExpression.
-  ///
-  /// In en, this message translates to:
-  /// **'Expression'**
-  String get idiomTypeExpression;
-
-  /// No description provided for @idiomTypeSlang.
-  ///
-  /// In en, this message translates to:
-  /// **'Slang'**
-  String get idiomTypeSlang;
-
-  /// No description provided for @idiomTypeProverb.
-  ///
-  /// In en, this message translates to:
-  /// **'Proverb'**
-  String get idiomTypeProverb;
-
-  /// No description provided for @idiomTypesIdioms.
-  ///
-  /// In en, this message translates to:
-  /// **'Idioms'**
-  String get idiomTypesIdioms;
-
-  /// No description provided for @idiomTypesExpressions.
-  ///
-  /// In en, this message translates to:
-  /// **'Expressions'**
-  String get idiomTypesExpressions;
-
-  /// No description provided for @idiomTypesSlang.
-  ///
-  /// In en, this message translates to:
-  /// **'Slang'**
-  String get idiomTypesSlang;
-
-  /// No description provided for @idiomTypesProverbs.
-  ///
-  /// In en, this message translates to:
-  /// **'Proverbs'**
-  String get idiomTypesProverbs;
-
-  /// No description provided for @idiomRegionAll.
-  ///
-  /// In en, this message translates to:
-  /// **'All regions'**
-  String get idiomRegionAll;
-
-  /// No description provided for @idiomRegionUs.
-  ///
-  /// In en, this message translates to:
-  /// **'US'**
-  String get idiomRegionUs;
-
-  /// No description provided for @idiomRegionUk.
-  ///
-  /// In en, this message translates to:
-  /// **'UK'**
-  String get idiomRegionUk;
-
-  /// No description provided for @idiomRegionBoth.
+  /// No description provided for @usUk.
   ///
   /// In en, this message translates to:
   /// **'US • UK'**
-  String get idiomRegionBoth;
+  String get usUk;
 
-  /// No description provided for @filterByType.
+  /// No description provided for @type.
   ///
   /// In en, this message translates to:
   /// **'Type'**
-  String get filterByType;
+  String get type;
 
-  /// No description provided for @filterByRegion.
+  /// No description provided for @region.
   ///
   /// In en, this message translates to:
   /// **'Region'**
-  String get filterByRegion;
+  String get region;
 
-  /// No description provided for @filterIdioms.
+  /// No description provided for @filter.
   ///
   /// In en, this message translates to:
-  /// **'Filter Idioms'**
-  String get filterIdioms;
-
-  /// No description provided for @done.
-  ///
-  /// In en, this message translates to:
-  /// **'Done'**
-  String get done;
+  /// **'Filter'**
+  String get filter;
 
   /// No description provided for @apply.
   ///
@@ -1988,17 +1742,17 @@ abstract class AppLocalizations {
   /// **'Apply'**
   String get apply;
 
-  /// No description provided for @variantsLabel.
+  /// No description provided for @alsoPhrasedAs.
   ///
   /// In en, this message translates to:
   /// **'Also phrased as'**
-  String get variantsLabel;
+  String get alsoPhrasedAs;
 
-  /// No description provided for @selectQuizSections.
+  /// No description provided for @chooseQuizSections.
   ///
   /// In en, this message translates to:
   /// **'Choose Quiz Sections'**
-  String get selectQuizSections;
+  String get chooseQuizSections;
 
   /// No description provided for @customQuiz.
   ///

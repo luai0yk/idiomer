@@ -127,7 +127,7 @@ class QuizAttemptHistoryCard extends StatelessWidget {
                 if (onShowAttempts != null && attempt.repeatCount > 0)
                   MyPopupMenuItem(
                     value: _AttemptMenuAction.attempts,
-                    label: l10n.quizAttemptsHistory,
+                    label: l10n.attempts,
                     icon: AppIcons.repeat,
                   ),
                 if (onDelete != null)

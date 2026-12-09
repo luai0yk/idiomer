@@ -30,7 +30,7 @@ class HomeFlashcardsSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         HomeSectionHeader(
-          title: l10n.continueStudying,
+          title: l10n.flashcards,
           actionText: l10n.viewAll,
           onAction: onViewAll,
         ),
@@ -115,7 +115,7 @@ class _HomeFlashcardDeckCard extends StatelessWidget {
           ),
           context.verticalSpace(2),
           Text(
-            l10n.idiomsCount(group.idiomCount),
+            l10n.flashcardsCount(group.idiomCount),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: textTheme.bodySmall?.copyWith(

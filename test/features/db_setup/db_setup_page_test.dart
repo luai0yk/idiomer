@@ -66,7 +66,9 @@ void main() {
       expect(find.byType(MyStepper), findsOneWidget);
       expect(find.byType(MyProgressBar), findsOneWidget);
       expect(
-        find.text('Preparing your English–Arabic idioms library'),
+        find.text(
+          'Preparing your English–Arabic idioms, expressions, slang & proverbs',
+        ),
         findsOneWidget,
       );
       expect(find.text('Checking local database...'), findsOneWidget);
@@ -81,7 +83,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 250));
 
-      expect(find.text('Downloading idioms database...'), findsOneWidget);
+      expect(find.text('Downloading database...'), findsOneWidget);
       expect(find.text('5.00 MB / 10.00 MB'), findsOneWidget);
       expect(find.text('50%'), findsOneWidget);
 
@@ -173,7 +175,7 @@ void main() {
     await tester.pump();
 
     expect(
-      find.text('جارٍ تجهيز مكتبة التعابير الإنجليزية والعربية'),
+      find.text('جارٍ تجهيز مكتبة المصطلحات والعبارات والعامية والأمثال'),
       findsOneWidget,
     );
     expect(find.text('فحص'), findsOneWidget);

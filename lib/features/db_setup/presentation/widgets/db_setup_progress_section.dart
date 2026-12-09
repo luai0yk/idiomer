@@ -31,10 +31,10 @@ class DbSetupProgressSection extends StatelessWidget {
             state.stage == DbSetupStage.ready);
 
     final steps = [
-      MyStep(icon: AppIcons.search, title: l10n.dbStepCheck),
-      MyStep(icon: AppIcons.cloudImport, title: l10n.dbStepDownload),
-      MyStep(icon: AppIcons.archive, title: l10n.dbStepExtract),
-      MyStep(icon: AppIcons.checkCircle, title: l10n.dbStepVerify),
+      MyStep(icon: AppIcons.search, title: l10n.check),
+      MyStep(icon: AppIcons.cloudImport, title: l10n.download),
+      MyStep(icon: AppIcons.archive, title: l10n.extract),
+      MyStep(icon: AppIcons.checkCircle, title: l10n.verify),
     ];
 
     final showByteProgress =
@@ -135,8 +135,8 @@ class DbSetupProgressSection extends StatelessWidget {
       DbSetupStage.downloading => l10n.dbDownloading,
       DbSetupStage.extracting => l10n.dbExtracting,
       DbSetupStage.verifying => l10n.dbVerifying,
-      DbSetupStage.ready => l10n.dbReady,
-      DbSetupStage.error => l10n.dbSetupFailedTitle,
+      DbSetupStage.ready => l10n.ready,
+      DbSetupStage.error => l10n.setupFailed,
     };
   }
 

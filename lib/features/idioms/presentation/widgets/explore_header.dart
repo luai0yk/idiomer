@@ -115,7 +115,7 @@ class ExploreSearchHeader extends StatelessWidget {
       children: [
         MyIconButton.ghost(
           icon: AppIcons.filter,
-          tooltip: l10n.filterIdioms,
+          tooltip: l10n.filter,
           buttonSize: context.setSize(38),
           iconSize: context.iconM,
           disabled: !searchEnabled,

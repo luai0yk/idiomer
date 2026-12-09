@@ -44,6 +44,12 @@ void main() {
       (_) async => [
         {'name': 'en-us-x-sfg-local', 'locale': 'en-US'},
         {'name': 'en-gb-x-rjs-local', 'locale': 'en-GB'},
+        {'name': 'en-gb-x-fis-network', 'locale': 'en-GB'},
+        {
+          'name': 'en-gb-x-net-local',
+          'locale': 'en-GB',
+          'network_required': '1',
+        },
         {'name': 'en-au-x-aub-local', 'locale': 'en-AU'},
         {'name': 'ar-sa-x-ara-local', 'locale': 'ar-SA'},
       ],
@@ -132,9 +138,9 @@ void main() {
         AppRoutes.flashcards,
       );
 
-      // Expand Idiom Tap Action tile and select Share Sheet.
-      await tester.ensureVisible(find.text('When Tapping an Idiom'));
-      await tester.tap(find.text('When Tapping an Idiom'));
+      // Expand Item Tap Action tile and select Share Sheet.
+      await tester.ensureVisible(find.text('When Tapping an Item'));
+      await tester.tap(find.text('When Tapping an Item'));
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('Share Sheet'));
       await tester.tap(find.text('Share Sheet'));
@@ -200,6 +206,9 @@ void main() {
       );
       expect(find.text('Voice RJS'), findsOneWidget);
       expect(find.text('en-GB • Offline'), findsOneWidget);
+      expect(find.text('Voice FIS'), findsNothing);
+      expect(find.text('Voice NET'), findsNothing);
+      expect(find.textContaining('Online'), findsNothing);
       expect(find.textContaining('ar-SA'), findsNothing);
 
       // Play sample directly for Voice RJS inside the sheet without closing it.
@@ -239,14 +248,14 @@ void main() {
         sliderContext.setSize(10),
       );
 
-      // Toggle Autoplay Flashcard Idiom switch.
+      // Toggle Autoplay Flashcard Audio switch.
       await tester.scrollUntilVisible(
-        find.text('Autoplay Flashcard Idiom'),
+        find.text('Autoplay Flashcard Audio'),
         200,
         scrollable: find.byType(Scrollable).first,
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Autoplay Flashcard Idiom'));
+      await tester.tap(find.text('Autoplay Flashcard Audio'));
       await tester.pumpAndSettle();
       expect(cubit.state.flashcardAutoplay, isTrue);
 
@@ -362,6 +371,43 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(IdiomShareSheet), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'TtsSpeakerPickerSheet shows only offline voices and excludes online/network voices',
+    (tester) async {
+      when(() => mockFlutterTts.getVoices).thenAnswer(
+        (_) async => [
+          {'name': 'en-us-x-sfg-local', 'locale': 'en-US', 'network_required': '0'},
+          {'name': 'en-us-x-tpf-network', 'locale': 'en-US', 'network_required': '1'},
+          {'name': 'en-us-x-custom', 'locale': 'en-US', 'network_required': '1'},
+        ],
+      );
+
+      final cubit = sl<SettingsCubit>();
+      addTearDown(cubit.close);
+
+      await tester.pumpWidget(
+        wrapWithApp(cubit: cubit, child: const SettingsPage()),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.scrollUntilVisible(
+        find.text('Speaker'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Speaker'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(TtsSpeakerPickerSheet), findsOneWidget);
+      expect(find.text('Voice SFG'), findsOneWidget);
+      expect(find.text('Voice TPF'), findsNothing);
+      expect(find.text('en-us-x-custom'), findsNothing);
+      expect(find.textContaining('Online'), findsNothing);
     },
   );
 }

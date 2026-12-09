@@ -63,7 +63,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clearRecentImagesTitle => 'Clear Recent Images?';
 
   @override
-  String get clearAllMessage =>
+  String get clearRecentImagesMessage =>
       'Are you sure you want to clear all recent images?';
 
   @override
@@ -71,9 +71,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cancel => 'Cancel';
-
-  @override
-  String get generalSettings => 'Preferences';
 
   @override
   String get theme => 'Theme';
@@ -97,19 +94,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get arabic => 'Arabic';
 
   @override
-  String get selectTheme => 'Select Theme';
-
-  @override
-  String get selectLanguage => 'Select Language';
-
-  @override
-  String get search => 'Search..';
+  String get search => 'Search...';
 
   @override
   String get noResultsFound => 'No results found';
-
-  @override
-  String get tryDifferentSearchTerms => 'Try different search terms';
 
   @override
   String get tryAdjustingSearch => 'Try adjusting search terms';
@@ -166,63 +154,71 @@ class AppLocalizationsEn extends AppLocalizations {
   String get idioms => 'Idioms';
 
   @override
+  String get expressions => 'Expressions';
+
+  @override
+  String get slang => 'Slang';
+
+  @override
+  String get proverbs => 'Proverbs';
+
+  @override
   String get favorites => 'Favorites';
 
   @override
   String get flashcards => 'Flashcards';
 
   @override
-  String get noIdiomsTitle => 'No Idioms Yet';
+  String get noEntriesYet => 'No Entries Yet';
 
   @override
-  String get noIdiomsSubtitle => 'Your idioms collection will appear here.';
+  String get noEntriesSubtitle =>
+      'Idioms, expressions, slang, and proverbs will appear here.';
 
   @override
-  String get noFavoritesTitle => 'No Favorites Yet';
+  String get noFavoritesYet => 'No Favorites Yet';
 
   @override
   String get noFavoritesSubtitle =>
-      'Save idioms you love to find them quickly here.';
+      'Save idioms, expressions, and more to find them quickly here.';
 
   @override
-  String get noFlashcardsTitle => 'No Flashcards Yet';
+  String get noFlashcardsYet => 'No Flashcards Yet';
 
   @override
   String get noFlashcardsSubtitle =>
-      'Practice and review idioms with flashcards here.';
-
-  @override
-  String get appName => 'Idiomer';
+      'Practice and review with flashcards here.';
 
   @override
   String get retry => 'Retry';
 
   @override
-  String get dbSetupSubtitle => 'Preparing your English–Arabic idioms library';
+  String get dbSetupSubtitle =>
+      'Preparing your English–Arabic idioms, expressions, slang & proverbs';
 
   @override
-  String get dbSetupBadgeLabel => 'English – Arabic Idioms';
+  String get dbSetupBadgeLabel => 'English – Arabic Library';
 
   @override
   String get dbSetupOneTimeNote => 'One-time setup for offline access';
 
   @override
-  String get dbStepCheck => 'Check';
+  String get check => 'Check';
 
   @override
-  String get dbStepDownload => 'Download';
+  String get download => 'Download';
 
   @override
-  String get dbStepExtract => 'Extract';
+  String get extract => 'Extract';
 
   @override
-  String get dbStepVerify => 'Verify';
+  String get verify => 'Verify';
 
   @override
   String get dbChecking => 'Checking local database...';
 
   @override
-  String get dbDownloading => 'Downloading idioms database...';
+  String get dbDownloading => 'Downloading database...';
 
   @override
   String get dbExtracting => 'Extracting database...';
@@ -231,88 +227,73 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dbVerifying => 'Verifying database...';
 
   @override
-  String get dbReady => 'Ready';
+  String get ready => 'Ready';
 
   @override
-  String get noInternetTitle => 'No Internet Connection';
+  String get noInternetConnection => 'No Internet Connection';
 
   @override
   String get noInternetSubtitle =>
-      'Please check your internet connection and try again to download the idioms database.';
+      'Please check your internet connection and try again to download the database.';
 
   @override
-  String get dbDownloadFailedTitle => 'Download Failed';
+  String get downloadFailed => 'Download Failed';
 
   @override
   String get dbDownloadFailedSubtitle =>
-      'We couldn\'t download the idioms database. Please try again.';
+      'We couldn\'t download the database. Please try again.';
 
   @override
-  String get dbExtractionFailedTitle => 'Extraction Failed';
+  String get extractionFailed => 'Extraction Failed';
 
   @override
   String get dbExtractionFailedSubtitle =>
       'Could not extract the downloaded archive. Please retry.';
 
   @override
-  String get dbVerificationFailedTitle => 'Database Verification Failed';
+  String get databaseVerificationFailed => 'Database Verification Failed';
 
   @override
   String get dbVerificationFailedSubtitle =>
       'The local database appears incomplete or corrupted. Please retry.';
 
   @override
-  String get dbSetupFailedTitle => 'Setup Failed';
+  String get setupFailed => 'Setup Failed';
 
   @override
   String get dbSetupFailedSubtitle =>
       'An unexpected error occurred while preparing the database.';
 
   @override
-  String get searchIdiomsHint => 'Search idioms, translations, or examples...';
+  String get all => 'All';
 
   @override
-  String get allCategories => 'All';
-
-  @override
-  String get expandCategories => 'Show all categories';
-
-  @override
-  String get collapseCategories => 'Collapse categories';
-
-  @override
-  String get loadErrorTitle => 'Something Went Wrong';
+  String get somethingWentWrong => 'Something Went Wrong';
 
   @override
   String get loadErrorSubtitle =>
-      'Unable to load idioms right now. Please try again.';
+      'Unable to load content right now. Please try again.';
 
   @override
-  String get idiomDetails => 'Idiom Details';
+  String get details => 'Details';
 
   @override
-  String get idiomLabel => 'Idiom';
+  String get meaning => 'Meaning';
 
   @override
-  String get translationLabel => 'Translation';
+  String get meanings => 'Meanings';
 
   @override
-  String get meaningLabel => 'Meaning';
+  String get example => 'Example';
 
   @override
-  String get meaningsLabel => 'Meanings';
+  String get examples => 'Examples';
 
   @override
-  String get exampleLabel => 'Example';
+  String get notes => 'Notes';
 
   @override
-  String get examplesLabel => 'Examples';
-
-  @override
-  String get notesLabel => 'Notes';
-
-  @override
-  String get categoriesLabel => 'Categories';
+  String get categories => 'Categories';
 
   @override
   String get share => 'Share';
@@ -321,57 +302,42 @@ class AppLocalizationsEn extends AppLocalizations {
   String get copy => 'Copy';
 
   @override
-  String get copyAll => 'Copy All';
-
-  @override
   String get copiedToClipboard => 'Copied to clipboard';
 
   @override
-  String get idiomNotFoundTitle => 'Idiom Not Found';
+  String get entryNotFound => 'Entry Not Found';
 
   @override
-  String get idiomNotFoundSubtitle =>
-      'This idiom could not be loaded from the database.';
+  String get entryNotFoundSubtitle =>
+      'This entry could not be loaded from the database.';
 
   @override
-  String get addedToFavorites => 'Added to favorites';
+  String get clearAllFavoritesTitle => 'Clear All Favorites?';
 
   @override
-  String get removedFromFavorites => 'Removed from favorites';
+  String get clearAllFavoritesMessage =>
+      'Are you sure you want to remove all saved items from your favorites?';
 
   @override
-  String get clearFavoritesTitle => 'Clear All Favorites?';
+  String get allFavoritesCleared => 'All favorites cleared';
 
   @override
-  String get clearFavoritesMessage =>
-      'Are you sure you want to remove all saved idioms from your favorites?';
+  String get whatsapp => 'WhatsApp';
 
   @override
-  String get favoritesCleared => 'All favorites cleared';
+  String get saveImage => 'Save Image';
 
   @override
-  String get shareIdiom => 'Share Idiom';
+  String get shareImage => 'Share Image';
 
   @override
-  String get shareViaWhatsApp => 'WhatsApp';
+  String get shareText => 'Share Text';
 
   @override
-  String get saveAsImage => 'Save Image';
+  String get other => 'Other';
 
   @override
-  String get shareAsImage => 'Share Image';
-
-  @override
-  String get shareAsText => 'Share Text';
-
-  @override
-  String get shareOther => 'Other';
-
-  @override
-  String get imageSaved => 'Image saved successfully';
-
-  @override
-  String get failedToSaveImage => 'Could not save image';
+  String get couldNotSaveImage => 'Could not save image';
 
   @override
   String get failedToShare => 'Failed to share';
@@ -395,21 +361,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get goodEvening => 'Good evening';
 
   @override
-  String get homeMotivationalSubtitle => 'Master a new English idiom every day';
+  String get homeSubtitle => 'Learn English beyond words';
 
   @override
-  String get idiomOfTheDay => 'Idiom of the Day';
+  String get dailyPick => 'Daily Pick';
 
   @override
-  String get dailyQuizTitle => 'Idiom Quiz';
+  String get quickQuiz => 'Quick Quiz';
 
   @override
   String get quizFirstTimeSubtitle =>
-      'Test yourself with 8 idioms in 2 minutes';
+      'Test yourself with 8 questions in 2 minutes';
 
   @override
   String quizOverviewSubtitle(int count, int avg) {
-    return '$count quizzes completed • Avg $avg%';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count quizzes completed',
+      one: '1 quiz completed',
+    );
+    return '$_temp0 • Avg $avg%';
   }
 
   @override
@@ -420,9 +392,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get selectCategory => 'Select Category';
-
-  @override
-  String get filterByCategory => 'Filter by category';
 
   @override
   String get quizOverview => 'Quiz Overview';
@@ -491,16 +460,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get submitQuiz => 'Submit Quiz';
 
   @override
-  String get quizQuestionPrompt => 'Which idiom matches this definition?';
-
-  @override
-  String get quizCompletedTitle => 'Quiz Completed!';
-
-  @override
-  String get timeUpTitle => 'Time\'s Up!';
-
-  @override
-  String get completionTime => 'Completion Time';
+  String get quizQuestionPrompt => 'Which option matches this definition?';
 
   @override
   String get yourScore => 'Your Score';
@@ -509,16 +469,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tryAgain => 'Try Again';
 
   @override
-  String get backToOverview => 'View Overview';
+  String get leaveQuizTitle => 'Leave Quiz?';
 
   @override
-  String get backToHome => 'Back to Home';
-
-  @override
-  String get exitQuizTitle => 'Leave Quiz?';
-
-  @override
-  String get exitQuizMessage => 'Your current quiz progress will be lost.';
+  String get leaveQuizMessage => 'Your current quiz progress will be lost.';
 
   @override
   String get leave => 'Leave';
@@ -527,8 +481,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stay => 'Stay';
 
   @override
-  String get notEnoughIdiomsForQuiz =>
-      'Not enough idioms available to start a quiz.';
+  String get notEnoughItemsForQuiz =>
+      'Not enough items available to start a quiz.';
 
   @override
   String get noQuizzesYet => 'No Quizzes Completed Yet';
@@ -544,11 +498,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get unanswered => 'Unanswered';
 
   @override
-  String correctAnswerLabel(String answer) {
-    return 'Correct: $answer';
-  }
-
-  @override
   String get addToFlashcards => 'Add to Flashcards';
 
   @override
@@ -557,18 +506,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String alreadyInGroup(String group) {
-    return 'Already in \"$group\"';
-  }
-
-  @override
-  String get changeGroup => 'Change';
+  String get change => 'Change';
 
   @override
   String get chooseFlashcardGroup => 'Choose Flashcard Group';
-
-  @override
-  String get moveToGroup => 'Move to Group';
 
   @override
   String movedToGroup(String group) {
@@ -591,9 +532,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get renameGroup => 'Rename Group';
 
   @override
-  String get deleteGroup => 'Delete Group';
-
-  @override
   String get deleteGroupTitle => 'Delete Group?';
 
   @override
@@ -602,20 +540,20 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get clearFlashcardsTitle => 'Clear All Flashcards?';
+  String get clearAllFlashcardsTitle => 'Clear All Flashcards?';
 
   @override
-  String get clearFlashcardsMessage =>
+  String get clearAllFlashcardsMessage =>
       'Are you sure you want to delete all flashcard groups and their cards?';
 
   @override
-  String get flashcardsCleared => 'All flashcards cleared';
+  String get allFlashcardsCleared => 'All flashcards cleared';
 
   @override
   String get groupName => 'Group Name';
 
   @override
-  String get groupNameHint => 'Enter group name...';
+  String get enterGroupName => 'Enter group name...';
 
   @override
   String get groupAlreadyExists => 'A group with this name already exists';
@@ -630,19 +568,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get groupDeleted => 'Group deleted';
 
   @override
-  String idiomsCount(int count) {
+  String flashcardsCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count idioms',
-      one: '1 idiom',
-      zero: '0 idioms',
+      other: '$count Flashcards',
+      one: '1 Flashcard',
+      zero: '0 Flashcards',
     );
     return '$_temp0';
   }
 
   @override
-  String get studyFlashcards => 'Study';
+  String get study => 'Study';
 
   @override
   String get tapCardToFlip => 'Tap card to reveal translation & meaning';
@@ -651,14 +589,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noOtherGroups => 'No other groups available';
 
   @override
-  String get noGroupIdiomsTitle => 'No Idioms in This Group';
+  String get noGroupCardsTitle => 'No Cards in This Group';
 
   @override
-  String get noGroupIdiomsSubtitle =>
-      'Add idioms from Idiom Details or move idioms from another group.';
+  String get noGroupCardsSubtitle =>
+      'Add cards from the details page or move them from another group.';
 
   @override
-  String get generalGroup => 'General';
+  String get general => 'General';
 
   @override
   String get viewDetails => 'View Details';
@@ -676,34 +614,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get create => 'Create';
 
   @override
-  String get flipCard => 'Flip Card';
-
-  @override
   String get shuffle => 'Shuffle';
 
   @override
-  String get imageSavedToDownloads => 'Saved to Downloads/Idiomer';
+  String get savedToDownloads => 'Saved to Downloads/Idiomer';
 
   @override
-  String get readOnlyReview => 'Review Only';
-
-  @override
-  String get reviewQuizNotFound => 'Quiz attempt not found';
+  String get quizAttemptNotFound => 'Quiz attempt not found';
 
   @override
   String get takeQuiz => 'Take Quiz';
 
   @override
-  String get showIdiomsList => 'Show Idioms';
+  String get showCards => 'Show Cards';
 
   @override
   String get loading => 'Loading...';
 
   @override
-  String get loadingIdioms => 'Loading idioms...';
+  String get loadingContent => 'Loading content...';
 
   @override
-  String get loadingIdiomDetails => 'Loading idiom...';
+  String get loadingDetails => 'Loading details...';
 
   @override
   String get loadingFavorites => 'Loading favorites...';
@@ -715,69 +647,60 @@ class AppLocalizationsEn extends AppLocalizations {
   String get preparingQuiz => 'Preparing quiz...';
 
   @override
-  String get loadingQuizOverview => 'Loading quizzes...';
+  String get loadingQuizzes => 'Loading quizzes...';
 
   @override
-  String get loadingQuizReview => 'Loading review...';
+  String get loadingReview => 'Loading review...';
 
   @override
-  String get continueStudying => 'Continue Studying';
-
-  @override
-  String get browseCategories => 'Browse Categories';
-
-  @override
-  String get browseIdioms => 'Browse Idioms';
-
-  @override
-  String get behaviorSettings => 'Content & Behavior';
+  String get contentAndBehavior => 'Content & Behavior';
 
   @override
   String get showTranslation => 'Show Translation';
 
   @override
   String get showTranslationSubtitle =>
-      'Display Arabic translations across idioms and examples';
+      'Display Arabic translations across idioms, phrases, and examples';
 
   @override
-  String get idiomTapAction => 'When Tapping an Idiom';
+  String get whenTappingAnItem => 'When Tapping an Item';
 
   @override
-  String get shareSheetOption => 'Share Sheet';
+  String get shareSheet => 'Share Sheet';
 
   @override
   String get defaultTab => 'Default Tab';
 
   @override
-  String get ttsSettings => 'Text-to-Speech';
+  String get textToSpeech => 'Text-to-Speech';
 
   @override
-  String get ttsAccent => 'Accent';
+  String get accent => 'Accent';
 
   @override
-  String get ttsAccentUs => 'US';
+  String get us => 'US';
 
   @override
-  String get ttsAccentUk => 'UK';
+  String get uk => 'UK';
 
   @override
-  String get ttsAccentAu => 'AU';
+  String get au => 'AU';
 
   @override
-  String get ttsVoice => 'Speaker';
+  String get speaker => 'Speaker';
 
   @override
-  String get ttsDefaultVoice => 'Default';
+  String get defaultOption => 'Default';
 
   @override
   String get ttsNoVoicesAvailable =>
       'No installed English speakers found on this engine';
 
   @override
-  String get ttsSpeed => 'Speech Speed';
+  String get speechSpeed => 'Speech Speed';
 
   @override
-  String get ttsSample => 'Voice Sample';
+  String get voiceSample => 'Voice Sample';
 
   @override
   String get ttsSampleSentence =>
@@ -787,7 +710,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get listen => 'Listen';
 
   @override
-  String get stopSpeaking => 'Stop';
+  String get stop => 'Stop';
 
   @override
   String get deviceTtsSettings => 'Device TTS Settings';
@@ -801,44 +724,40 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not open device TTS settings';
 
   @override
-  String get sharedByIdiomer => 'Shared via Idiomer app';
+  String get sharedViaIdiomerApp => 'Shared via Idiomer app';
 
   @override
-  String get idiomReminder => 'Idiom Reminder';
+  String get learningReminder => 'Learning Reminder';
 
   @override
-  String get idiomReminderSubtitle =>
-      'Get scheduled idiom notifications from your chosen category';
+  String get notificationsAndReminders => 'Notifications & Reminders';
 
   @override
-  String get remindersSectionTitle => 'Notifications & Reminders';
-
-  @override
-  String get reminderOff => 'Off';
+  String get off => 'Off';
 
   @override
   String get enableReminder => 'Enable Reminder';
 
   @override
   String get enableReminderSubtitle =>
-      'Receive idiom notifications on your schedule';
+      'Receive learning notifications on your schedule';
 
   @override
-  String get reminderCategoryTitle => 'Filters';
+  String get filters => 'Filters';
 
   @override
-  String get reminderCategoryRequiredHint =>
+  String get reminderFiltersRequiredHint =>
       'Choose at least one filter (Required)';
 
   @override
-  String get reminderCategoryRequiredError =>
+  String get reminderFiltersRequiredError =>
       'Please choose at least one filter for your reminder notifications';
 
   @override
-  String get reminderScheduleTitle => 'Schedule';
+  String get schedule => 'Schedule';
 
   @override
-  String get reminderFrequencyTitle => 'Repeat';
+  String get repeat => 'Repeat';
 
   @override
   String get daily => 'Daily';
@@ -887,41 +806,41 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reminderTime => 'Reminder Time';
 
   @override
-  String get firstReminderTime => 'First Reminder';
+  String get firstReminder => 'First Reminder';
 
   @override
-  String get secondReminderTime => 'Second Reminder';
+  String get secondReminder => 'Second Reminder';
 
   @override
   String get reminderDuplicateTimesError =>
       'Please choose two different times for daily reminders';
 
   @override
-  String get reminderScheduleSummaryTitle => 'Schedule Summary';
+  String get scheduleSummary => 'Schedule Summary';
 
   @override
   String get saveReminder => 'Save Reminder';
 
   @override
-  String get reminderSaved => 'Idiom reminder scheduled';
+  String get reminderScheduled => 'Reminder scheduled';
 
   @override
-  String get reminderDisabledMessage => 'Idiom reminder turned off';
+  String get reminderTurnedOff => 'Reminder turned off';
 
   @override
   String get reminderPermissionDenied =>
       'Notification permission is required to schedule reminders';
 
   @override
-  String get reminderNoIdiomsInCategory =>
-      'No idioms found matching the selected filters';
+  String get reminderNoMatchingItems =>
+      'No items found matching the selected filters';
 
   @override
-  String get reminderChannelName => 'Idiom Reminders';
+  String get learningReminders => 'Learning Reminders';
 
   @override
   String get reminderChannelDescription =>
-      'Scheduled English–Arabic idiom learning reminders';
+      'Scheduled English–Arabic learning reminders';
 
   @override
   String get reminderDisabledSummary =>
@@ -942,20 +861,20 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get flashcardAutoplay => 'Autoplay Flashcard Idiom';
+  String get autoplayFlashcardAudio => 'Autoplay Flashcard Audio';
 
   @override
-  String get flashcardAutoplaySubtitle =>
-      'Automatically pronounce the idiom on unflipped flashcards';
+  String get autoplayFlashcardAudioSubtitle =>
+      'Automatically pronounce the front text on unflipped flashcards';
 
   @override
-  String fillGroupWithIdioms(int count) {
-    return 'Fill with $count idioms';
+  String fillWithCards(int count) {
+    return 'Fill with $count cards';
   }
 
   @override
-  String get fillGroupWithIdiomsSubtitle =>
-      'Seed this group with random idioms matching your filters';
+  String get fillWithCardsSubtitle =>
+      'Add random cards matching your selected filters';
 
   @override
   String get deleteQuizTitle => 'Delete Quiz?';
@@ -989,7 +908,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get quizAttemptsHistory => 'Attempts';
+  String get attempts => 'Attempts';
 
   @override
   String attemptNumberLabel(int number) {
@@ -997,7 +916,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get latestBadge => 'Latest';
+  String get latest => 'Latest';
 
   @override
   String get sortBy => 'Sort by';
@@ -1009,70 +928,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sortZA => 'Z–A';
 
   @override
-  String get sortMostPopular => 'Most popular';
+  String get mostPopular => 'Most popular';
 
   @override
-  String get sortLeastPopular => 'Least popular';
+  String get leastPopular => 'Least popular';
 
   @override
-  String get idiomTypeAll => 'All types';
+  String get usUk => 'US • UK';
 
   @override
-  String get idiomTypeIdiom => 'Idiom';
+  String get type => 'Type';
 
   @override
-  String get idiomTypeExpression => 'Expression';
+  String get region => 'Region';
 
   @override
-  String get idiomTypeSlang => 'Slang';
-
-  @override
-  String get idiomTypeProverb => 'Proverb';
-
-  @override
-  String get idiomTypesIdioms => 'Idioms';
-
-  @override
-  String get idiomTypesExpressions => 'Expressions';
-
-  @override
-  String get idiomTypesSlang => 'Slang';
-
-  @override
-  String get idiomTypesProverbs => 'Proverbs';
-
-  @override
-  String get idiomRegionAll => 'All regions';
-
-  @override
-  String get idiomRegionUs => 'US';
-
-  @override
-  String get idiomRegionUk => 'UK';
-
-  @override
-  String get idiomRegionBoth => 'US • UK';
-
-  @override
-  String get filterByType => 'Type';
-
-  @override
-  String get filterByRegion => 'Region';
-
-  @override
-  String get filterIdioms => 'Filter Idioms';
-
-  @override
-  String get done => 'Done';
+  String get filter => 'Filter';
 
   @override
   String get apply => 'Apply';
 
   @override
-  String get variantsLabel => 'Also phrased as';
+  String get alsoPhrasedAs => 'Also phrased as';
 
   @override
-  String get selectQuizSections => 'Choose Quiz Sections';
+  String get chooseQuizSections => 'Choose Quiz Sections';
 
   @override
   String get customQuiz => 'Custom Quiz';

@@ -89,9 +89,9 @@ class TtsService {
     return instance;
   }
 
-  /// Returns installed English voices, preferring those matching [accent].
-  /// Falls back to all English voices if the installed engine has no voices
-  /// for the requested regional accent.
+  /// Returns installed offline English voices, preferring those matching
+  /// [accent]. Falls back to all offline English voices if the installed engine
+  /// has no offline voices for the requested regional accent.
   Future<List<TtsVoiceOption>> getAvailableEnglishVoices({
     TtsAccent? accent,
   }) async {
@@ -108,6 +108,7 @@ class TtsService {
         final name = item['name']?.toString().trim() ?? '';
         final locale = item['locale']?.toString().trim() ?? '';
         if (name.isEmpty || locale.isEmpty) continue;
+        if (_isOnlineVoice(item, name)) continue;
 
         final normalizedLocale = locale.replaceAll('_', '-').toLowerCase();
         if (!normalizedLocale.startsWith('en')) continue;
@@ -138,19 +139,25 @@ class TtsService {
     }
   }
 
-  /// Returns the preferred installed voice that strictly matches [accent],
-  /// preferring offline/local voices, or `null` if none match.
+  /// Returns the preferred installed offline voice that strictly matches
+  /// [accent], or `null` if none match.
   Future<TtsVoiceOption?> findDefaultVoiceForAccent(TtsAccent accent) async {
     final voices = await getAvailableEnglishVoices(accent: accent);
     final targetPrefix = accent.localeCode.toLowerCase();
-    final matching = voices.where(
-      (v) => _matchesAccentLocale(v.locale, targetPrefix),
-    );
-    if (matching.isEmpty) return null;
-    return matching
-            .where((v) => !v.name.toLowerCase().contains('network'))
-            .firstOrNull ??
-        matching.first;
+    return voices
+        .where((v) => _matchesAccentLocale(v.locale, targetPrefix))
+        .firstOrNull;
+  }
+
+  bool _isOnlineVoice(Map<dynamic, dynamic> item, String name) {
+    final networkRequired = item['network_required']
+        ?.toString()
+        .trim()
+        .toLowerCase();
+    if (networkRequired == '1' || networkRequired == 'true') {
+      return true;
+    }
+    return name.toLowerCase().contains('network');
   }
 
   bool _matchesAccentLocale(String locale, String targetPrefix) {
