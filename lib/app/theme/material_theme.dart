@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:idiomer/core/constants/app_constants.dart';
 import 'package:idiomer/core/utils/extensions/responsive_size.dart';
-import 'package:skeletonizer/skeletonizer.dart';
 
 import 'dark_theme.dart';
 import 'extended_colors.dart';
@@ -48,16 +47,7 @@ class MaterialTheme {
       scaffoldBackgroundColor: colorScheme.surface,
       canvasColor: colorScheme.surface,
 
-      extensions: [
-        extendedColors,
-        SkeletonizerConfigData(
-          containersColor: colorScheme.surfaceContainerLow,
-          effect: ShimmerEffect(
-            baseColor: colorScheme.outline.withValues(alpha: 0.1),
-            highlightColor: colorScheme.outlineVariant.withValues(alpha: 0.1),
-          ),
-        ),
-      ],
+      extensions: [extendedColors],
 
       dividerTheme: DividerThemeData(
         color: colorScheme.outlineVariant.withValues(alpha: 0.4),

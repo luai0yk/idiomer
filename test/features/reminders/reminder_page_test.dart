@@ -26,7 +26,6 @@ import 'package:idiomer/features/reminders/presentation/pages/reminder_page.dart
 import 'package:idiomer/features/reminders/presentation/widgets/reminder_filter_card.dart';
 import 'package:idiomer/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:idiomer/shared/widgets/buttons/my_button.dart';
-import 'package:idiomer/shared/widgets/buttons/my_segment_button.dart';
 import 'package:idiomer/shared/widgets/content/content_filter_sheet.dart';
 import 'package:idiomer/shared/widgets/misc/my_toast.dart';
 import 'package:idiomer/shared/widgets/tiles/my_expansion_tile.dart';
@@ -290,8 +289,6 @@ void main() {
         await tester.tap(find.text('Save Reminder'));
         await tester.pump();
         expect(remindersRepo.applyCount, 0);
-        expect(find.byType(MySegmentButton<ReminderFrequency>), findsNothing);
-        expect(find.byType(MySegmentButton<int>), findsNothing);
         expect(find.byType(MyExpansionTile), findsNWidgets(2));
 
         // Save button has only text (no check icon).

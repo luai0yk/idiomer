@@ -2,9 +2,11 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:isolate';
 
+import 'package:flutter/services.dart';
+import 'package:idiomer/core/constants/app_assets.dart';
 import 'package:idiomer/core/database/app_database.dart';
 import 'package:idiomer/core/database/database_paths.dart';
-import 'package:koni_archive/io.dart';
+import 'package:koni_archive/koni_archive.dart';
 import 'package:path/path.dart' as p;
 
 class DbExtractionException implements Exception {
@@ -25,14 +27,11 @@ class DbVerificationException implements Exception {
   String toString() => 'DbVerificationException: $message';
 }
 
+typedef AssetByteLoader = Future<ByteData> Function(String key);
+
 abstract class DbSetupLocalDataSource {
   Future<bool> isDatabaseValid();
-  Future<File> getArchiveFile();
-  Future<File> getTempArchiveFile();
-  Future<void> extractArchive(
-    File archiveFile, {
-    required void Function(double progress) onProgress,
-  });
+  Future<void> extractArchive({required void Function(double progress) onProgress});
   Future<void> verifyDatabase();
   Future<void> cleanupTempFiles();
 }
@@ -40,12 +39,15 @@ abstract class DbSetupLocalDataSource {
 class DbSetupLocalDataSourceImpl implements DbSetupLocalDataSource {
   final DatabasePaths _paths;
   final AppDatabase _database;
+  final AssetByteLoader _assetLoader;
 
   DbSetupLocalDataSourceImpl({
     required DatabasePaths paths,
     required AppDatabase database,
+    AssetByteLoader? assetLoader,
   }) : _paths = paths,
-       _database = database;
+       _database = database,
+       _assetLoader = assetLoader ?? rootBundle.load;
 
   @override
   Future<bool> isDatabaseValid() async {
@@ -56,7 +58,7 @@ class DbSetupLocalDataSourceImpl implements DbSetupLocalDataSource {
 
     final isReady = await _database.verifyReady();
     if (!isReady) {
-      // Remove incomplete or corrupted database file so setup can redownload.
+      // Remove incomplete or corrupted database file so setup can re-extract.
       await dbFile.delete();
       return false;
     }
@@ -65,18 +67,22 @@ class DbSetupLocalDataSourceImpl implements DbSetupLocalDataSource {
   }
 
   @override
-  Future<File> getArchiveFile() => _paths.getArchiveFile();
-
-  @override
-  Future<File> getTempArchiveFile() => _paths.getTempArchiveFile();
-
-  @override
-  Future<void> extractArchive(
-    File archiveFile, {
+  Future<void> extractArchive({
     required void Function(double progress) onProgress,
   }) async {
-    if (!await archiveFile.exists() || await archiveFile.length() == 0) {
-      throw const DbExtractionException('Downloaded archive file is missing.');
+    final ByteData assetData;
+    try {
+      assetData = await _assetLoader(AppAssets.databaseArchive);
+    } catch (e) {
+      throw DbExtractionException('Failed to load bundled archive asset: $e');
+    }
+
+    final bytes = assetData.buffer.asUint8List(
+      assetData.offsetInBytes,
+      assetData.lengthInBytes,
+    );
+    if (bytes.isEmpty) {
+      throw const DbExtractionException('Bundled archive asset is empty.');
     }
 
     final targetDbFile = await _paths.getDatabaseFile();
@@ -88,7 +94,7 @@ class DbSetupLocalDataSourceImpl implements DbSetupLocalDataSource {
     }
 
     await _extractInBackground(
-      archivePath: archiveFile.path,
+      archiveBytes: bytes,
       targetPath: tempDbFile.path,
       onProgress: onProgress,
     );
@@ -103,10 +109,6 @@ class DbSetupLocalDataSourceImpl implements DbSetupLocalDataSource {
       await targetDbFile.delete();
     }
     await tempDbFile.rename(targetDbFile.path);
-
-    if (await archiveFile.exists()) {
-      await archiveFile.delete();
-    }
   }
 
   @override
@@ -125,19 +127,14 @@ class DbSetupLocalDataSourceImpl implements DbSetupLocalDataSource {
 
   @override
   Future<void> cleanupTempFiles() async {
-    for (final file in [
-      await _paths.getTempArchiveFile(),
-      await _paths.getArchiveFile(),
-      await _paths.getTempDatabaseFile(),
-    ]) {
-      if (await file.exists()) {
-        await file.delete();
-      }
+    final tempDbFile = await _paths.getTempDatabaseFile();
+    if (await tempDbFile.exists()) {
+      await tempDbFile.delete();
     }
   }
 
   Future<void> _extractInBackground({
-    required String archivePath,
+    required Uint8List archiveBytes,
     required String targetPath,
     required void Function(double progress) onProgress,
   }) async {
@@ -171,7 +168,7 @@ class DbSetupLocalDataSourceImpl implements DbSetupLocalDataSource {
     await Isolate.spawn(
       _extractWorker,
       _ExtractParams(
-        archivePath: archivePath,
+        archiveData: TransferableTypedData.fromList([archiveBytes]),
         targetPath: targetPath,
         sendPort: receivePort.sendPort,
       ),
@@ -190,12 +187,12 @@ class DbSetupLocalDataSourceImpl implements DbSetupLocalDataSource {
 }
 
 class _ExtractParams {
-  final String archivePath;
+  final TransferableTypedData archiveData;
   final String targetPath;
   final SendPort sendPort;
 
   const _ExtractParams({
-    required this.archivePath,
+    required this.archiveData,
     required this.targetPath,
     required this.sendPort,
   });
@@ -203,7 +200,8 @@ class _ExtractParams {
 
 Future<void> _extractWorker(_ExtractParams params) async {
   try {
-    final archive = await openArchiveFile(params.archivePath);
+    final bytes = params.archiveData.materialize().asUint8List();
+    final archive = await Archive.openBytes(bytes);
     try {
       ArchiveEntry? dbEntry;
       for (final entry in archive.entries) {

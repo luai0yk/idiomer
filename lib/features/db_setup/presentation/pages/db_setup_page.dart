@@ -144,11 +144,10 @@ class _DbSetupPageState extends State<DbSetupPage> {
     DbSetupState state,
     AppLocalizations l10n,
   ) {
-    final isNoInternet = state.errorType == DbSetupErrorType.noInternet;
     return MyEmptyState(
       key: ValueKey('error_${state.errorType}'),
       size: MyEmptyStateSize.small,
-      icon: isNoInternet ? AppIcons.connectionError : AppIcons.error,
+      icon: AppIcons.error,
       title: _errorTitle(state.errorType, l10n),
       subtitle: _errorSubtitle(state.errorType, l10n),
       actionText: l10n.tryAgain,
@@ -158,8 +157,6 @@ class _DbSetupPageState extends State<DbSetupPage> {
 
   String _errorTitle(DbSetupErrorType? errorType, AppLocalizations l10n) {
     return switch (errorType) {
-      DbSetupErrorType.noInternet => l10n.noInternetConnection,
-      DbSetupErrorType.networkError => l10n.downloadFailed,
       DbSetupErrorType.extractionFailed => l10n.extractionFailed,
       DbSetupErrorType.verificationFailed => l10n.databaseVerificationFailed,
       DbSetupErrorType.unknown || null => l10n.setupFailed,
@@ -168,8 +165,6 @@ class _DbSetupPageState extends State<DbSetupPage> {
 
   String _errorSubtitle(DbSetupErrorType? errorType, AppLocalizations l10n) {
     return switch (errorType) {
-      DbSetupErrorType.noInternet => l10n.noInternetSubtitle,
-      DbSetupErrorType.networkError => l10n.dbDownloadFailedSubtitle,
       DbSetupErrorType.extractionFailed => l10n.dbExtractionFailedSubtitle,
       DbSetupErrorType.verificationFailed => l10n.dbVerificationFailedSubtitle,
       DbSetupErrorType.unknown || null => l10n.dbSetupFailedSubtitle,

@@ -104,18 +104,6 @@ abstract class AppLocalizations {
   /// **'Required'**
   String get required;
 
-  /// No description provided for @invalidEmail.
-  ///
-  /// In en, this message translates to:
-  /// **'Invalid Email'**
-  String get invalidEmail;
-
-  /// No description provided for @invalidPhoneNumber.
-  ///
-  /// In en, this message translates to:
-  /// **'Invalid Phone Number'**
-  String get invalidPhoneNumber;
-
   /// No description provided for @settings.
   ///
   /// In en, this message translates to:
@@ -170,47 +158,11 @@ abstract class AppLocalizations {
   /// **'File'**
   String get file;
 
-  /// No description provided for @camera.
-  ///
-  /// In en, this message translates to:
-  /// **'Camera'**
-  String get camera;
-
-  /// No description provided for @recentImages.
-  ///
-  /// In en, this message translates to:
-  /// **'Recent Images'**
-  String get recentImages;
-
   /// No description provided for @clearAll.
   ///
   /// In en, this message translates to:
   /// **'Clear All'**
   String get clearAll;
-
-  /// No description provided for @noRecentImages.
-  ///
-  /// In en, this message translates to:
-  /// **'No recent images'**
-  String get noRecentImages;
-
-  /// No description provided for @deletedFromRecent.
-  ///
-  /// In en, this message translates to:
-  /// **'Deleted from recent'**
-  String get deletedFromRecent;
-
-  /// No description provided for @clearRecentImagesTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Clear Recent Images?'**
-  String get clearRecentImagesTitle;
-
-  /// No description provided for @clearRecentImagesMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Are you sure you want to clear all recent images?'**
-  String get clearRecentImagesMessage;
 
   /// No description provided for @clear.
   ///
@@ -296,48 +248,6 @@ abstract class AppLocalizations {
   /// **'There is nothing to show here'**
   String get noDataSubtitle;
 
-  /// No description provided for @selectColor.
-  ///
-  /// In en, this message translates to:
-  /// **'Select Color'**
-  String get selectColor;
-
-  /// No description provided for @customColor.
-  ///
-  /// In en, this message translates to:
-  /// **'Custom Color'**
-  String get customColor;
-
-  /// No description provided for @recentColors.
-  ///
-  /// In en, this message translates to:
-  /// **'Recent Colors'**
-  String get recentColors;
-
-  /// No description provided for @invalidFormat.
-  ///
-  /// In en, this message translates to:
-  /// **'Invalid Format'**
-  String get invalidFormat;
-
-  /// No description provided for @startDate.
-  ///
-  /// In en, this message translates to:
-  /// **'Start Date'**
-  String get startDate;
-
-  /// No description provided for @endDate.
-  ///
-  /// In en, this message translates to:
-  /// **'End Date'**
-  String get endDate;
-
-  /// No description provided for @selectDateRange.
-  ///
-  /// In en, this message translates to:
-  /// **'Select Date Range'**
-  String get selectDateRange;
-
   /// No description provided for @close.
   ///
   /// In en, this message translates to:
@@ -373,12 +283,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Yesterday'**
   String get yesterday;
-
-  /// No description provided for @selectIcon.
-  ///
-  /// In en, this message translates to:
-  /// **'Select Icon'**
-  String get selectIcon;
 
   /// No description provided for @idioms.
   ///
@@ -470,12 +374,6 @@ abstract class AppLocalizations {
   /// **'Preparing your English–Arabic idioms, expressions, slang, proverbs & sayings'**
   String get dbSetupSubtitle;
 
-  /// No description provided for @dbSetupBadgeLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'English – Arabic Library'**
-  String get dbSetupBadgeLabel;
-
   /// No description provided for @dbSetupOneTimeNote.
   ///
   /// In en, this message translates to:
@@ -487,12 +385,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Check'**
   String get check;
-
-  /// No description provided for @download.
-  ///
-  /// In en, this message translates to:
-  /// **'Download'**
-  String get download;
 
   /// No description provided for @extract.
   ///
@@ -512,12 +404,6 @@ abstract class AppLocalizations {
   /// **'Checking local database...'**
   String get dbChecking;
 
-  /// No description provided for @dbDownloading.
-  ///
-  /// In en, this message translates to:
-  /// **'Downloading database...'**
-  String get dbDownloading;
-
   /// No description provided for @dbExtracting.
   ///
   /// In en, this message translates to:
@@ -536,30 +422,6 @@ abstract class AppLocalizations {
   /// **'Ready'**
   String get ready;
 
-  /// No description provided for @noInternetConnection.
-  ///
-  /// In en, this message translates to:
-  /// **'No Internet Connection'**
-  String get noInternetConnection;
-
-  /// No description provided for @noInternetSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Please check your internet connection and try again to download the database.'**
-  String get noInternetSubtitle;
-
-  /// No description provided for @downloadFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Download Failed'**
-  String get downloadFailed;
-
-  /// No description provided for @dbDownloadFailedSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'We couldn\'t download the database. Please try again.'**
-  String get dbDownloadFailedSubtitle;
-
   /// No description provided for @extractionFailed.
   ///
   /// In en, this message translates to:
@@ -569,7 +431,7 @@ abstract class AppLocalizations {
   /// No description provided for @dbExtractionFailedSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Could not extract the downloaded archive. Please retry.'**
+  /// **'Could not extract the bundled database archive. Please retry.'**
   String get dbExtractionFailedSubtitle;
 
   /// No description provided for @databaseVerificationFailed.

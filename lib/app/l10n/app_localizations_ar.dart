@@ -12,12 +12,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get required => 'مطلوب';
 
   @override
-  String get invalidEmail => 'بريد إلكتروني غير صالح';
-
-  @override
-  String get invalidPhoneNumber => 'رقم هاتف غير صحيح';
-
-  @override
   String get settings => 'الإعدادات';
 
   @override
@@ -45,26 +39,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get file => 'ملف';
 
   @override
-  String get camera => 'الكاميرا';
-
-  @override
-  String get recentImages => 'الصور الحديثة';
-
-  @override
   String get clearAll => 'مسح الكل';
-
-  @override
-  String get noRecentImages => 'لا توجد صور حديثة';
-
-  @override
-  String get deletedFromRecent => 'تم الحذف من الصور الحديثة';
-
-  @override
-  String get clearRecentImagesTitle => 'مسح الصور الحديثة؟';
-
-  @override
-  String get clearRecentImagesMessage =>
-      'هل أنت متأكد من مسح جميع الصور الحديثة؟';
 
   @override
   String get clear => 'مسح';
@@ -109,27 +84,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noDataSubtitle => 'لا يوجد شيء لعرضه هنا';
 
   @override
-  String get selectColor => 'اختر لونًا';
-
-  @override
-  String get customColor => 'لون مخصص';
-
-  @override
-  String get recentColors => 'الألوان الحديثة';
-
-  @override
-  String get invalidFormat => 'تنسيق غير صالح';
-
-  @override
-  String get startDate => 'تاريخ البدء';
-
-  @override
-  String get endDate => 'تاريخ الانتهاء';
-
-  @override
-  String get selectDateRange => 'اختر الفترة الزمنية';
-
-  @override
   String get close => 'إغلاق';
 
   @override
@@ -146,9 +100,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get yesterday => 'أمس';
-
-  @override
-  String get selectIcon => 'اختر أيقونة';
 
   @override
   String get idioms => 'مصطلحات';
@@ -199,16 +150,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'جارٍ تجهيز مكتبة المصطلحات والعبارات والعامية والأمثال والأقوال';
 
   @override
-  String get dbSetupBadgeLabel => 'المكتبة الإنجليزية والعربية';
-
-  @override
   String get dbSetupOneTimeNote => 'إعداد لمرة واحدة للاستخدام دون إنترنت';
 
   @override
   String get check => 'فحص';
-
-  @override
-  String get download => 'تحميل';
 
   @override
   String get extract => 'استخراج';
@@ -220,9 +165,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get dbChecking => 'جارٍ التحقق من قاعدة البيانات المحلية...';
 
   @override
-  String get dbDownloading => 'جارٍ تحميل قاعدة البيانات...';
-
-  @override
   String get dbExtracting => 'جارٍ استخراج قاعدة البيانات...';
 
   @override
@@ -232,25 +174,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get ready => 'جاهز';
 
   @override
-  String get noInternetConnection => 'لا يوجد اتصال بالإنترنت';
-
-  @override
-  String get noInternetSubtitle =>
-      'يرجى التحقق من اتصالك بالإنترنت والمحاولة مرة أخرى لتحميل قاعدة البيانات.';
-
-  @override
-  String get downloadFailed => 'فشل التحميل';
-
-  @override
-  String get dbDownloadFailedSubtitle =>
-      'تعذّر تحميل قاعدة البيانات. يرجى المحاولة مرة أخرى.';
-
-  @override
   String get extractionFailed => 'فشل الاستخراج';
 
   @override
   String get dbExtractionFailedSubtitle =>
-      'تعذّر استخراج الملف المحمّل. يرجى إعادة المحاولة.';
+      'تعذّر استخراج أرشيف قاعدة البيانات المدمج. يرجى إعادة المحاولة.';
 
   @override
   String get databaseVerificationFailed => 'فشل التحقق من قاعدة البيانات';

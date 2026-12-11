@@ -47,7 +47,7 @@ void main() {
   }
 
   testWidgets(
-    'DbSetupPage displays hero card, flat stepper, percentage, and byte progress during download and extraction',
+    'DbSetupPage displays hero card, flat stepper, and percentage during extraction',
     (tester) async {
       final controller = StreamController<DbSetupProgress>();
       addTearDown(controller.close);
@@ -73,20 +73,6 @@ void main() {
       );
       expect(find.text('Checking local database...'), findsOneWidget);
 
-      controller.add(
-        const DbSetupProgress.downloading(
-          progress: 0.5,
-          receivedBytes: 5 * 1024 * 1024,
-          totalBytes: 10 * 1024 * 1024,
-        ),
-      );
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 250));
-
-      expect(find.text('Downloading database...'), findsOneWidget);
-      expect(find.text('5.00 MB / 10.00 MB'), findsOneWidget);
-      expect(find.text('50%'), findsOneWidget);
-
       controller.add(const DbSetupProgress.extracting(progress: 0.75));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 250));
@@ -103,7 +89,7 @@ void main() {
   );
 
   testWidgets(
-    'DbSetupPage shows MyEmptyState for network failure and triggers retry',
+    'DbSetupPage shows MyEmptyState for extraction failure and triggers retry',
     (tester) async {
       var attempts = 0;
       late StreamController<DbSetupProgress> secondAttemptController;
@@ -113,7 +99,7 @@ void main() {
         if (attempts == 1) {
           return Stream.value(
             const DbSetupProgress.error(
-              errorType: DbSetupErrorType.networkError,
+              errorType: DbSetupErrorType.extractionFailed,
             ),
           );
         }
@@ -131,7 +117,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(MyEmptyState), findsOneWidget);
-      expect(find.text('Download Failed'), findsOneWidget);
+      expect(find.text('Extraction Failed'), findsOneWidget);
       expect(find.text('Try Again'), findsOneWidget);
 
       final heroTopDuringError = tester
@@ -181,7 +167,6 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('فحص'), findsOneWidget);
-    expect(find.text('تحميل'), findsOneWidget);
     expect(find.text('استخراج'), findsOneWidget);
     expect(find.text('تحقق'), findsOneWidget);
   });

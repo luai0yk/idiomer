@@ -1,10 +1,12 @@
 import 'dart:io';
 
 import 'package:bloc_test/bloc_test.dart';
-import 'package:dio/dio.dart';
+import 'package:drift/native.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:idiomer/core/database/app_database.dart';
+import 'package:idiomer/core/database/database_paths.dart';
 import 'package:idiomer/features/db_setup/data/datasources/db_setup_local_datasource.dart';
-import 'package:idiomer/features/db_setup/data/datasources/db_setup_remote_datasource.dart';
 import 'package:idiomer/features/db_setup/data/repositories/db_setup_repository_impl.dart';
 import 'package:idiomer/features/db_setup/domain/entities/db_setup_progress.dart';
 import 'package:idiomer/features/db_setup/domain/usecases/check_database_ready_usecase.dart';
@@ -15,22 +17,14 @@ import 'package:mocktail/mocktail.dart';
 
 class _MockLocalDataSource extends Mock implements DbSetupLocalDataSource {}
 
-class _MockRemoteDataSource extends Mock implements DbSetupRemoteDataSource {}
-
 void main() {
   late _MockLocalDataSource local;
-  late _MockRemoteDataSource remote;
   late DbSetupRepositoryImpl repository;
   late Directory tempDir;
 
-  setUpAll(() {
-    registerFallbackValue(File('fallback.7z'));
-  });
-
   setUp(() async {
     local = _MockLocalDataSource();
-    remote = _MockRemoteDataSource();
-    repository = DbSetupRepositoryImpl(local: local, remote: remote);
+    repository = DbSetupRepositoryImpl(local: local);
     tempDir = await Directory.systemTemp.createTemp('idiomer_setup_test_');
   });
 
@@ -53,55 +47,22 @@ void main() {
     },
   );
 
-  test('skips download when local database is already valid', () async {
+  test('skips extraction when local database is already valid', () async {
     when(() => local.isDatabaseValid()).thenAnswer((_) async => true);
 
     final events = await repository.initializeDatabase().toList();
 
     expect(events, const [DbSetupProgress.checking(), DbSetupProgress.ready()]);
-    verifyNever(() => remote.hasInternetConnection());
-  });
-
-  test('emits noInternet error when connectivity check fails', () async {
-    when(() => local.isDatabaseValid()).thenAnswer((_) async => false);
-    when(() => remote.hasInternetConnection()).thenAnswer((_) async => false);
-
-    final events = await repository.initializeDatabase().toList();
-
-    expect(events, const [
-      DbSetupProgress.checking(),
-      DbSetupProgress.error(errorType: DbSetupErrorType.noInternet),
-    ]);
+    verifyNever(() => local.extractArchive(onProgress: any(named: 'onProgress')));
   });
 
   test(
-    'downloads, extracts, and verifies database with progress updates',
+    'extracts from asset and verifies database with progress updates',
     () async {
-      final partFile = File('${tempDir.path}/idiomer.7z.part');
-      final archiveFile = File('${tempDir.path}/idiomer.7z');
-
       when(() => local.isDatabaseValid()).thenAnswer((_) async => false);
       when(() => local.cleanupTempFiles()).thenAnswer((_) async {});
-      when(() => local.getTempArchiveFile()).thenAnswer((_) async => partFile);
-      when(() => local.getArchiveFile()).thenAnswer((_) async => archiveFile);
-      when(() => remote.hasInternetConnection()).thenAnswer((_) async => true);
       when(
-        () => remote.downloadDatabase(
-          url: any(named: 'url'),
-          savePath: any(named: 'savePath'),
-          cancelToken: any(named: 'cancelToken'),
-          onProgress: any(named: 'onProgress'),
-        ),
-      ).thenAnswer((invocation) async {
-        final savePath = invocation.namedArguments[#savePath] as String;
-        await File(savePath).writeAsBytes([1, 2, 3, 4]);
-        final onProgress =
-            invocation.namedArguments[#onProgress] as void Function(int, int);
-        onProgress(50, 100);
-        onProgress(100, 100);
-      });
-      when(
-        () => local.extractArchive(any(), onProgress: any(named: 'onProgress')),
+        () => local.extractArchive(onProgress: any(named: 'onProgress')),
       ).thenAnswer((invocation) async {
         final onProgress =
             invocation.namedArguments[#onProgress] as void Function(double);
@@ -114,9 +75,6 @@ void main() {
 
       expect(events.map((e) => e.stage).toList(), [
         DbSetupStage.checking,
-        DbSetupStage.downloading,
-        DbSetupStage.downloading,
-        DbSetupStage.downloading,
         DbSetupStage.extracting,
         DbSetupStage.extracting,
         DbSetupStage.extracting,
@@ -126,66 +84,64 @@ void main() {
     },
   );
 
-  test('cleans up temp files and emits error when download fails', () async {
-    final partFile = File('${tempDir.path}/idiomer.7z.part');
-    final archiveFile = File('${tempDir.path}/idiomer.7z');
+  test(
+    'cleans up temp files and emits error when extraction fails',
+    () async {
+      when(() => local.isDatabaseValid()).thenAnswer((_) async => false);
+      when(() => local.cleanupTempFiles()).thenAnswer((_) async {});
+      when(
+        () => local.extractArchive(onProgress: any(named: 'onProgress')),
+      ).thenThrow(const DbExtractionException('Corrupt archive'));
 
-    when(() => local.isDatabaseValid()).thenAnswer((_) async => false);
-    when(() => local.cleanupTempFiles()).thenAnswer((_) async {});
-    when(() => local.getTempArchiveFile()).thenAnswer((_) async => partFile);
-    when(() => local.getArchiveFile()).thenAnswer((_) async => archiveFile);
-    when(() => remote.hasInternetConnection()).thenAnswer((_) async => true);
-    when(
-      () => remote.downloadDatabase(
-        url: any(named: 'url'),
-        savePath: any(named: 'savePath'),
-        cancelToken: any(named: 'cancelToken'),
-        onProgress: any(named: 'onProgress'),
-      ),
-    ).thenThrow(
-      DioException(
-        requestOptions: RequestOptions(path: '/idiomer.7z'),
-        type: DioExceptionType.connectionTimeout,
-      ),
-    );
+      final events = await repository.initializeDatabase().toList();
 
-    final events = await repository.initializeDatabase().toList();
+      expect(events.last.stage, DbSetupStage.error);
+      expect(events.last.errorType, DbSetupErrorType.extractionFailed);
+      verify(() => local.cleanupTempFiles()).called(2);
+    },
+  );
 
-    expect(events.last.stage, DbSetupStage.error);
-    expect(events.last.errorType, DbSetupErrorType.noInternet);
-    verify(() => local.cleanupTempFiles()).called(2);
-  });
+  test(
+    'DbSetupLocalDataSourceImpl extracts bundled assets/db/idiomer.7z into database file',
+    () async {
+      final paths = DatabasePaths(directoryProvider: () async => tempDir);
+      final db = AppDatabase(NativeDatabase.memory());
+      addTearDown(db.close);
+
+      final dataSource = DbSetupLocalDataSourceImpl(
+        paths: paths,
+        database: db,
+        assetLoader: (key) async {
+          final bytes = await File(key).readAsBytes();
+          return ByteData.sublistView(bytes);
+        },
+      );
+
+      final progressUpdates = <double>[];
+      await dataSource.extractArchive(onProgress: progressUpdates.add);
+
+      final dbFile = await paths.getDatabaseFile();
+      expect(await dbFile.exists(), isTrue);
+      expect(await dbFile.length(), greaterThan(0));
+      expect(progressUpdates, isNotEmpty);
+      expect(progressUpdates.last, 1.0);
+    },
+  );
 
   blocTest<DbSetupCubit, DbSetupState>(
     'DbSetupCubit streams progress and supports retry',
     build: () {
       var attempts = 0;
       when(() => local.isDatabaseValid()).thenAnswer((_) async => false);
-      when(() => remote.hasInternetConnection()).thenAnswer((_) async {
-        attempts++;
-        return attempts > 1;
-      });
       when(() => local.cleanupTempFiles()).thenAnswer((_) async {});
       when(
-        () => local.getTempArchiveFile(),
-      ).thenAnswer((_) async => File('${tempDir.path}/idiomer.7z.part'));
-      when(
-        () => local.getArchiveFile(),
-      ).thenAnswer((_) async => File('${tempDir.path}/idiomer.7z'));
-      when(
-        () => remote.downloadDatabase(
-          url: any(named: 'url'),
-          savePath: any(named: 'savePath'),
-          cancelToken: any(named: 'cancelToken'),
-          onProgress: any(named: 'onProgress'),
-        ),
-      ).thenAnswer((invocation) async {
-        final savePath = invocation.namedArguments[#savePath] as String;
-        await File(savePath).writeAsBytes([1, 2, 3]);
+        () => local.extractArchive(onProgress: any(named: 'onProgress')),
+      ).thenAnswer((_) async {
+        attempts++;
+        if (attempts == 1) {
+          throw const DbExtractionException('Temporary error');
+        }
       });
-      when(
-        () => local.extractArchive(any(), onProgress: any(named: 'onProgress')),
-      ).thenAnswer((_) async {});
       when(() => local.verifyDatabase()).thenAnswer((_) async {});
 
       return DbSetupCubit(
@@ -202,7 +158,8 @@ void main() {
       const DbSetupState(stage: DbSetupStage.checking),
       const DbSetupState(
         stage: DbSetupStage.error,
-        errorType: DbSetupErrorType.noInternet,
+        errorType: DbSetupErrorType.extractionFailed,
+        errorDetail: 'Temporary error',
       ),
       const DbSetupState(stage: DbSetupStage.checking),
       const DbSetupState(stage: DbSetupStage.ready, progress: 1.0),

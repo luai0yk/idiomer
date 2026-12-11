@@ -143,7 +143,7 @@ void main() {
         yield const DbSetupProgress.checking();
         if (attempt == 1) {
           yield const DbSetupProgress.error(
-            errorType: DbSetupErrorType.noInternet,
+            errorType: DbSetupErrorType.extractionFailed,
           );
         } else {
           yield const DbSetupProgress.ready();
@@ -156,7 +156,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(DbSetupPage), findsOneWidget);
-      expect(find.text('No Internet Connection'), findsOneWidget);
+      expect(find.text('Extraction Failed'), findsOneWidget);
       expect(find.text('Try Again'), findsOneWidget);
 
       await tester.ensureVisible(find.text('Try Again'));

@@ -12,12 +12,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get required => 'Required';
 
   @override
-  String get invalidEmail => 'Invalid Email';
-
-  @override
-  String get invalidPhoneNumber => 'Invalid Phone Number';
-
-  @override
   String get settings => 'Settings';
 
   @override
@@ -45,26 +39,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get file => 'File';
 
   @override
-  String get camera => 'Camera';
-
-  @override
-  String get recentImages => 'Recent Images';
-
-  @override
   String get clearAll => 'Clear All';
-
-  @override
-  String get noRecentImages => 'No recent images';
-
-  @override
-  String get deletedFromRecent => 'Deleted from recent';
-
-  @override
-  String get clearRecentImagesTitle => 'Clear Recent Images?';
-
-  @override
-  String get clearRecentImagesMessage =>
-      'Are you sure you want to clear all recent images?';
 
   @override
   String get clear => 'Clear';
@@ -109,27 +84,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noDataSubtitle => 'There is nothing to show here';
 
   @override
-  String get selectColor => 'Select Color';
-
-  @override
-  String get customColor => 'Custom Color';
-
-  @override
-  String get recentColors => 'Recent Colors';
-
-  @override
-  String get invalidFormat => 'Invalid Format';
-
-  @override
-  String get startDate => 'Start Date';
-
-  @override
-  String get endDate => 'End Date';
-
-  @override
-  String get selectDateRange => 'Select Date Range';
-
-  @override
   String get close => 'Close';
 
   @override
@@ -146,9 +100,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get yesterday => 'Yesterday';
-
-  @override
-  String get selectIcon => 'Select Icon';
 
   @override
   String get idioms => 'Idioms';
@@ -200,16 +151,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Preparing your English–Arabic idioms, expressions, slang, proverbs & sayings';
 
   @override
-  String get dbSetupBadgeLabel => 'English – Arabic Library';
-
-  @override
   String get dbSetupOneTimeNote => 'One-time setup for offline access';
 
   @override
   String get check => 'Check';
-
-  @override
-  String get download => 'Download';
 
   @override
   String get extract => 'Extract';
@@ -221,9 +166,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dbChecking => 'Checking local database...';
 
   @override
-  String get dbDownloading => 'Downloading database...';
-
-  @override
   String get dbExtracting => 'Extracting database...';
 
   @override
@@ -233,25 +175,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ready => 'Ready';
 
   @override
-  String get noInternetConnection => 'No Internet Connection';
-
-  @override
-  String get noInternetSubtitle =>
-      'Please check your internet connection and try again to download the database.';
-
-  @override
-  String get downloadFailed => 'Download Failed';
-
-  @override
-  String get dbDownloadFailedSubtitle =>
-      'We couldn\'t download the database. Please try again.';
-
-  @override
   String get extractionFailed => 'Extraction Failed';
 
   @override
   String get dbExtractionFailedSubtitle =>
-      'Could not extract the downloaded archive. Please retry.';
+      'Could not extract the bundled database archive. Please retry.';
 
   @override
   String get databaseVerificationFailed => 'Database Verification Failed';

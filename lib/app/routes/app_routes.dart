@@ -21,9 +21,6 @@ class AppRoutes {
 
   static String contentDetailPath(int id) => '$contentDetail/$id';
 
-  static String exploreCategoryPath(int categoryId) =>
-      exploreFilterPath(categoryId: categoryId);
-
   static String exploreFilterPath({
     int? categoryId,
     ContentType? type,

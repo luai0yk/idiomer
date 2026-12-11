@@ -1,5 +1,3 @@
-import 'package:connectivity_plus/connectivity_plus.dart';
-import 'package:dio/dio.dart';
 import 'package:get_it/get_it.dart';
 import 'package:idiomer/core/database/app_database.dart';
 import 'package:idiomer/core/database/database_paths.dart';
@@ -18,7 +16,6 @@ import 'package:idiomer/features/content/domain/usecases/watch_daily_content_use
 import 'package:idiomer/features/content/presentation/bloc/content_bloc.dart';
 import 'package:idiomer/features/content/presentation/cubit/content_detail_cubit.dart';
 import 'package:idiomer/features/db_setup/data/datasources/db_setup_local_datasource.dart';
-import 'package:idiomer/features/db_setup/data/datasources/db_setup_remote_datasource.dart';
 import 'package:idiomer/features/db_setup/data/repositories/db_setup_repository_impl.dart';
 import 'package:idiomer/features/db_setup/domain/repositories/db_setup_repository.dart';
 import 'package:idiomer/features/db_setup/domain/usecases/check_database_ready_usecase.dart';
@@ -202,21 +199,8 @@ void _initDbSetup({DbSetupRepository? dbSetupRepository}) {
     ..registerLazySingleton<DbSetupLocalDataSource>(
       () => DbSetupLocalDataSourceImpl(paths: sl(), database: sl()),
     )
-    ..registerLazySingleton<DbSetupRemoteDataSource>(
-      () => DbSetupRemoteDataSourceImpl(
-        dio: Dio(
-          BaseOptions(
-            connectTimeout: const Duration(seconds: 20),
-            receiveTimeout: const Duration(minutes: 2),
-            sendTimeout: const Duration(seconds: 20),
-          ),
-        ),
-        connectivity: Connectivity(),
-      ),
-    )
     ..registerLazySingleton<DbSetupRepository>(
-      () =>
-          dbSetupRepository ?? DbSetupRepositoryImpl(local: sl(), remote: sl()),
+      () => dbSetupRepository ?? DbSetupRepositoryImpl(local: sl()),
     )
     ..registerLazySingleton<CheckDatabaseReadyUseCase>(
       () => CheckDatabaseReadyUseCase(sl()),
