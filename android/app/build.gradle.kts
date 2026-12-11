@@ -1,8 +1,22 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("kotlin-android")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+}
+
+val keystoreProperties = Properties()
+val keystorePropertiesFile =
+    rootProject.file("key.properties")
+
+require(keystorePropertiesFile.exists()) {
+    "Missing android/key.properties. Release signing is not configured."
+}
+
+keystorePropertiesFile.inputStream().use {
+    keystoreProperties.load(it)
 }
 
 android {
@@ -32,13 +46,58 @@ android {
         multiDexEnabled = true
     }
 
+    signingConfigs {
+        create("release") {
+            keyAlias =
+                keystoreProperties.getProperty("keyAlias")
+
+            keyPassword =
+                keystoreProperties.getProperty("keyPassword")
+
+            storePassword =
+                keystoreProperties.getProperty("storePassword")
+
+            storeFile = file(
+                keystoreProperties.getProperty("storeFile")
+                    ?: error("Missing storeFile in key.properties")
+            )
+        }
+    }
+
+    flavorDimensions += "default"
+
+    productFlavors {
+        create("dev") {
+            dimension = "default"
+            applicationIdSuffix = ".dev"
+            manifestPlaceholders["appName"] = "Idiomer Dev"
+        }
+        create("prod") {
+            dimension = "default"
+            manifestPlaceholders["appName"] = "Idiomer"
+        }
+    }
+
     buildTypes {
         release {
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.getByName("debug")
+            signingConfig =
+                signingConfigs.getByName("release")
+
+            isMinifyEnabled = true
+            isShrinkResources = true
+
+            proguardFiles(
+                getDefaultProguardFile(
+                    "proguard-android-optimize.txt"
+                ),
+                "proguard-rules.pro"
+            )
         }
     }
+}
 }
 
 dependencies {
