@@ -145,7 +145,7 @@ class ContentLocalDataSourceImpl implements ContentLocalDataSource {
       statement.where(_db.contentEntries.type.equals(type.dbValue));
     }
     if (region != null) {
-      statement.where(_db.contentEntries.region.equals(region.dbValue));
+      statement.where(_db.contentEntries.region.isIn(region.filterDbValues));
     }
 
     final trimmed = query.trim();

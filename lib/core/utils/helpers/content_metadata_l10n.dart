@@ -8,23 +8,23 @@ String contentTypeLabel(AppLocalizations l10n, ContentType type) {
     ContentType.expression => l10n.expressions,
     ContentType.slang => l10n.slang,
     ContentType.proverb => l10n.proverbs,
+    ContentType.saying => l10n.sayings,
   };
 }
 
 String contentTypePluralLabel(AppLocalizations l10n, ContentType type) {
-  return switch (type) {
-    ContentType.idiom => l10n.idioms,
-    ContentType.expression => l10n.expressions,
-    ContentType.slang => l10n.slang,
-    ContentType.proverb => l10n.proverbs,
-  };
+  return contentTypeLabel(l10n, type);
 }
 
 String contentRegionLabel(AppLocalizations l10n, ContentRegion region) {
   return switch (region) {
     ContentRegion.us => l10n.us,
     ContentRegion.uk => l10n.uk,
-    ContentRegion.both => l10n.usUk,
+    ContentRegion.au => l10n.au,
+    ContentRegion.usUk => l10n.usUk,
+    ContentRegion.usAu => '${l10n.us} • ${l10n.au}',
+    ContentRegion.ukAu => '${l10n.uk} • ${l10n.au}',
+    ContentRegion.both => '${l10n.us} • ${l10n.uk} • ${l10n.au}',
   };
 }
 

@@ -404,6 +404,12 @@ abstract class AppLocalizations {
   /// **'Proverbs'**
   String get proverbs;
 
+  /// No description provided for @sayings.
+  ///
+  /// In en, this message translates to:
+  /// **'Sayings'**
+  String get sayings;
+
   /// No description provided for @favorites.
   ///
   /// In en, this message translates to:
@@ -425,7 +431,7 @@ abstract class AppLocalizations {
   /// No description provided for @noEntriesSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Idioms, expressions, slang, and proverbs will appear here.'**
+  /// **'Idioms, expressions, slang, proverbs, and sayings will appear here.'**
   String get noEntriesSubtitle;
 
   /// No description provided for @noFavoritesYet.
@@ -461,7 +467,7 @@ abstract class AppLocalizations {
   /// No description provided for @dbSetupSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Preparing your English–Arabic idioms, expressions, slang & proverbs'**
+  /// **'Preparing your English–Arabic idioms, expressions, slang, proverbs & sayings'**
   String get dbSetupSubtitle;
 
   /// No description provided for @dbSetupBadgeLabel.

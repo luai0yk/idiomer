@@ -170,7 +170,7 @@ class ReminderSettingsModel {
 
   static ContentRegion? _parseRegion(Object? raw) {
     if (raw is! String) return null;
-    final normalized = raw.trim().toLowerCase();
+    final normalized = raw.trim().toUpperCase();
     for (final value in ContentRegion.values) {
       if (value.dbValue == normalized) return value;
     }

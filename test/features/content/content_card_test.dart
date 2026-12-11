@@ -40,7 +40,7 @@ void main() {
 
       expect(find.text('Break a leg'), findsOneWidget);
       expect(find.text('بالتوفيق'), findsOneWidget);
-      expect(find.text('Slang / US • UK'), findsOneWidget);
+      expect(find.text('Slang / US • UK • AU'), findsOneWidget);
       expect(find.textContaining('Both'), findsNothing);
       expect(find.byIcon(AppIcons.favoriteFilled), findsOneWidget);
       expect(find.byIcon(AppIcons.quoteUp), findsOneWidget);
@@ -56,7 +56,9 @@ void main() {
       // Favorite icon sits below the example alongside the metadata row, not in the top title row.
       final titleY = tester.getTopLeft(find.text('Break a leg')).dy;
       final exampleY = tester.getBottomLeft(find.byIcon(AppIcons.quoteUp)).dy;
-      final metadataTopLeft = tester.getTopLeft(find.text('Slang / US • UK'));
+      final metadataTopLeft = tester.getTopLeft(
+        find.text('Slang / US • UK • AU'),
+      );
       final favTopLeft = tester.getTopLeft(
         find.byIcon(AppIcons.favoriteFilled),
       );
@@ -95,7 +97,7 @@ void main() {
       );
 
       expect(find.text('Hit the sack'), findsOneWidget);
-      expect(find.text('مصطلح / أمريكي • بريطاني'), findsOneWidget);
+      expect(find.text('مصطلحات / أمريكي • بريطاني • أسترالي'), findsOneWidget);
       expect(find.byIcon(AppIcons.favoriteFilled), findsNothing);
       expect(find.byIcon(AppIcons.flashcardsFilled), findsNothing);
       expect(find.byIcon(AppIcons.quoteUp), findsNothing);
@@ -129,7 +131,7 @@ void main() {
       expect(find.byIcon(AppIcons.flashcardsFilled), findsOneWidget);
       expect(find.byIcon(AppIcons.favoriteFilled), findsOneWidget);
 
-      final metadataTopLeft = tester.getTopLeft(find.text('Idiom / US'));
+      final metadataTopLeft = tester.getTopLeft(find.text('Idioms / US'));
       final flashcardTopLeft = tester.getTopLeft(
         find.byIcon(AppIcons.flashcardsFilled),
       );
@@ -138,6 +140,32 @@ void main() {
       );
       expect(flashcardTopLeft.dx, greaterThan(metadataTopLeft.dx));
       expect(favTopLeft.dx, greaterThan(flashcardTopLeft.dx));
+    },
+  );
+
+  testWidgets(
+    'ContentCard renders saying type and AU / compound region labels',
+    (tester) async {
+      const content = ContentEntity(
+        id: 4,
+        englishText: 'Fair dinkum',
+        arabicText: 'حقيقي وصادق',
+        type: ContentType.saying,
+        region: ContentRegion.ukAu,
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: const MaterialTheme().light(),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: ContentCard(content: content, onTap: () {}),
+          ),
+        ),
+      );
+
+      expect(find.text('Sayings / UK • AU'), findsOneWidget);
     },
   );
 }

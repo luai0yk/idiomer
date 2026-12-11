@@ -51,7 +51,7 @@ void main() {
       expect(find.text('Spill the beans'), findsOneWidget);
       expect(find.text('يفشي السر'), findsOneWidget);
       expect(find.text('Secrets'), findsOneWidget);
-      expect(find.text('Idiom / US • UK'), findsOneWidget);
+      expect(find.text('Idioms / US • UK • AU'), findsOneWidget);
       expect(find.textContaining('Both'), findsNothing);
       expect(find.byType(Divider), findsNothing);
       expect(find.byIcon(AppIcons.quoteUp), findsOneWidget);

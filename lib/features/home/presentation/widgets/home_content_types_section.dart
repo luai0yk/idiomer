@@ -8,8 +8,8 @@ import 'package:idiomer/features/content/domain/entities/content_type.dart';
 import 'package:idiomer/shared/widgets/cards/my_card.dart';
 import 'package:idiomer/shared/widgets/misc/my_icon.dart';
 
-/// Compact 2x2 grid on Home for jumping into Idioms, Expressions, Slang,
-/// and Proverbs in Explore.
+/// Compact 2-column grid on Home for jumping into Idioms, Expressions, Slang,
+/// Proverbs, and Sayings in Explore.
 class HomeContentTypesSection extends StatelessWidget {
   final ValueChanged<ContentType> onTapType;
 
@@ -77,6 +77,7 @@ class HomeContentTypesSection extends StatelessWidget {
       ContentType.expression => extendedColors.info.color,
       ContentType.slang => extendedColors.warning.color,
       ContentType.proverb => extendedColors.success.color,
+      ContentType.saying => colorScheme.tertiary,
     };
   }
 }

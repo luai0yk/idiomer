@@ -887,7 +887,7 @@ class $ContentEntriesTable extends ContentEntries
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: const Constant('both'),
+    defaultValue: const Constant('BOTH'),
   );
   @override
   List<GeneratedColumn> get $columns => [id, popularityScore, type, region];

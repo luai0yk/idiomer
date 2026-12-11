@@ -74,7 +74,7 @@ Future<void> seedTestDatabase(AppDatabase db) async {
           id: const Value(1),
           popularityScore: const Value(1),
           type: const Value('idiom'),
-          region: const Value('both'),
+          region: const Value('BOTH'),
         ),
       );
   await db
@@ -84,7 +84,7 @@ Future<void> seedTestDatabase(AppDatabase db) async {
           id: const Value(2),
           popularityScore: const Value(90),
           type: const Value('slang'),
-          region: const Value('us'),
+          region: const Value('US'),
         ),
       );
 
@@ -296,6 +296,66 @@ void main() {
     },
   );
 
+  test(
+    'watchContents supports saying type and AU / compound regions with inclusive single-region filtering',
+    () async {
+      await db
+          .into(db.contentEntries)
+          .insert(
+            ContentEntriesCompanion.insert(
+              id: const Value(3),
+              type: const Value('saying'),
+              region: const Value('AU'),
+            ),
+          );
+      await db
+          .into(db.contentEntries)
+          .insert(
+            ContentEntriesCompanion.insert(
+              id: const Value(4),
+              type: const Value('idiom'),
+              region: const Value('US_UK'),
+            ),
+          );
+      await db
+          .into(db.contentEntries)
+          .insert(
+            ContentEntriesCompanion.insert(
+              id: const Value(5),
+              type: const Value('proverb'),
+              region: const Value('UK_AU'),
+            ),
+          );
+
+      final sayings = await dataSource
+          .watchContents(type: ContentType.saying)
+          .first;
+      expect(sayings.map((e) => e.id).toList(), [3]);
+      expect(sayings.single.type, ContentType.saying);
+      expect(sayings.single.region, ContentRegion.au);
+
+      final usMatches = await dataSource
+          .watchContents(region: ContentRegion.us)
+          .first;
+      expect(usMatches.map((e) => e.id).toSet(), {2, 4});
+
+      final ukMatches = await dataSource
+          .watchContents(region: ContentRegion.uk)
+          .first;
+      expect(ukMatches.map((e) => e.id).toSet(), {4, 5});
+
+      final auMatches = await dataSource
+          .watchContents(region: ContentRegion.au)
+          .first;
+      expect(auMatches.map((e) => e.id).toSet(), {3, 5});
+
+      final bothMatches = await dataSource
+          .watchContents(region: ContentRegion.both)
+          .first;
+      expect(bothMatches.map((e) => e.id).toSet(), {1});
+    },
+  );
+
   test('favorite mutations update reactive streams immediately', () async {
     final initialFavs = await dataSource
         .watchContents(favoritesOnly: true)
@@ -390,7 +450,7 @@ void main() {
             ContentVariantsCompanion.insert(
               contentId: 1,
               variantText: 'crack the ice',
-              region: const Value('uk'),
+              region: const Value('UK'),
             ),
           );
       await db
@@ -399,7 +459,7 @@ void main() {
             ContentVariantsCompanion.insert(
               contentId: 1,
               variantText: 'melt the ice',
-              region: const Value('both'),
+              region: const Value('BOTH'),
             ),
           );
 

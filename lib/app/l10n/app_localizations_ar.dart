@@ -163,6 +163,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get proverbs => 'أمثال';
 
   @override
+  String get sayings => 'أقوال';
+
+  @override
   String get favorites => 'المفضلة';
 
   @override
@@ -173,7 +176,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get noEntriesSubtitle =>
-      'ستظهر المصطلحات والعبارات والعامية والأمثال هنا.';
+      'ستظهر المصطلحات والعبارات والعامية والأمثال والأقوال هنا.';
 
   @override
   String get noFavoritesYet => 'لا توجد مفضلات بعد';
@@ -193,7 +196,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get dbSetupSubtitle =>
-      'جارٍ تجهيز مكتبة المصطلحات والعبارات والعامية والأمثال';
+      'جارٍ تجهيز مكتبة المصطلحات والعبارات والعامية والأمثال والأقوال';
 
   @override
   String get dbSetupBadgeLabel => 'المكتبة الإنجليزية والعربية';

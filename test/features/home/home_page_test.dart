@@ -105,7 +105,7 @@ void main() {
   ];
 
   testWidgets(
-    'HomePage hides Continue Studying when no studyable decks exist and renders only the 4 type cards without counts',
+    'HomePage hides Continue Studying when no studyable decks exist and renders only the 5 type cards without counts',
     (tester) async {
       final contentRepo = _StubContentRepository(categories: categories);
       final flashcardsRepo = _StubFlashcardsRepository([
@@ -141,18 +141,19 @@ void main() {
         ),
         findsNothing,
       );
-      // Only 4 arrow icons exist inside HomeContentTypesSection (no leading badges).
+      // Only 5 arrow icons exist inside HomeContentTypesSection (no leading badges).
       expect(
         find.descendant(
           of: find.byType(HomeContentTypesSection),
           matching: find.byType(MyIcon),
         ),
-        findsNWidgets(4),
+        findsNWidgets(5),
       );
       expect(find.text('Idioms'), findsOneWidget);
       expect(find.text('Expressions'), findsOneWidget);
       expect(find.text('Slang'), findsOneWidget);
       expect(find.text('Proverbs'), findsOneWidget);
+      expect(find.text('Sayings'), findsOneWidget);
       expect(find.text('US'), findsNothing);
       expect(find.text('UK'), findsNothing);
       expect(find.text('Business'), findsNothing);
@@ -263,7 +264,8 @@ void main() {
       expect(find.text('عبارات'), findsOneWidget);
       expect(find.text('عامية'), findsOneWidget);
       expect(find.text('أمثال'), findsOneWidget);
-      expect(find.byType(MyIcon), findsNWidgets(4));
+      expect(find.text('أقوال'), findsOneWidget);
+      expect(find.byType(MyIcon), findsNWidgets(5));
 
       await tester.tap(find.text('أمثال'));
       await tester.pump();

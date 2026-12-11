@@ -28,7 +28,7 @@ Use this skill whenever a task depends on the structure or contents of `idiomer.
 
 ## Data model
 
-The database stores English–Arabic learning content (`idiom`, `slang`, `expression`, `proverb`) independently from localized text. Each row in `contents` carries an optional `popularity_score` (`1`–`100`, indexed via `idx_contents_popularity_score`), a `type` (`'idiom'`, `'slang'`, `'expression'`, `'proverb'`), and a `region` (`'us'`, `'uk'`, `'both'`), with `(type, region, popularity_score)` indexed via `idx_contents_type_region`. Each content entry can have multiple definitions, examples, alternative English surface phrasings (`content_variants`, each with an optional `region`), and assigned integer categories (`1`–`25`).
+The database stores English–Arabic learning content (`idiom`, `slang`, `expression`, `proverb`, `saying`) independently from localized text. Each row in `contents` carries an optional `popularity_score` (`1`–`100`, indexed via `idx_contents_popularity_score`), a `type` (`'idiom'`, `'slang'`, `'expression'`, `'proverb'`, `'saying'`), and a `region` (`'US'`, `'UK'`, `'AU'`, `'US_UK'`, `'US_AU'`, `'UK_AU'`, `'BOTH'`), with `(type, region, popularity_score)` indexed via `idx_contents_type_region`. Each content entry can have multiple definitions, examples, alternative English surface phrasings (`content_variants`, each with an optional `region`), and assigned integer categories (`1`–`25`).
 
 - `contents` → `content_translations`
 - `contents` → `content_variants`
@@ -38,7 +38,7 @@ The database stores English–Arabic learning content (`idiom`, `slang`, `expres
 - `categories` → `category_translations`
 - `languages` is referenced by all four translation tables (`content_translations`, `category_translations`, `definition_translations`, `example_translations`). `content_variants` does not have a `language_code` column and does not reference `languages`.
 
-Supported language rows currently are Arabic (`ar`, RTL) and English (`en`, LTR). Both English and Arabic currently have 100% translation coverage across all content entries (`23,738`), definitions (`23,964`), examples (`40,613`), and categories (`25`). `content_variants` stores English alternative phrasings (with optional `region`). Retrieve language-specific content by filtering on `language_code` (use `LEFT JOIN` if missing translations for a future language should still appear); never infer a translation by changing or translating another row at query time unless the task explicitly asks for generated translations.
+Supported language rows currently are Arabic (`ar`, RTL) and English (`en`, LTR). Both English and Arabic currently have 100% translation coverage across all content entries (`23,963`), definitions (`24,189`), examples (`40,723`), and categories (`25`). `content_variants` stores English alternative phrasings (with optional `region`). Retrieve language-specific content by filtering on `language_code` (use `LEFT JOIN` if missing translations for a future language should still appear); never infer a translation by changing or translating another row at query time unless the task explicitly asks for generated translations.
 
 ## Query patterns
 
@@ -67,7 +67,7 @@ To filter by region (including cross-region variants):
 SELECT v.id, v.variant_text, v.region
 FROM content_variants AS v
 WHERE v.content_id = :content_id
-  AND (v.region = :region OR v.region = 'both' OR v.region IS NULL)
+  AND (v.region = :region OR v.region = 'BOTH' OR v.region IS NULL)
 ORDER BY v.id;
 ```
 
@@ -195,10 +195,10 @@ ORDER BY rows DESC;
 - Do not change primary keys, foreign keys, unique constraints, checks, indexes, or triggers unless the task explicitly requests a schema change.
 - Insert the parent record before its dependent translations, variants, and relations.
 - Keep `contents.popularity_score` as `NULL` or an integer in `1..100` (`CHECK (popularity_score BETWEEN 1 AND 100)`).
-- Keep `contents.type` in `('idiom', 'slang', 'expression', 'proverb')` (defaults to `'idiom'`) and `contents.region` in `('us', 'uk', 'both')` (defaults to `'both'`).
+- Keep `contents.type` in `('idiom', 'slang', 'expression', 'proverb', 'saying')` (defaults to `'idiom'`) and `contents.region` in `('US', 'UK', 'AU', 'US_UK', 'US_AU', 'UK_AU', 'BOTH')` (defaults to `'BOTH'`).
 - Keep `categories.id` as a positive integer (`CHECK (id >= 1)`).
 - Keep one translation per `(entity_id, language_code)`; the database enforces this with unique constraints.
-- Keep `content_variants` unique per `(content_id, variant_text)` (`uq_content_variants_content_text`), with non-empty trimmed `variant_text` and `region` as `NULL` or in `('us', 'uk', 'both')`.
+- Keep `content_variants` unique per `(content_id, variant_text)` (`uq_content_variants_content_text`), with non-empty trimmed `variant_text` and `region` as `NULL` or in `('US', 'UK', 'AU', 'US_UK', 'US_AU', 'UK_AU', 'BOTH')`.
 - `category_translations` enforces unique `(language_code, name)`. `content_translations.text`, `definition_translations.meaning`, and `example_translations.sentence` do not enforce language-wide uniqueness across different parents at the schema level (avoid unintended duplicate `text` in application/import workflows).
 - `examples.definition_id` is nullable. When non-null, it must reference a definition belonging to the same content entry; both insert and update triggers enforce this.
 - Deleting a content entry cascades to its translations, variants, definitions, examples, and category links. Deleting a definition sets linked examples' `definition_id` to `NULL`. Deleting a category cascades to its translations and content links. Language deletion is restricted while translation tables reference it.

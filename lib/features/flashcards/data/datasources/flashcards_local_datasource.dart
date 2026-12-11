@@ -304,7 +304,9 @@ class FlashcardsLocalDataSourceImpl implements FlashcardsLocalDataSource {
           idQuery.where(_db.contentEntries.type.equals(fillType.dbValue));
         }
         if (fillRegion != null) {
-          idQuery.where(_db.contentEntries.region.equals(fillRegion.dbValue));
+          idQuery.where(
+            _db.contentEntries.region.isIn(fillRegion.filterDbValues),
+          );
         }
 
         final rows = await idQuery.get();

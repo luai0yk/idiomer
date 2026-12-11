@@ -477,7 +477,7 @@ class QuizLocalDataSourceImpl implements QuizLocalDataSource {
       query.where(_db.contentEntries.type.equals(type.dbValue));
     }
     if (region != null) {
-      query.where(_db.contentEntries.region.equals(region.dbValue));
+      query.where(_db.contentEntries.region.isIn(region.filterDbValues));
     }
 
     final rows = await query.get();

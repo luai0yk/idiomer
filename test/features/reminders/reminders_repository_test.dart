@@ -48,6 +48,33 @@ void main() {
       expect(decoded.categoryId, 2);
     });
 
+    test('parses saying type, legacy lowercase regions, and new uppercase/compound regions', () {
+      final legacyDecoded = ReminderSettingsModel.fromJson({
+        'isEnabled': true,
+        'type': 'saying',
+        'region': 'us',
+        'cadence': 'dailyOnce',
+      }).toEntity();
+      expect(legacyDecoded.type, ContentType.saying);
+      expect(legacyDecoded.region, ContentRegion.us);
+
+      final auDecoded = ReminderSettingsModel.fromJson({
+        'isEnabled': true,
+        'type': 'saying',
+        'region': 'AU',
+        'cadence': 'dailyOnce',
+      }).toEntity();
+      expect(auDecoded.type, ContentType.saying);
+      expect(auDecoded.region, ContentRegion.au);
+
+      final compoundDecoded = ReminderSettingsModel.fromJson({
+        'isEnabled': true,
+        'region': 'US_UK',
+        'cadence': 'dailyOnce',
+      }).toEntity();
+      expect(compoundDecoded.region, ContentRegion.usUk);
+    });
+
     test('falls back safely when stored JSON has invalid times or counts', () {
       final decoded = ReminderSettingsModel.fromJson({
         'isEnabled': true,

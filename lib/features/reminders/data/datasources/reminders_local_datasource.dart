@@ -107,7 +107,7 @@ class RemindersLocalDataSourceImpl implements RemindersLocalDataSource {
       query.where(_db.contentEntries.type.equals(type.dbValue));
     }
     if (region != null) {
-      query.where(_db.contentEntries.region.equals(region.dbValue));
+      query.where(_db.contentEntries.region.isIn(region.filterDbValues));
     }
     query.orderBy([OrderingTerm.asc(_db.contentEntries.id)]);
 

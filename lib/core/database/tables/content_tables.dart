@@ -51,7 +51,7 @@ class CategoryTranslations extends Table {
   ];
 }
 
-/// Root learning content records (idioms, expressions, slang, proverbs)
+/// Root learning content records (idioms, expressions, slang, proverbs, sayings)
 /// backed by the pre-populated `contents` SQLite table.
 @DataClassName('ContentEntry')
 @TableIndex(name: 'idx_contents_popularity_score', columns: {#popularityScore})
@@ -66,7 +66,7 @@ class ContentEntries extends Table {
   IntColumn get id => integer()();
   IntColumn get popularityScore => integer().nullable()();
   TextColumn get type => text().withDefault(const Constant('idiom'))();
-  TextColumn get region => text().withDefault(const Constant('both'))();
+  TextColumn get region => text().withDefault(const Constant('BOTH'))();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
@@ -74,8 +74,8 @@ class ContentEntries extends Table {
   @override
   List<String> get customConstraints => [
     'CHECK (popularity_score BETWEEN 1 AND 100)',
-    "CHECK (type IN ('idiom', 'slang', 'expression', 'proverb'))",
-    "CHECK (region IN ('us', 'uk', 'both'))",
+    "CHECK (type IN ('idiom', 'slang', 'expression', 'proverb', 'saying'))",
+    "CHECK (region IN ('US', 'UK', 'AU', 'US_UK', 'US_AU', 'UK_AU', 'BOTH'))",
   ];
 }
 
@@ -99,7 +99,7 @@ class ContentVariants extends Table {
 
   @override
   List<String> get customConstraints => [
-    "CHECK (region IS NULL OR region IN ('us', 'uk', 'both'))",
+    "CHECK (region IS NULL OR region IN ('US', 'UK', 'AU', 'US_UK', 'US_AU', 'UK_AU', 'BOTH'))",
   ];
 }
 

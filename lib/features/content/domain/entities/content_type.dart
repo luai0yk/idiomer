@@ -3,7 +3,8 @@ enum ContentType {
   idiom('idiom'),
   expression('expression'),
   slang('slang'),
-  proverb('proverb');
+  proverb('proverb'),
+  saying('saying');
 
   final String dbValue;
 
@@ -14,6 +15,7 @@ enum ContentType {
       'expression' => ContentType.expression,
       'slang' => ContentType.slang,
       'proverb' => ContentType.proverb,
+      'saying' => ContentType.saying,
       _ => ContentType.idiom,
     };
   }

@@ -163,6 +163,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get proverbs => 'Proverbs';
 
   @override
+  String get sayings => 'Sayings';
+
+  @override
   String get favorites => 'Favorites';
 
   @override
@@ -173,7 +176,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noEntriesSubtitle =>
-      'Idioms, expressions, slang, and proverbs will appear here.';
+      'Idioms, expressions, slang, proverbs, and sayings will appear here.';
 
   @override
   String get noFavoritesYet => 'No Favorites Yet';
@@ -194,7 +197,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dbSetupSubtitle =>
-      'Preparing your English–Arabic idioms, expressions, slang & proverbs';
+      'Preparing your English–Arabic idioms, expressions, slang, proverbs & sayings';
 
   @override
   String get dbSetupBadgeLabel => 'English – Arabic Library';

@@ -67,7 +67,7 @@ void main() {
       expect(find.byType(MyProgressBar), findsOneWidget);
       expect(
         find.text(
-          'Preparing your English–Arabic idioms, expressions, slang & proverbs',
+          'Preparing your English–Arabic idioms, expressions, slang, proverbs & sayings',
         ),
         findsOneWidget,
       );
@@ -175,7 +175,9 @@ void main() {
     await tester.pump();
 
     expect(
-      find.text('جارٍ تجهيز مكتبة المصطلحات والعبارات والعامية والأمثال'),
+      find.text(
+        'جارٍ تجهيز مكتبة المصطلحات والعبارات والعامية والأمثال والأقوال',
+      ),
       findsOneWidget,
     );
     expect(find.text('فحص'), findsOneWidget);

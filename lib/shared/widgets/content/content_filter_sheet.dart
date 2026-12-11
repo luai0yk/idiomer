@@ -257,6 +257,7 @@ class _ContentFilterSheetState extends State<ContentFilterSheet> {
         for (final region in const [
           ContentRegion.us,
           ContentRegion.uk,
+          ContentRegion.au,
           ContentRegion.both,
         ])
           AnimatedChip(
