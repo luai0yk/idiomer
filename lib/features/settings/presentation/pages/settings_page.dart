@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:idiomer/core/utils/extensions/context_extension.dart';
 import 'package:idiomer/core/utils/extensions/responsive_values.dart';
+import 'package:idiomer/features/settings/presentation/widgets/settings_about_section.dart';
 import 'package:idiomer/features/settings/presentation/widgets/settings_behavior_section.dart';
 import 'package:idiomer/features/settings/presentation/widgets/settings_preferences_section.dart';
 import 'package:idiomer/features/settings/presentation/widgets/settings_reminder_section.dart';
@@ -40,6 +41,8 @@ class SettingsPage extends StatelessWidget {
             const SettingsReminderSection(),
             context.verticalSpace(20),
             const SettingsTtsSection(),
+            context.verticalSpace(20),
+            const SettingsAboutSection(),
           ],
         ),
       ),

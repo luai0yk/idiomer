@@ -63,10 +63,14 @@ import 'package:idiomer/features/reminders/domain/usecases/get_reminder_settings
 import 'package:idiomer/features/reminders/domain/usecases/save_and_schedule_reminder_usecase.dart';
 import 'package:idiomer/features/reminders/domain/usecases/sync_reminder_notifications_usecase.dart';
 import 'package:idiomer/features/reminders/presentation/cubit/reminder_cubit.dart';
+import 'package:idiomer/features/settings/data/datasources/licenses_local_data_source.dart';
 import 'package:idiomer/features/settings/data/datasources/settings_local_data_source.dart';
+import 'package:idiomer/features/settings/data/repositories/licenses_repository_impl.dart';
 import 'package:idiomer/features/settings/data/repositories/settings_repository_impl.dart';
+import 'package:idiomer/features/settings/domain/repositories/licenses_repository.dart';
 import 'package:idiomer/features/settings/domain/repositories/settings_repository.dart';
 import 'package:idiomer/features/settings/domain/usecases/get_settings_usecase.dart';
+import 'package:idiomer/features/settings/domain/usecases/load_licenses_usecase.dart';
 import 'package:idiomer/features/settings/domain/usecases/update_content_tap_action_usecase.dart';
 import 'package:idiomer/features/settings/domain/usecases/update_default_tab_usecase.dart';
 import 'package:idiomer/features/settings/domain/usecases/update_flashcard_autoplay_usecase.dart';
@@ -76,6 +80,7 @@ import 'package:idiomer/features/settings/domain/usecases/update_theme_mode_usec
 import 'package:idiomer/features/settings/domain/usecases/update_tts_accent_usecase.dart';
 import 'package:idiomer/features/settings/domain/usecases/update_tts_speech_rate_usecase.dart';
 import 'package:idiomer/features/settings/domain/usecases/update_tts_voice_usecase.dart';
+import 'package:idiomer/features/settings/presentation/cubit/licenses_cubit.dart';
 import 'package:idiomer/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -179,7 +184,17 @@ void _initSettings() {
         updateFlashcardAutoplay: sl(),
         ttsService: sl(),
       ),
-    );
+    )
+    ..registerLazySingleton<LicensesLocalDataSource>(
+      () => LicensesLocalDataSourceImpl(),
+    )
+    ..registerLazySingleton<LicensesRepository>(
+      () => LicensesRepositoryImpl(localDataSource: sl()),
+    )
+    ..registerLazySingleton<LoadLicensesUseCase>(
+      () => LoadLicensesUseCase(sl()),
+    )
+    ..registerFactory<LicensesCubit>(() => LicensesCubit(loadLicenses: sl()));
 }
 
 void _initDbSetup({DbSetupRepository? dbSetupRepository}) {

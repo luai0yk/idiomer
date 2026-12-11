@@ -41,6 +41,7 @@ class MyPopupMenu<T> extends StatelessWidget {
   final double? elevation;
   final Clip clipBehavior;
   final EdgeInsetsGeometry menuPadding;
+  final bool useRootNavigator;
 
   const MyPopupMenu({
     super.key,
@@ -59,6 +60,7 @@ class MyPopupMenu<T> extends StatelessWidget {
     this.elevation,
     this.clipBehavior = Clip.antiAlias,
     this.menuPadding = EdgeInsets.zero,
+    this.useRootNavigator = true,
   });
 
   @override
@@ -86,6 +88,7 @@ class MyPopupMenu<T> extends StatelessWidget {
       offset: offset,
       clipBehavior: clipBehavior,
       menuPadding: menuPadding,
+      useRootNavigator: useRootNavigator,
       shape:
           shape ??
           RoundedRectangleBorder(

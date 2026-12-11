@@ -22,9 +22,9 @@ String contentRegionLabel(AppLocalizations l10n, ContentRegion region) {
     ContentRegion.uk => l10n.uk,
     ContentRegion.au => l10n.au,
     ContentRegion.usUk => l10n.usUk,
-    ContentRegion.usAu => '${l10n.us} • ${l10n.au}',
-    ContentRegion.ukAu => '${l10n.uk} • ${l10n.au}',
-    ContentRegion.both => '${l10n.us} • ${l10n.uk} • ${l10n.au}',
+    ContentRegion.usAu => '${l10n.us}-${l10n.au}',
+    ContentRegion.ukAu => '${l10n.uk}-${l10n.au}',
+    ContentRegion.both => '${l10n.us}-${l10n.uk}-${l10n.au}',
   };
 }
 

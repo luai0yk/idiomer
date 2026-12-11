@@ -30,6 +30,7 @@ import 'package:idiomer/features/quiz/domain/usecases/watch_quiz_stats_usecase.d
 import 'package:idiomer/features/quiz/presentation/pages/quiz_session_page.dart';
 import 'package:idiomer/shared/widgets/appbars/explore_header.dart';
 import 'package:idiomer/shared/widgets/appbars/my_gradient_header.dart';
+import 'package:idiomer/shared/widgets/cards/my_card.dart';
 import 'package:idiomer/shared/widgets/chips/animated_chip.dart';
 import 'package:idiomer/shared/widgets/content/content_filter_sheet.dart';
 import 'package:idiomer/shared/widgets/misc/my_bottom_navigation_bar.dart';
@@ -266,6 +267,20 @@ void main() {
       expect(find.text('أمثال'), findsOneWidget);
       expect(find.text('أقوال'), findsOneWidget);
       expect(find.byType(MyIcon), findsNWidgets(5));
+
+      final idiomsCardRect = tester.getRect(
+        find
+            .ancestor(of: find.text('مصطلحات'), matching: find.byType(MyCard))
+            .first,
+      );
+      final sayingsCardRect = tester.getRect(
+        find.ancestor(of: find.text('أقوال'), matching: find.byType(MyCard)).first,
+      );
+      final sectionWidth = tester
+          .getSize(find.byType(HomeContentTypesSection))
+          .width;
+      expect(sayingsCardRect.width, greaterThan(idiomsCardRect.width * 1.8));
+      expect(sayingsCardRect.width, closeTo(sectionWidth, 48));
 
       await tester.tap(find.text('أمثال'));
       await tester.pump();

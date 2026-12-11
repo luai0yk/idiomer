@@ -952,7 +952,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get leastPopular => 'الأقل شيوعًا';
 
   @override
-  String get usUk => 'أمريكي • بريطاني';
+  String get usUk => 'أمريكي-بريطاني';
 
   @override
   String get type => 'النوع';
@@ -974,4 +974,92 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get customQuiz => 'اختبار مخصص';
+
+  @override
+  String get appName => 'Idiomer';
+
+  @override
+  String get about => 'حول التطبيق';
+
+  @override
+  String get aboutIdiomer => 'حول Idiomer';
+
+  @override
+  String get aboutIdiomerSubtitle =>
+      'معلومات التطبيق، كود المصدر، الخصوصية والتراخيص';
+
+  @override
+  String appVersion(String version) {
+    return 'الإصدار $version';
+  }
+
+  @override
+  String get sourceCode => 'كود المصدر';
+
+  @override
+  String get contributeOnGitHub => 'المساهمة عبر GitHub';
+
+  @override
+  String get privacyPolicy => 'سياسة الخصوصية';
+
+  @override
+  String get privacyPolicySubtitle => 'اطّلع على كيفية حماية بياناتك وخصوصيتك';
+
+  @override
+  String get contactAndFeedback => 'التواصل والملاحظات';
+
+  @override
+  String get contactAndFeedbackSubtitle =>
+      'أرسل ملاحظاتك واقتراحاتك أو بلّغ عن مشكلة';
+
+  @override
+  String get openSourceLicenses => 'تراخيص البرمجيات مفتوحة المصدر';
+
+  @override
+  String get openSourceLicensesSubtitle =>
+      'عرض الحزم والمكتبات المستخدمة وتراخيصها';
+
+  @override
+  String get couldNotOpenLink => 'تعذّر فتح الرابط.';
+
+  @override
+  String get couldNotOpenEmail => 'لم يتم العثور على تطبيق بريد إلكتروني.';
+
+  @override
+  String get contactFeedbackNotice =>
+      'سيتم إرسال هذه الرسالة عبر تطبيق البريد الإلكتروني إلى فريق الدعم.';
+
+  @override
+  String get feedbackMessage => 'الرسالة';
+
+  @override
+  String get feedbackHint => 'اكتب رسالتك أو ملاحظاتك هنا...';
+
+  @override
+  String get sendEmail => 'إرسال عبر البريد الإلكتروني';
+
+  @override
+  String licensesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ترخيص',
+      many: '$count ترخيصاً',
+      few: '$count تراخيص',
+      two: 'ترخيصان',
+      one: 'ترخيص واحد',
+      zero: '0 تراخيص',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noLicensesFound => 'لم يتم العثور على أي تراخيص';
+
+  @override
+  String get noLicensesFoundSubtitle =>
+      'لا توجد أي تراخيص برمجيات مفتوحة المصدر لعرضها';
+
+  @override
+  String get failedToLoadLicenses => 'تعذّر تحميل التراخيص.';
 }

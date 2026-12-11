@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:idiomer/core/constants/app_durations.dart';
@@ -80,10 +81,24 @@ class _SwipeableBranchContainerState extends State<SwipeableBranchContainer> {
 
   @override
   Widget build(BuildContext context) {
-    return PageView(
-      controller: _pageController,
-      onPageChanged: _onPageChanged,
-      children: widget.children,
+    final outerMediaQuery = MediaQuery.of(context);
+    final baseTouchSlop =
+        outerMediaQuery.gestureSettings.touchSlop ?? kTouchSlop;
+
+    // Give the horizontal PageView a higher drag slop than inner vertical
+    // lists so slightly diagonal list scrolls do not accidentally swipe tabs.
+    return MediaQuery(
+      data: outerMediaQuery.copyWith(
+        gestureSettings: DeviceGestureSettings(touchSlop: baseTouchSlop * 2.5),
+      ),
+      child: PageView(
+        controller: _pageController,
+        onPageChanged: _onPageChanged,
+        children: [
+          for (final child in widget.children)
+            MediaQuery(key: child.key, data: outerMediaQuery, child: child),
+        ],
+      ),
     );
   }
 }

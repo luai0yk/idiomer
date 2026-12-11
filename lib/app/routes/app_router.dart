@@ -31,6 +31,9 @@ import 'package:idiomer/features/quiz/presentation/pages/quiz_review_page.dart';
 import 'package:idiomer/features/quiz/presentation/pages/quiz_session_page.dart';
 import 'package:idiomer/features/reminders/presentation/cubit/reminder_cubit.dart';
 import 'package:idiomer/features/reminders/presentation/pages/reminder_page.dart';
+import 'package:idiomer/features/settings/presentation/cubit/licenses_cubit.dart';
+import 'package:idiomer/features/settings/presentation/pages/about_page.dart';
+import 'package:idiomer/features/settings/presentation/pages/licenses_page.dart';
 import 'package:idiomer/features/settings/presentation/pages/settings_page.dart';
 
 import 'app_routes.dart';
@@ -146,6 +149,19 @@ class AppRouter {
           path: AppRoutes.settings,
           name: AppRoutes.settings,
           builder: (context, state) => const SettingsPage(withLeading: true),
+        ),
+        GoRoute(
+          path: AppRoutes.about,
+          name: AppRoutes.about,
+          builder: (context, state) => const AboutPage(),
+        ),
+        GoRoute(
+          path: AppRoutes.licenses,
+          name: AppRoutes.licenses,
+          builder: (context, state) => BlocProvider(
+            create: (_) => sl<LicensesCubit>()..loadLicenses(),
+            child: const LicensesPage(),
+          ),
         ),
         GoRoute(
           path: AppRoutes.reminder,

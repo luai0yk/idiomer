@@ -43,8 +43,8 @@ class HomeContentTypesSection extends StatelessWidget {
                       onTap: () => onTapType(items[i]),
                     ),
                   ),
-                  context.horizontalSpace(10),
-                  if (i + 1 < items.length)
+                  if (i + 1 < items.length) ...[
+                    context.horizontalSpace(10),
                     Expanded(
                       child: _TypeCard(
                         label: contentTypePluralLabel(l10n, items[i + 1]),
@@ -55,9 +55,8 @@ class HomeContentTypesSection extends StatelessWidget {
                         ),
                         onTap: () => onTapType(items[i + 1]),
                       ),
-                    )
-                  else
-                    const Expanded(child: SizedBox.shrink()),
+                    ),
+                  ],
                 ],
               ),
             ),

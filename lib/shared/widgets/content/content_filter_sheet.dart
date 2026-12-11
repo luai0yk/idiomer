@@ -258,6 +258,9 @@ class _ContentFilterSheetState extends State<ContentFilterSheet> {
           ContentRegion.us,
           ContentRegion.uk,
           ContentRegion.au,
+          ContentRegion.usUk,
+          ContentRegion.usAu,
+          ContentRegion.ukAu,
           ContentRegion.both,
         ])
           AnimatedChip(

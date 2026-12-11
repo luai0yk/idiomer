@@ -149,4 +149,5 @@ class AppIcons {
   static const play = Iconsax.play_copy;
   static const stop = Iconsax.stop;
   static const speed = Iconsax.speedometer_copy;
+  static const code = Iconsax.code_circle_copy;
 }

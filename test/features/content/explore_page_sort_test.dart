@@ -304,6 +304,23 @@ void main() {
       expect(find.text('Filter'), findsOneWidget);
       expect(find.text('Type'), findsOneWidget);
       expect(find.text('Region'), findsOneWidget);
+      for (final regionLabel in const [
+        'US',
+        'UK',
+        'AU',
+        'US-UK',
+        'US-AU',
+        'UK-AU',
+        'US-UK-AU',
+      ]) {
+        expect(
+          find.descendant(
+            of: find.byType(ContentFilterSheet),
+            matching: find.text(regionLabel),
+          ),
+          findsOneWidget,
+        );
+      }
       expect(find.text('Categories'), findsOneWidget);
       expect(
         find.descendant(

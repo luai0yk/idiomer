@@ -429,12 +429,49 @@
   "sortZA": "Z–A",
   "mostPopular": "Most popular",
   "leastPopular": "Least popular",
-  "usUk": "US • UK",
+  "usUk": "US-UK",
   "type": "Type",
   "region": "Region",
   "filter": "Filter",
   "apply": "Apply",
   "alsoPhrasedAs": "Also phrased as",
   "chooseQuizSections": "Choose Quiz Sections",
-  "customQuiz": "Custom Quiz"
+  "customQuiz": "Custom Quiz",
+  "appName": "Idiomer",
+  "about": "About",
+  "aboutIdiomer": "About Idiomer",
+  "aboutIdiomerSubtitle": "App info, source code, privacy & licenses",
+  "appVersion": "Version {version}",
+  "@appVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "sourceCode": "Source Code",
+  "contributeOnGitHub": "Contribute on GitHub",
+  "privacyPolicy": "Privacy Policy",
+  "privacyPolicySubtitle": "Read how your data and privacy are protected",
+  "contactAndFeedback": "Contact & Feedback",
+  "contactAndFeedbackSubtitle": "Send feedback, suggestions, or report issues",
+  "openSourceLicenses": "Open-Source Licenses",
+  "openSourceLicensesSubtitle": "View third-party packages and their licenses",
+  "couldNotOpenLink": "Couldn't open link.",
+  "couldNotOpenEmail": "No email app found.",
+  "contactFeedbackNotice": "This message will be sent through your email app to our support team.",
+  "feedbackMessage": "Message",
+  "feedbackHint": "Write your feedback or message here...",
+  "sendEmail": "Send Email",
+  "licensesCount": "{count, plural, =1{1 license} other{{count} licenses}}",
+  "@licensesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noLicensesFound": "No Licenses Found",
+  "noLicensesFoundSubtitle": "There are no open-source licenses to display",
+  "failedToLoadLicenses": "Couldn't load licenses."
 }

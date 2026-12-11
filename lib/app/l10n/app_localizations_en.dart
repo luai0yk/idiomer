@@ -937,7 +937,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get leastPopular => 'Least popular';
 
   @override
-  String get usUk => 'US • UK';
+  String get usUk => 'US-UK';
 
   @override
   String get type => 'Type';
@@ -959,4 +959,89 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get customQuiz => 'Custom Quiz';
+
+  @override
+  String get appName => 'Idiomer';
+
+  @override
+  String get about => 'About';
+
+  @override
+  String get aboutIdiomer => 'About Idiomer';
+
+  @override
+  String get aboutIdiomerSubtitle =>
+      'App info, source code, privacy & licenses';
+
+  @override
+  String appVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get sourceCode => 'Source Code';
+
+  @override
+  String get contributeOnGitHub => 'Contribute on GitHub';
+
+  @override
+  String get privacyPolicy => 'Privacy Policy';
+
+  @override
+  String get privacyPolicySubtitle =>
+      'Read how your data and privacy are protected';
+
+  @override
+  String get contactAndFeedback => 'Contact & Feedback';
+
+  @override
+  String get contactAndFeedbackSubtitle =>
+      'Send feedback, suggestions, or report issues';
+
+  @override
+  String get openSourceLicenses => 'Open-Source Licenses';
+
+  @override
+  String get openSourceLicensesSubtitle =>
+      'View third-party packages and their licenses';
+
+  @override
+  String get couldNotOpenLink => 'Couldn\'t open link.';
+
+  @override
+  String get couldNotOpenEmail => 'No email app found.';
+
+  @override
+  String get contactFeedbackNotice =>
+      'This message will be sent through your email app to our support team.';
+
+  @override
+  String get feedbackMessage => 'Message';
+
+  @override
+  String get feedbackHint => 'Write your feedback or message here...';
+
+  @override
+  String get sendEmail => 'Send Email';
+
+  @override
+  String licensesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count licenses',
+      one: '1 license',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noLicensesFound => 'No Licenses Found';
+
+  @override
+  String get noLicensesFoundSubtitle =>
+      'There are no open-source licenses to display';
+
+  @override
+  String get failedToLoadLicenses => 'Couldn\'t load licenses.';
 }
