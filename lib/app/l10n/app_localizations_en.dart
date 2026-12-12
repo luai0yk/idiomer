@@ -912,22 +912,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get privacyPolicy => 'Privacy Policy';
 
   @override
-  String get privacyPolicySubtitle =>
-      'Read how your data and privacy are protected';
+  String get privacyPolicySubtitle => 'Data & privacy protection';
 
   @override
   String get contactAndFeedback => 'Contact & Feedback';
 
   @override
-  String get contactAndFeedbackSubtitle =>
-      'Send feedback, suggestions, or report issues';
+  String get contactAndFeedbackSubtitle => 'Send feedback or report issues';
 
   @override
   String get openSourceLicenses => 'Open-Source Licenses';
 
   @override
-  String get openSourceLicensesSubtitle =>
-      'View third-party packages and their licenses';
+  String get openSourceLicensesSubtitle => 'Third-party packages & licenses';
 
   @override
   String get couldNotOpenLink => 'Couldn\'t open link.';
@@ -967,4 +964,65 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get failedToLoadLicenses => 'Couldn\'t load licenses.';
+
+  @override
+  String get updateAvailableTitle => 'Update Available';
+
+  @override
+  String get currentVersionLabel => 'Current Version';
+
+  @override
+  String get latestVersionLabel => 'Latest Version';
+
+  @override
+  String get releaseNotes => 'Release Notes';
+
+  @override
+  String get noReleaseNotes =>
+      'No release notes were provided for this release.';
+
+  @override
+  String get dontShowAgain => 'Don\'t show again';
+
+  @override
+  String get download => 'Download';
+
+  @override
+  String get dismiss => 'Dismiss';
+
+  @override
+  String get appUpdates => 'Updates';
+
+  @override
+  String get checkForUpdates => 'Check for updates';
+
+  @override
+  String get checkingForUpdates => 'Checking for updates...';
+
+  @override
+  String updateAvailableStatus(String version) {
+    return 'Version $version is available';
+  }
+
+  @override
+  String get alreadyUpToDate => 'You\'re already up to date';
+
+  @override
+  String get tapToCheckForUpdates => 'Check GitHub Releases for newer versions';
+
+  @override
+  String get updateCheckFailed =>
+      'Couldn\'t check for updates. Please try again.';
+
+  @override
+  String get updateCheckNetworkFailed =>
+      'Network error while checking for updates.';
+
+  @override
+  String get updateCheckNoReleaseFound =>
+      'No published releases are available yet.';
+
+  @override
+  String get updateCheckInvalidRelease =>
+      'Received invalid release information.';
 }

@@ -5,6 +5,16 @@ import 'package:idiomer/core/database/database_paths.dart';
 import 'package:idiomer/core/services/cash/cash_service.dart';
 import 'package:idiomer/core/services/notifications/notification_service.dart';
 import 'package:idiomer/core/services/tts/tts_service.dart';
+import 'package:idiomer/features/app_update/data/datasources/app_update_local_datasource.dart';
+import 'package:idiomer/features/app_update/data/datasources/app_version_datasource.dart';
+import 'package:idiomer/features/app_update/data/datasources/github_releases_remote_datasource.dart';
+import 'package:idiomer/features/app_update/data/repositories/app_update_repository_impl.dart';
+import 'package:idiomer/features/app_update/domain/repositories/app_update_repository.dart';
+import 'package:idiomer/features/app_update/domain/usecases/check_for_update_usecase.dart';
+import 'package:idiomer/features/app_update/domain/usecases/get_auto_update_dialog_suppressed_usecase.dart';
+import 'package:idiomer/features/app_update/domain/usecases/get_installed_version_usecase.dart';
+import 'package:idiomer/features/app_update/domain/usecases/set_auto_update_dialog_suppressed_usecase.dart';
+import 'package:idiomer/features/app_update/presentation/cubit/app_update_cubit.dart';
 import 'package:idiomer/features/content/data/datasources/content_local_datasource.dart';
 import 'package:idiomer/features/content/data/repositories/content_repository_impl.dart';
 import 'package:idiomer/features/content/domain/repositories/content_repository.dart';
@@ -94,6 +104,7 @@ Future<void> initDependencies({
   await CashService.instance.init(prefs);
 
   _initCore(database: database);
+  _initAppUpdate();
   _initSettings();
   _initDbSetup(dbSetupRepository: dbSetupRepository);
   _initContent();
@@ -132,6 +143,46 @@ void _initCore({AppDatabase? database}) {
       );
     }
   }
+}
+
+void _initAppUpdate() {
+  sl
+    ..registerLazySingleton<AppVersionDataSource>(
+      () => const AppVersionDataSourceImpl(),
+    )
+    ..registerLazySingleton<GithubReleasesRemoteDataSource>(
+      () => GithubReleasesRemoteDataSourceImpl(),
+    )
+    ..registerLazySingleton<AppUpdateLocalDataSource>(
+      () => AppUpdateLocalDataSourceImpl(cashService: sl()),
+    )
+    ..registerLazySingleton<AppUpdateRepository>(
+      () => AppUpdateRepositoryImpl(
+        versionDataSource: sl(),
+        remoteDataSource: sl(),
+        localDataSource: sl(),
+      ),
+    )
+    ..registerLazySingleton<CheckForUpdateUseCase>(
+      () => CheckForUpdateUseCase(sl()),
+    )
+    ..registerLazySingleton<GetInstalledVersionUseCase>(
+      () => GetInstalledVersionUseCase(sl()),
+    )
+    ..registerLazySingleton<GetAutoUpdateDialogSuppressedUseCase>(
+      () => GetAutoUpdateDialogSuppressedUseCase(sl()),
+    )
+    ..registerLazySingleton<SetAutoUpdateDialogSuppressedUseCase>(
+      () => SetAutoUpdateDialogSuppressedUseCase(sl()),
+    )
+    ..registerFactory<AppUpdateCubit>(
+      () => AppUpdateCubit(
+        checkForUpdate: sl(),
+        getInstalledVersion: sl(),
+        getAutoDialogSuppressed: sl(),
+        setAutoDialogSuppressed: sl(),
+      ),
+    );
 }
 
 void _initSettings() {

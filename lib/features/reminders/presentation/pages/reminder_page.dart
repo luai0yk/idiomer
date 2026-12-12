@@ -211,7 +211,7 @@ class ReminderPage extends StatelessWidget {
       feedback,
       state.cadence.timesPerPeriod,
     );
-    ToastHelper.show(msg: msg, status: status);
+    ToastHelper.show(msg: msg, status: status, position: ToastPosition.top);
   }
 
   (String, ToastStatus) _resolveFeedbackToast(

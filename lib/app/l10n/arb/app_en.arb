@@ -430,11 +430,11 @@
   "sourceCode": "Source Code",
   "contributeOnGitHub": "Contribute on GitHub",
   "privacyPolicy": "Privacy Policy",
-  "privacyPolicySubtitle": "Read how your data and privacy are protected",
+  "privacyPolicySubtitle": "Data & privacy protection",
   "contactAndFeedback": "Contact & Feedback",
-  "contactAndFeedbackSubtitle": "Send feedback, suggestions, or report issues",
+  "contactAndFeedbackSubtitle": "Send feedback or report issues",
   "openSourceLicenses": "Open-Source Licenses",
-  "openSourceLicensesSubtitle": "View third-party packages and their licenses",
+  "openSourceLicensesSubtitle": "Third-party packages & licenses",
   "couldNotOpenLink": "Couldn't open link.",
   "couldNotOpenEmail": "No email app found.",
   "contactFeedbackNotice": "This message will be sent through your email app to our support team.",
@@ -451,5 +451,31 @@
   },
   "noLicensesFound": "No Licenses Found",
   "noLicensesFoundSubtitle": "No open-source licenses to display.",
-  "failedToLoadLicenses": "Couldn't load licenses."
+  "failedToLoadLicenses": "Couldn't load licenses.",
+  "updateAvailableTitle": "Update Available",
+  "currentVersionLabel": "Current Version",
+  "latestVersionLabel": "Latest Version",
+  "releaseNotes": "Release Notes",
+  "noReleaseNotes": "No release notes were provided for this release.",
+  "dontShowAgain": "Don't show again",
+  "download": "Download",
+  "dismiss": "Dismiss",
+  "appUpdates": "Updates",
+  "check": "Check",
+  "checkForUpdates": "Check for updates",
+  "checkingForUpdates": "Checking for updates...",
+  "updateAvailableStatus": "Version {version} is available",
+  "@updateAvailableStatus": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "alreadyUpToDate": "You're already up to date",
+  "tapToCheckForUpdates": "Check GitHub Releases for newer versions",
+  "updateCheckFailed": "Couldn't check for updates. Please try again.",
+  "updateCheckNetworkFailed": "Network error while checking for updates.",
+  "updateCheckNoReleaseFound": "No published releases are available yet.",
+  "updateCheckInvalidRelease": "Received invalid release information."
 }

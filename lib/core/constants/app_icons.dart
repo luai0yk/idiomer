@@ -66,6 +66,7 @@ class AppIcons {
   static const imageNotSupported = Iconsax.gallery_slash_copy;
   static const file = Iconsax.document_text_copy;
   static const importBackup = Iconsax.import_copy;
+  static const download = Iconsax.import_copy;
 
   // Status
   static const check = Icons.check_rounded;

@@ -1685,7 +1685,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyPolicySubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Read how your data and privacy are protected'**
+  /// **'Data & privacy protection'**
   String get privacyPolicySubtitle;
 
   /// No description provided for @contactAndFeedback.
@@ -1697,7 +1697,7 @@ abstract class AppLocalizations {
   /// No description provided for @contactAndFeedbackSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Send feedback, suggestions, or report issues'**
+  /// **'Send feedback or report issues'**
   String get contactAndFeedbackSubtitle;
 
   /// No description provided for @openSourceLicenses.
@@ -1709,7 +1709,7 @@ abstract class AppLocalizations {
   /// No description provided for @openSourceLicensesSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'View third-party packages and their licenses'**
+  /// **'Third-party packages & licenses'**
   String get openSourceLicensesSubtitle;
 
   /// No description provided for @couldNotOpenLink.
@@ -1771,6 +1771,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t load licenses.'**
   String get failedToLoadLicenses;
+
+  /// No description provided for @updateAvailableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update Available'**
+  String get updateAvailableTitle;
+
+  /// No description provided for @currentVersionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Current Version'**
+  String get currentVersionLabel;
+
+  /// No description provided for @latestVersionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest Version'**
+  String get latestVersionLabel;
+
+  /// No description provided for @releaseNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Release Notes'**
+  String get releaseNotes;
+
+  /// No description provided for @noReleaseNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'No release notes were provided for this release.'**
+  String get noReleaseNotes;
+
+  /// No description provided for @dontShowAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t show again'**
+  String get dontShowAgain;
+
+  /// No description provided for @download.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get download;
+
+  /// No description provided for @dismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get dismiss;
+
+  /// No description provided for @appUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'Updates'**
+  String get appUpdates;
+
+  /// No description provided for @checkForUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for updates'**
+  String get checkForUpdates;
+
+  /// No description provided for @checkingForUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking for updates...'**
+  String get checkingForUpdates;
+
+  /// No description provided for @updateAvailableStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version} is available'**
+  String updateAvailableStatus(String version);
+
+  /// No description provided for @alreadyUpToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re already up to date'**
+  String get alreadyUpToDate;
+
+  /// No description provided for @tapToCheckForUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'Check GitHub Releases for newer versions'**
+  String get tapToCheckForUpdates;
+
+  /// No description provided for @updateCheckFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t check for updates. Please try again.'**
+  String get updateCheckFailed;
+
+  /// No description provided for @updateCheckNetworkFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Network error while checking for updates.'**
+  String get updateCheckNetworkFailed;
+
+  /// No description provided for @updateCheckNoReleaseFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No published releases are available yet.'**
+  String get updateCheckNoReleaseFound;
+
+  /// No description provided for @updateCheckInvalidRelease.
+  ///
+  /// In en, this message translates to:
+  /// **'Received invalid release information.'**
+  String get updateCheckInvalidRelease;
 }
 
 class _AppLocalizationsDelegate

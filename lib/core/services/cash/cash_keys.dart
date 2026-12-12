@@ -14,4 +14,7 @@ class CashKeys {
   static const String flashcardAutoplay = 'flashcard_autoplay';
   static const String recentColors = 'recent_colors';
   static const String contentReminder = 'idiom_reminder';
+
+  // App Update Keys
+  static const String suppressAutoUpdateDialog = 'suppress_auto_update_dialog';
 }

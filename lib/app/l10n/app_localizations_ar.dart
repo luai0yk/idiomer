@@ -151,7 +151,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get dbSetupOneTimeNote => 'إعداد لمرة واحدة للاستخدام دون إنترنت';
 
   @override
-  String get check => 'فحص';
+  String get check => 'تحقق';
 
   @override
   String get extract => 'استخراج';
@@ -929,21 +929,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get privacyPolicy => 'سياسة الخصوصية';
 
   @override
-  String get privacyPolicySubtitle => 'اطّلع على كيفية حماية بياناتك وخصوصيتك';
+  String get privacyPolicySubtitle => 'حماية بياناتك وخصوصيتك';
 
   @override
   String get contactAndFeedback => 'التواصل والملاحظات';
 
   @override
-  String get contactAndFeedbackSubtitle =>
-      'أرسل ملاحظاتك واقتراحاتك أو بلّغ عن مشكلة';
+  String get contactAndFeedbackSubtitle => 'أرسل ملاحظاتك أو بلّغ عن مشكلة';
 
   @override
   String get openSourceLicenses => 'تراخيص البرمجيات مفتوحة المصدر';
 
   @override
-  String get openSourceLicensesSubtitle =>
-      'عرض الحزم والمكتبات المستخدمة وتراخيصها';
+  String get openSourceLicensesSubtitle => 'الحزم المستخدمة وتراخيصها';
 
   @override
   String get couldNotOpenLink => 'تعذّر فتح الرابط.';
@@ -987,4 +985,63 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get failedToLoadLicenses => 'تعذّر تحميل التراخيص.';
+
+  @override
+  String get updateAvailableTitle => 'يتوفر تحديث جديد';
+
+  @override
+  String get currentVersionLabel => 'الإصدار الحالي';
+
+  @override
+  String get latestVersionLabel => 'أحدث إصدار';
+
+  @override
+  String get releaseNotes => 'ملاحظات الإصدار';
+
+  @override
+  String get noReleaseNotes => 'لم يتم توفير ملاحظات لهذا الإصدار.';
+
+  @override
+  String get dontShowAgain => 'عدم الإظهار مجددًا';
+
+  @override
+  String get download => 'تنزيل';
+
+  @override
+  String get dismiss => 'تجاهل';
+
+  @override
+  String get appUpdates => 'التحديثات';
+
+  @override
+  String get checkForUpdates => 'التحقق من التحديثات';
+
+  @override
+  String get checkingForUpdates => 'جارٍ التحقق من التحديثات...';
+
+  @override
+  String updateAvailableStatus(String version) {
+    return 'الإصدار $version متاح الآن';
+  }
+
+  @override
+  String get alreadyUpToDate => 'أنت تستخدم أحدث إصدار بالفعل';
+
+  @override
+  String get tapToCheckForUpdates => 'تحقق من وجود إصدارات أحدث عبر GitHub';
+
+  @override
+  String get updateCheckFailed =>
+      'تعذّر التحقق من التحديثات. يُرجى المحاولة مجددًا.';
+
+  @override
+  String get updateCheckNetworkFailed =>
+      'حدث خطأ في الشبكة أثناء التحقق من التحديثات.';
+
+  @override
+  String get updateCheckNoReleaseFound =>
+      'لا توجد إصدارات منشورة متاحة حاليًا.';
+
+  @override
+  String get updateCheckInvalidRelease => 'تم استلام بيانات إصدار غير صالحة.';
 }

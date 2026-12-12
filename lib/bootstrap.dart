@@ -16,6 +16,9 @@ import 'package:idiomer/core/config/app_config.dart';
 import 'package:idiomer/core/constants/app_constants.dart';
 import 'package:idiomer/core/services/notifications/notification_service.dart';
 import 'package:idiomer/core/utils/helpers/settings_helper.dart';
+import 'package:idiomer/features/app_update/presentation/cubit/app_update_cubit.dart';
+import 'package:idiomer/features/app_update/presentation/cubit/app_update_state.dart';
+import 'package:idiomer/features/app_update/presentation/widgets/app_update_dialog.dart';
 import 'package:idiomer/features/db_setup/domain/usecases/check_database_ready_usecase.dart';
 import 'package:idiomer/features/reminders/domain/usecases/sync_reminder_notifications_usecase.dart';
 import 'package:idiomer/features/settings/presentation/cubit/settings_cubit.dart';
@@ -101,6 +104,8 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
       );
 
   StreamSubscription<String?>? _notificationTapSub;
+  late final AppUpdateCubit? _appUpdateCubit =
+      sl.isRegistered<AppUpdateCubit>() ? sl<AppUpdateCubit>() : null;
 
   @override
   void initState() {
@@ -115,6 +120,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
 
     if (widget.initialLocation != AppRoutes.dbSetup) {
       unawaited(_syncReminders());
+      _appUpdateCubit?.startPeriodicChecks();
     }
 
     final initialContentId = widget.initialNotificationContentId;
@@ -130,6 +136,9 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       unawaited(_syncReminders());
+      if (widget.initialLocation != AppRoutes.dbSetup) {
+        _appUpdateCubit?.onAppResumed();
+      }
     }
   }
 
@@ -175,6 +184,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _notificationTapSub?.cancel();
+    unawaited(_appUpdateCubit?.close());
     if (widget.router == null) {
       _router.dispose();
     }
@@ -186,13 +196,37 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     return MultiBlocProvider(
       providers: [
         BlocProvider<SettingsCubit>(create: (_) => sl<SettingsCubit>()),
+        if (_appUpdateCubit != null)
+          BlocProvider<AppUpdateCubit>.value(value: _appUpdateCubit),
       ],
-      child: BlocListener<SettingsCubit, SettingsState>(
-        listenWhen: (previous, current) =>
-            previous.showTranslation != current.showTranslation,
-        listener: (_, state) {
-          unawaited(_syncReminders(showTranslation: state.showTranslation));
-        },
+      child: MultiBlocListener(
+        listeners: [
+          BlocListener<SettingsCubit, SettingsState>(
+            listenWhen: (previous, current) =>
+                previous.showTranslation != current.showTranslation,
+            listener: (_, state) {
+              unawaited(_syncReminders(showTranslation: state.showTranslation));
+            },
+          ),
+          if (_appUpdateCubit != null)
+            BlocListener<AppUpdateCubit, AppUpdateState>(
+              listenWhen: (previous, current) =>
+                  previous.autoPromptSignal != current.autoPromptSignal &&
+                  current.checkResult != null,
+              listener: (context, state) {
+                final checkResult = state.checkResult;
+                if (checkResult == null) return;
+                unawaited(
+                  AppUpdateDialog.show(
+                    checkResult: checkResult,
+                    onSuppressChanged: (suppressed) => context
+                        .read<AppUpdateCubit>()
+                        .setAutoDialogSuppressed(suppressed),
+                  ),
+                );
+              },
+            ),
+        ],
         child: BlocBuilder<SettingsCubit, SettingsState>(
           builder: (context, settingsState) {
             return MaterialApp.router(

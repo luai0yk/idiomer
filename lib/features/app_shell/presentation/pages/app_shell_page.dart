@@ -1,19 +1,39 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:idiomer/core/constants/app_icons.dart';
 import 'package:idiomer/core/utils/extensions/context_extension.dart';
 import 'package:idiomer/core/utils/extensions/responsive_values.dart';
+import 'package:idiomer/features/app_update/presentation/cubit/app_update_cubit.dart';
 import 'package:idiomer/shared/widgets/misc/my_bottom_navigation_bar.dart';
 
-class AppShellPage extends StatelessWidget {
+class AppShellPage extends StatefulWidget {
   final StatefulNavigationShell navigationShell;
 
   const AppShellPage({super.key, required this.navigationShell});
 
+  @override
+  State<AppShellPage> createState() => _AppShellPageState();
+}
+
+class _AppShellPageState extends State<AppShellPage> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      try {
+        context.read<AppUpdateCubit>().startPeriodicChecks();
+      } catch (_) {
+        // AppUpdateCubit may be absent in isolated shell widget tests.
+      }
+    });
+  }
+
   void _onItemSelected(int index) {
-    navigationShell.goBranch(
+    widget.navigationShell.goBranch(
       index,
-      initialLocation: index == navigationShell.currentIndex,
+      initialLocation: index == widget.navigationShell.currentIndex,
     );
   }
 
@@ -24,7 +44,7 @@ class AppShellPage extends StatelessWidget {
 
     return Scaffold(
       extendBody: true,
-      body: navigationShell,
+      body: widget.navigationShell,
       bottomNavigationBar: MyBottomNavigationBar(
         border: Border(
           top: BorderSide(
@@ -64,7 +84,7 @@ class AppShellPage extends StatelessWidget {
             selectedIcon: const Icon(AppIcons.favoriteFilled),
           ),
         ],
-        currentIndex: navigationShell.currentIndex,
+        currentIndex: widget.navigationShell.currentIndex,
         onItemSelected: _onItemSelected,
       ),
     );

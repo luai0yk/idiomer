@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -362,7 +363,7 @@ void main() {
 
         await tester.tap(find.text('Reminder Time'));
         await tester.pumpAndSettle();
-        expect(find.text('OK'), findsNothing);
+        expect(find.text('Ok'), findsNothing);
 
         // Toggling switch ON with no filters immediately schedules all content (no forced sheet).
         await tester.tap(find.text('Enable Reminder'));
@@ -426,22 +427,23 @@ void main() {
         expect(find.byType(MyToast), findsNothing);
         expect(find.text('Active'), findsOneWidget);
 
-        // Rapid edits (Daily Twice -> Weekly -> 3 Times) coalesce into one silent sync.
+        // Expand both cards first, then tap rapidly so edits coalesce into one silent sync.
         await tester.ensureVisible(find.text('Times per Day'));
         await tester.tap(find.text('Times per Day'));
         await tester.pumpAndSettle();
+        await tester.ensureVisible(find.text('Repeat'));
+        await tester.tap(find.text('Repeat'));
+        await tester.pumpAndSettle();
+
         await tester.ensureVisible(find.text('Twice'));
         await tester.tap(find.text('Twice'));
-        await tester.pump(const Duration(milliseconds: 100));
+        await tester.pump(const Duration(milliseconds: 50));
         expect(find.text('First Reminder'), findsOneWidget);
         expect(find.text('Second Reminder'), findsOneWidget);
 
-        await tester.ensureVisible(find.text('Repeat'));
-        await tester.tap(find.text('Repeat'));
-        await tester.pump(const Duration(milliseconds: 220));
         await tester.ensureVisible(find.text('Weekly'));
         await tester.tap(find.text('Weekly'));
-        await tester.pump(const Duration(milliseconds: 220));
+        await tester.pump(const Duration(milliseconds: 50));
 
         expect(find.text('Times per Week'), findsOneWidget);
         await tester.ensureVisible(find.text('3 Times'));
@@ -484,10 +486,13 @@ void main() {
         await tester.ensureVisible(find.text('Reminder Time'));
         await tester.tap(find.text('Reminder Time'));
         await tester.pumpAndSettle();
-        expect(find.text('OK'), findsOneWidget);
-        await tester.drag(find.text('9').first, const Offset(0, -60));
+        expect(find.text('Ok'), findsOneWidget);
+        await tester.drag(
+          find.byType(CupertinoPicker).first,
+          const Offset(0, -64),
+        );
         await tester.pumpAndSettle();
-        await tester.tap(find.text('OK'));
+        await tester.tap(find.text('Ok'));
         await tester.pump(const Duration(milliseconds: 400));
         await tester.pumpAndSettle();
         expect(remindersRepo.applyCount, 5);

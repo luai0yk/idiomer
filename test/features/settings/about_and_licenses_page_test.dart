@@ -167,20 +167,9 @@ void main() {
       expect(find.text('Source Code'), findsOneWidget);
       expect(find.text('Contribute on GitHub'), findsOneWidget);
       expect(find.text('Privacy Policy'), findsOneWidget);
-      expect(
-        find.text('Read how your data and privacy are protected'),
-        findsOneWidget,
-      );
+      expect(find.text('Data & privacy protection'), findsOneWidget);
       expect(find.text('Contact & Feedback'), findsOneWidget);
-      expect(
-        find.text('Send feedback, suggestions, or report issues'),
-        findsOneWidget,
-      );
-      expect(find.text('Open-Source Licenses'), findsOneWidget);
-      expect(
-        find.text('View third-party packages and their licenses'),
-        findsOneWidget,
-      );
+      expect(find.text('Send feedback or report issues'), findsOneWidget);
 
       await tester.tap(find.text('Source Code'));
       await tester.pumpAndSettle();
@@ -225,8 +214,14 @@ void main() {
       expect(sentBody, 'Great app!');
 
       // Navigate to Open-Source Licenses page.
-      await tester.ensureVisible(find.text('Open-Source Licenses'));
+      await tester.scrollUntilVisible(
+        find.text('Open-Source Licenses'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.pumpAndSettle();
+      expect(find.text('Open-Source Licenses'), findsOneWidget);
+      expect(find.text('Third-party packages & licenses'), findsOneWidget);
       await tester.tap(find.text('Open-Source Licenses'));
       await tester.pumpAndSettle();
       expect(find.byType(LicensesPage), findsOneWidget);

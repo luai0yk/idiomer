@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:idiomer/core/utils/extensions/responsive_values.dart';
 import 'package:idiomer/shared/widgets/input/my_checkbox.dart';
 import 'package:idiomer/shared/widgets/tiles/my_list_tile.dart';
 
@@ -51,6 +52,7 @@ class MyCheckboxTile extends StatelessWidget {
     return MyListTile(
       title: title,
       subtitle: subtitle,
+      borderRadius: context.brL,
       enabled: enabled,
       leading: controlAffinity == ListTileControlAffinity.leading
           ? control

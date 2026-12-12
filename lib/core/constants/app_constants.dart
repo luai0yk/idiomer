@@ -10,6 +10,12 @@ class AppConstants {
 
   // About & Support
   static const String privacyPolicyUrl = '$appUrl/privacy-policy';
-  static const String sourceCodeUrl = 'https://github.com/luai0yk/idiomer';
+  static const String githubRepoOwner = 'luai0yk';
+  static const String githubRepoName = 'idiomer';
+  static const String sourceCodeUrl =
+      'https://github.com/$githubRepoOwner/$githubRepoName';
+  static const String githubLatestReleaseApiUrl =
+      'https://api.github.com/repos/$githubRepoOwner/$githubRepoName/releases/latest';
+  static const Duration updateCheckInterval = Duration(hours: 6);
   static const String feedbackEmail = 'luai0yk@gmail.com';
 }
