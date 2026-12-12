@@ -527,7 +527,7 @@ class _ContentDetailPageState extends State<ContentDetailPage> {
           },
       onRemoveFromGroup: () async {
         await cubit.removeFromFlashcardGroup(currentGroup.id);
-        ToastHelper.show(msg: l10n.removedFromGroup, status: ToastStatus.info);
+        ToastHelper.show(msg: l10n.removedFromGroup, status: ToastStatus.danger);
       },
     );
   }

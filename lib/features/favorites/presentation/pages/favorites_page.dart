@@ -333,7 +333,7 @@ class _FavoritesPageState extends State<FavoritesPage> {
             bloc.add(const FavoritesClearedRequested());
             ToastHelper.show(
               msg: l10n.allFavoritesCleared,
-              status: ToastStatus.info,
+              status: ToastStatus.danger,
             );
           },
         ),

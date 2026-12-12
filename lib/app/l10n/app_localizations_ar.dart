@@ -151,9 +151,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get dbSetupOneTimeNote => 'إعداد لمرة واحدة للاستخدام دون إنترنت';
 
   @override
-  String get check => 'تحقق';
-
-  @override
   String get extract => 'استخراج';
 
   @override
@@ -753,7 +750,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'يرجى اختيار وقتين مختلفين للتذكير اليومي';
 
   @override
-  String get scheduleSummary => 'ملخص الجدول';
+  String get reminderSummary => 'ملخص التذكير';
 
   @override
   String get saveReminder => 'حفظ التذكير';
@@ -1012,6 +1009,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get appUpdates => 'التحديثات';
+
+  @override
+  String get check => 'تحقق';
 
   @override
   String get checkForUpdates => 'التحقق من التحديثات';

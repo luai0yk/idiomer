@@ -27,6 +27,7 @@ import 'package:idiomer/features/quiz/presentation/widgets/quiz_option_card.dart
 import 'package:idiomer/shared/widgets/buttons/my_button.dart';
 import 'package:idiomer/shared/widgets/buttons/my_icon_button.dart';
 import 'package:idiomer/shared/widgets/cards/my_card.dart';
+import 'package:idiomer/shared/widgets/dialogs/my_dialog.dart';
 import 'package:idiomer/shared/widgets/misc/my_loading_state.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -331,6 +332,53 @@ void main() {
 
       expect(tester.takeException(), isNull);
       expect(find.byType(QuizOptionCard), findsNWidgets(4));
+
+      await cubit.close();
+      await db.close();
+    },
+  );
+
+  testWidgets(
+    'QuizSessionPage leave confirmation uses standard dialog status with warning icon',
+    (tester) async {
+      final db = AppDatabase(NativeDatabase.memory());
+      await seedQuizIdioms(db, total: 10);
+
+      final dataSource = QuizLocalDataSourceImpl(
+        database: db,
+        random: Random(42),
+      );
+      final repository = QuizRepositoryImpl(localDataSource: dataSource);
+      final cubit = QuizSessionCubit(
+        generateQuiz: GenerateQuizUseCase(repository),
+        saveQuizAttempt: SaveQuizAttemptUseCase(repository),
+        random: Random(7),
+      );
+      await cubit.startQuiz();
+
+      await tester.pumpWidget(
+        MaterialApp(
+          navigatorKey: AppNavigator.key,
+          theme: const MaterialTheme().light(),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: BlocProvider.value(
+            value: cubit,
+            child: const QuizSessionPage(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+
+      final dialog = tester.widget<MyDialog>(find.byType(MyDialog));
+      expect(dialog.status, DialogStatus.standard);
+      expect(dialog.statusIcon, AppIcons.warning);
+
+      await tester.tap(find.text('Stay'));
+      await tester.pumpAndSettle();
 
       await cubit.close();
       await db.close();

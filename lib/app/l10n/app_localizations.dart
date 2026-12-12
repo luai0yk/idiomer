@@ -380,12 +380,6 @@ abstract class AppLocalizations {
   /// **'One-time setup for offline access'**
   String get dbSetupOneTimeNote;
 
-  /// No description provided for @check.
-  ///
-  /// In en, this message translates to:
-  /// **'Check'**
-  String get check;
-
   /// No description provided for @extract.
   ///
   /// In en, this message translates to:
@@ -1394,11 +1388,11 @@ abstract class AppLocalizations {
   /// **'Please choose two different times for daily reminders'**
   String get reminderDuplicateTimesError;
 
-  /// No description provided for @scheduleSummary.
+  /// No description provided for @reminderSummary.
   ///
   /// In en, this message translates to:
-  /// **'Schedule Summary'**
-  String get scheduleSummary;
+  /// **'Reminder Summary'**
+  String get reminderSummary;
 
   /// No description provided for @saveReminder.
   ///
@@ -1825,6 +1819,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Updates'**
   String get appUpdates;
+
+  /// No description provided for @check.
+  ///
+  /// In en, this message translates to:
+  /// **'Check'**
+  String get check;
 
   /// No description provided for @checkForUpdates.
   ///

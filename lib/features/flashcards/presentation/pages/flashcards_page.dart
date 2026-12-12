@@ -231,7 +231,7 @@ class FlashcardsPage extends StatelessWidget {
           text: l10n.delete,
           onPressed: () async {
             await cubit.deleteGroup(group.id);
-            ToastHelper.show(msg: l10n.groupDeleted, status: ToastStatus.info);
+            ToastHelper.show(msg: l10n.groupDeleted, status: ToastStatus.danger);
           },
         ),
         secondaryButton: DialogButton(text: l10n.cancel),
@@ -254,7 +254,7 @@ class FlashcardsPage extends StatelessWidget {
             await cubit.clearAllGroups();
             ToastHelper.show(
               msg: l10n.allFlashcardsCleared,
-              status: ToastStatus.info,
+              status: ToastStatus.danger,
             );
           },
         ),

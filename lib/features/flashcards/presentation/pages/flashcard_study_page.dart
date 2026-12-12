@@ -258,7 +258,7 @@ class _FlashcardStudyPageState extends State<FlashcardStudyPage> {
 
     if (!deleted || !mounted) return;
     _stopTts();
-    ToastHelper.show(msg: l10n.groupDeleted, status: ToastStatus.info);
+    ToastHelper.show(msg: l10n.groupDeleted, status: ToastStatus.danger);
     final router = GoRouter.maybeOf(context);
     if (router != null) {
       if (router.canPop()) {

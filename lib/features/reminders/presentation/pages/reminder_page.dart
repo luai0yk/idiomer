@@ -211,7 +211,7 @@ class ReminderPage extends StatelessWidget {
       feedback,
       state.cadence.timesPerPeriod,
     );
-    ToastHelper.show(msg: msg, status: status, position: ToastPosition.top);
+    ToastHelper.show(msg: msg, status: status);
   }
 
   (String, ToastStatus) _resolveFeedbackToast(
@@ -221,7 +221,10 @@ class ReminderPage extends StatelessWidget {
   ) {
     return switch (feedback) {
       ReminderFeedback.saved => (l10n.reminderScheduled, ToastStatus.success),
-      ReminderFeedback.disabled => (l10n.reminderTurnedOff, ToastStatus.info),
+      ReminderFeedback.disabled => (
+        l10n.reminderTurnedOff,
+        ToastStatus.warning,
+      ),
       ReminderFeedback.weekdaysRequired => (
         l10n.reminderWeekdaysRequiredError(requiredWeekdays),
         ToastStatus.warning,

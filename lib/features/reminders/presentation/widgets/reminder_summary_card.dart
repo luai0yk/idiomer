@@ -91,7 +91,7 @@ class ReminderSummaryCard extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        l10n.scheduleSummary,
+                        l10n.reminderSummary,
                         style: textTheme.labelLarge?.copyWith(
                           color: isEnabled
                               ? accentColor

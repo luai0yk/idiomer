@@ -236,7 +236,7 @@ class QuizOverviewPage extends StatelessWidget {
           onPressed: () async {
             try {
               await cubit.deleteAttempt(attempt.id);
-              ToastHelper.show(msg: l10n.quizDeleted, status: ToastStatus.info);
+              ToastHelper.show(msg: l10n.quizDeleted, status: ToastStatus.danger);
             } catch (_) {
               ToastHelper.show(
                 msg: l10n.somethingWentWrong,
@@ -266,7 +266,7 @@ class QuizOverviewPage extends StatelessWidget {
               await cubit.clearAllAttempts();
               ToastHelper.show(
                 msg: l10n.quizHistoryCleared,
-                status: ToastStatus.info,
+                status: ToastStatus.danger,
               );
             } catch (_) {
               ToastHelper.show(

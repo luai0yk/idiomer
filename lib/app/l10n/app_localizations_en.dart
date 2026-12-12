@@ -152,9 +152,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dbSetupOneTimeNote => 'One-time setup for offline access';
 
   @override
-  String get check => 'Check';
-
-  @override
   String get extract => 'Extract';
 
   @override
@@ -737,7 +734,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Please choose two different times for daily reminders';
 
   @override
-  String get scheduleSummary => 'Schedule Summary';
+  String get reminderSummary => 'Reminder Summary';
 
   @override
   String get saveReminder => 'Save Reminder';
@@ -992,6 +989,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get appUpdates => 'Updates';
+
+  @override
+  String get check => 'Check';
 
   @override
   String get checkForUpdates => 'Check for updates';

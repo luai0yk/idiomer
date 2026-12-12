@@ -135,7 +135,8 @@ class QuizSessionPage extends StatelessWidget {
   void _confirmExit(BuildContext context, AppLocalizations l10n) {
     DialogHelper.show(
       child: MyDialog(
-        status: DialogStatus.warning,
+        status: DialogStatus.standard,
+        statusIcon: AppIcons.warning,
         title: l10n.leaveQuizTitle,
         content: l10n.leaveQuizMessage,
         primaryButton: DialogButton(
