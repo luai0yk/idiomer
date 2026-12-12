@@ -272,6 +272,7 @@ class _QuestionSlide extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final isCompact = constraints.maxHeight < context.setSize(460);
+        final needsScroll = constraints.maxHeight < context.setSize(300);
         final effectiveBottomSpacing = isCompact
             ? context.spaceS
             : bottomSpacing;
@@ -291,13 +292,41 @@ class _QuestionSlide extends StatelessWidget {
               )
             : null;
 
+        final tailWidgets = _buildNavAndOptions(
+          context,
+          preNavSpace: preNavSpace,
+          postNavSpace: postNavSpace,
+          optionSpace: optionSpace,
+          optionPadding: optionPadding,
+        );
+
+        final slidePadding = EdgeInsets.fromLTRB(
+          context.spaceM,
+          0,
+          context.spaceM,
+          effectiveBottomSpacing,
+        );
+
+        if (needsScroll) {
+          return SingleChildScrollView(
+            padding: slidePadding,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                QuizQuestionCard(
+                  prompt: l10n.quizQuestionPrompt,
+                  englishMeaning: question.englishMeaning,
+                  padding: questionPadding,
+                ),
+                ...tailWidgets,
+              ],
+            ),
+          );
+        }
+
         return Padding(
-          padding: EdgeInsets.fromLTRB(
-            context.spaceM,
-            0,
-            context.spaceM,
-            effectiveBottomSpacing,
-          ),
+          padding: slidePadding,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -327,35 +356,47 @@ class _QuestionSlide extends StatelessWidget {
                   },
                 ),
               ),
-              context.verticalSpace(preNavSpace),
-              _QuestionNavRow(
-                questionNumber: questionNumber,
-                totalQuestions: totalQuestions,
-                canGoPrevious: canGoPrevious,
-                canGoNext: canGoNext,
-                isSubmitting: isSubmitting,
-                l10n: l10n,
-                colorScheme: colorScheme,
-                textTheme: textTheme,
-                onPrevious: onPrevious,
-                onNext: onNext,
-              ),
-              context.verticalSpace(postNavSpace),
-              for (int i = 0; i < question.options.length; i++) ...[
-                if (i > 0) context.verticalSpace(optionSpace),
-                QuizOptionCard(
-                  text: question.options[i].englishText,
-                  isSelected: selectedOptionId == question.options[i].contentId,
-                  textDirection: TextDirection.ltr,
-                  padding: optionPadding,
-                  onTap: () => onSelectOption(question.options[i].contentId),
-                ),
-              ],
+              ...tailWidgets,
             ],
           ),
         );
       },
     );
+  }
+
+  List<Widget> _buildNavAndOptions(
+    BuildContext context, {
+    required double preNavSpace,
+    required double postNavSpace,
+    required double optionSpace,
+    required EdgeInsets? optionPadding,
+  }) {
+    return [
+      context.verticalSpace(preNavSpace),
+      _QuestionNavRow(
+        questionNumber: questionNumber,
+        totalQuestions: totalQuestions,
+        canGoPrevious: canGoPrevious,
+        canGoNext: canGoNext,
+        isSubmitting: isSubmitting,
+        l10n: l10n,
+        colorScheme: colorScheme,
+        textTheme: textTheme,
+        onPrevious: onPrevious,
+        onNext: onNext,
+      ),
+      context.verticalSpace(postNavSpace),
+      for (int i = 0; i < question.options.length; i++) ...[
+        if (i > 0) context.verticalSpace(optionSpace),
+        QuizOptionCard(
+          text: question.options[i].englishText,
+          isSelected: selectedOptionId == question.options[i].contentId,
+          textDirection: TextDirection.ltr,
+          padding: optionPadding,
+          onTap: () => onSelectOption(question.options[i].contentId),
+        ),
+      ],
+    ];
   }
 }
 

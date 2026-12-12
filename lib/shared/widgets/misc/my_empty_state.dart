@@ -15,6 +15,11 @@ class MyEmptyState extends StatelessWidget {
   final VoidCallback? onAction;
   final MyEmptyStateSize size;
 
+  /// Keeps the icon, title, and subtitle at a consistent vertical center
+  /// regardless of whether an action button is shown. Defaults to `true` for
+  /// [MyEmptyStateSize.normal] and `false` for [MyEmptyStateSize.small].
+  final bool? balanceActionSpace;
+
   const MyEmptyState({
     super.key,
     required this.icon,
@@ -23,6 +28,7 @@ class MyEmptyState extends StatelessWidget {
     this.actionText,
     this.onAction,
     this.size = MyEmptyStateSize.normal,
+    this.balanceActionSpace,
   });
 
   @override
@@ -31,6 +37,9 @@ class MyEmptyState extends StatelessWidget {
     final colorScheme = context.colorScheme;
     final primary = colorScheme.primary;
     final isSmall = size == MyEmptyStateSize.small;
+    final hasAction = actionText != null && onAction != null;
+    final shouldBalanceAction = balanceActionSpace ?? !isSmall;
+    final halfActionBase = (isSmall ? 43.0 : 52.0) * 0.5;
 
     final badgeSize = context.setSize(isSmall ? 64 : 82);
     final iconSize = context.setSize(isSmall ? 30 : 38);
@@ -44,6 +53,8 @@ class MyEmptyState extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          if (shouldBalanceAction && hasAction)
+            context.verticalSpace(halfActionBase),
           Container(
             width: badgeSize,
             height: badgeSize,
@@ -87,7 +98,7 @@ class MyEmptyState extends StatelessWidget {
                   ?.copyWith(height: 1.45, color: colorScheme.onSurfaceVariant),
             ),
           ),
-          if (actionText != null && onAction != null) ...[
+          if (hasAction) ...[
             context.verticalSpace(isSmall ? 3 : 6),
             MyButton.text(
               text: actionText!,
@@ -98,7 +109,8 @@ class MyEmptyState extends StatelessWidget {
               borderRadius: context.brL,
               onPressed: onAction,
             ),
-          ],
+          ] else if (shouldBalanceAction)
+            context.verticalSpace(halfActionBase),
         ],
       ),
     );

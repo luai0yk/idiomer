@@ -143,6 +143,24 @@ class ScrollUnderHeaderColumn extends StatefulWidget {
     this.floatingBarHeight,
   });
 
+  /// Centers [child] inside the remaining viewport height of a [CustomScrollView]
+  /// while respecting bottom system/navigation insets and allowing scroll on
+  /// short (e.g. landscape) viewports without overflow.
+  static Widget centeredSliver(BuildContext context, {required Widget child}) {
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
+    return SliverLayoutBuilder(
+      builder: (context, constraints) => SliverToBoxAdapter(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: constraints.remainingPaintExtent),
+          child: Padding(
+            padding: EdgeInsets.only(bottom: bottomInset),
+            child: Center(child: child),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   State<ScrollUnderHeaderColumn> createState() =>
       _ScrollUnderHeaderColumnState();

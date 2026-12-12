@@ -292,4 +292,48 @@ void main() {
       await db.close();
     },
   );
+
+  testWidgets(
+    'QuizSessionPage renders without RenderFlex overflow in compact landscape viewport',
+    (tester) async {
+      tester.view.physicalSize = const Size(850, 360);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      final db = AppDatabase(NativeDatabase.memory());
+      await seedQuizIdioms(db, total: 10);
+
+      final dataSource = QuizLocalDataSourceImpl(
+        database: db,
+        random: Random(42),
+      );
+      final repository = QuizRepositoryImpl(localDataSource: dataSource);
+      final cubit = QuizSessionCubit(
+        generateQuiz: GenerateQuizUseCase(repository),
+        saveQuizAttempt: SaveQuizAttemptUseCase(repository),
+        random: Random(7),
+      );
+      await cubit.startQuiz();
+
+      await tester.pumpWidget(
+        MaterialApp(
+          navigatorKey: AppNavigator.key,
+          theme: const MaterialTheme().light(),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: BlocProvider.value(
+            value: cubit,
+            child: const QuizSessionPage(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.byType(QuizOptionCard), findsNWidgets(4));
+
+      await cubit.close();
+      await db.close();
+    },
+  );
 }

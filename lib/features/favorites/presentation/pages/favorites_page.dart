@@ -235,58 +235,52 @@ class _FavoritesPageState extends State<FavoritesPage> {
   ) {
     if (state.status == ContentStatus.initial ||
         state.status == ContentStatus.loading) {
-      return SliverFillRemaining(
-        hasScrollBody: false,
-        child: Center(child: MyLoadingState(label: l10n.loadingFavorites)),
+      return ScrollUnderHeaderColumn.centeredSliver(
+        context,
+        child: MyLoadingState(label: l10n.loadingFavorites),
       );
     }
 
     if (state.status == ContentStatus.error) {
-      return SliverFillRemaining(
-        hasScrollBody: false,
-        child: Center(
-          child: MyEmptyState(
-            icon: AppIcons.error,
-            title: l10n.somethingWentWrong,
-            subtitle: l10n.loadErrorSubtitle,
-            actionText: l10n.retry,
-            onAction: () {
-              context.read<FavoritesBloc>().add(const ContentRetryRequested());
-            },
-          ),
+      return ScrollUnderHeaderColumn.centeredSliver(
+        context,
+        child: MyEmptyState(
+          icon: AppIcons.error,
+          title: l10n.somethingWentWrong,
+          subtitle: l10n.loadErrorSubtitle,
+          actionText: l10n.retry,
+          onAction: () {
+            context.read<FavoritesBloc>().add(const ContentRetryRequested());
+          },
         ),
       );
     }
 
     if (state.contents.isEmpty) {
       if (state.hasActiveFilters) {
-        return SliverFillRemaining(
-          hasScrollBody: false,
-          child: Center(
-            child: MyEmptyState(
-              icon: AppIcons.searchOff,
-              title: l10n.noResultsFound,
-              subtitle: l10n.tryAdjustingSearch,
-              actionText: l10n.clear,
-              onAction: () {
-                _searchController.clear();
-                context.read<FavoritesBloc>().add(
-                  const ContentFiltersCleared(),
-                );
-              },
-            ),
+        return ScrollUnderHeaderColumn.centeredSliver(
+          context,
+          child: MyEmptyState(
+            icon: AppIcons.searchOff,
+            title: l10n.noResultsFound,
+            subtitle: l10n.tryAdjustingSearch,
+            actionText: l10n.clear,
+            onAction: () {
+              _searchController.clear();
+              context.read<FavoritesBloc>().add(
+                const ContentFiltersCleared(),
+              );
+            },
           ),
         );
       }
 
-      return SliverFillRemaining(
-        hasScrollBody: false,
-        child: Center(
-          child: MyEmptyState(
-            icon: AppIcons.favorite,
-            title: l10n.noFavoritesYet,
-            subtitle: l10n.noFavoritesSubtitle,
-          ),
+      return ScrollUnderHeaderColumn.centeredSliver(
+        context,
+        child: MyEmptyState(
+          icon: AppIcons.favorite,
+          title: l10n.noFavoritesYet,
+          subtitle: l10n.noFavoritesSubtitle,
         ),
       );
     }

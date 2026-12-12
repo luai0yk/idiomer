@@ -81,14 +81,16 @@ class FlashcardsPage extends StatelessWidget {
           builder: (context, state) {
             if (state.status == FlashcardsStatus.initial ||
                 state.status == FlashcardsStatus.loading) {
-              return Center(
-                child: MyLoadingState(label: l10n.loadingFlashcards),
+              return _buildCenteredState(
+                context,
+                MyLoadingState(label: l10n.loadingFlashcards),
               );
             }
 
             if (state.status == FlashcardsStatus.error) {
-              return Center(
-                child: MyEmptyState(
+              return _buildCenteredState(
+                context,
+                MyEmptyState(
                   icon: AppIcons.error,
                   title: l10n.somethingWentWrong,
                   subtitle: l10n.loadErrorSubtitle,
@@ -99,16 +101,14 @@ class FlashcardsPage extends StatelessWidget {
             }
 
             if (state.groups.isEmpty) {
-              return Center(
-                child: Padding(
-                  padding: context.insetsAllM,
-                  child: MyEmptyState(
-                    icon: AppIcons.flashcards,
-                    title: l10n.noFlashcardsYet,
-                    subtitle: l10n.noFlashcardsSubtitle,
-                    actionText: l10n.createGroup,
-                    onAction: () => _showCreateDialog(context, l10n),
-                  ),
+              return _buildCenteredState(
+                context,
+                MyEmptyState(
+                  icon: AppIcons.flashcards,
+                  title: l10n.noFlashcardsYet,
+                  subtitle: l10n.noFlashcardsSubtitle,
+                  actionText: l10n.createGroup,
+                  onAction: () => _showCreateDialog(context, l10n),
                 ),
               );
             }
@@ -154,6 +154,22 @@ class FlashcardsPage extends StatelessWidget {
               },
             );
           },
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCenteredState(BuildContext context, Widget child) {
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
+
+    return LayoutBuilder(
+      builder: (context, constraints) => SingleChildScrollView(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: constraints.maxHeight),
+          child: Padding(
+            padding: EdgeInsets.only(bottom: bottomInset),
+            child: Center(child: child),
+          ),
         ),
       ),
     );
