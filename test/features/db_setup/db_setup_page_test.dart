@@ -117,12 +117,16 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(MyEmptyState), findsOneWidget);
+      expect(find.byType(DbSetupHeroCard), findsNothing);
+      expect(find.byType(DbSetupProgressSection), findsNothing);
+      expect(
+        find.text(
+          'Preparing your English–Arabic idioms, expressions, slang, proverbs & sayings',
+        ),
+        findsNothing,
+      );
       expect(find.text('Extraction Failed'), findsOneWidget);
       expect(find.text('Try Again'), findsOneWidget);
-
-      final heroTopDuringError = tester
-          .getTopLeft(find.byType(DbSetupHeroCard))
-          .dy;
 
       await tester.ensureVisible(find.text('Try Again'));
       await tester.pumpAndSettle();
@@ -135,11 +139,9 @@ void main() {
       await tester.pump(const Duration(milliseconds: 250));
 
       expect(attempts, 2);
+      expect(find.byType(DbSetupHeroCard), findsOneWidget);
       expect(find.byType(DbSetupProgressSection), findsOneWidget);
-      expect(
-        tester.getTopLeft(find.byType(DbSetupHeroCard)).dy,
-        heroTopDuringError,
-      );
+      expect(find.byType(MyEmptyState), findsNothing);
 
       await secondAttemptController.close();
     },

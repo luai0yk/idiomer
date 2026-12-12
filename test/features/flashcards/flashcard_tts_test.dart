@@ -10,6 +10,7 @@ import 'package:idiomer/core/constants/app_icons.dart';
 import 'package:idiomer/core/database/app_database.dart';
 import 'package:idiomer/core/services/tts/tts_service.dart';
 import 'package:idiomer/core/utils/helpers/ui/app_navigator.dart';
+import 'package:idiomer/features/content/data/datasources/content_local_datasource.dart';
 import 'package:idiomer/features/flashcards/data/datasources/flashcards_local_datasource.dart';
 import 'package:idiomer/features/flashcards/data/repositories/flashcards_repository_impl.dart';
 import 'package:idiomer/features/flashcards/domain/usecases/get_group_study_cards_usecase.dart';
@@ -17,7 +18,6 @@ import 'package:idiomer/features/flashcards/domain/usecases/watch_flashcard_grou
 import 'package:idiomer/features/flashcards/presentation/pages/flashcard_study_page.dart';
 import 'package:idiomer/features/flashcards/presentation/widgets/flashcard_back_card.dart';
 import 'package:idiomer/features/flashcards/presentation/widgets/flashcard_front_card.dart';
-import 'package:idiomer/features/content/data/datasources/content_local_datasource.dart';
 import 'package:idiomer/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -67,6 +67,7 @@ void main() {
 
       final settingsCubit = sl<SettingsCubit>();
       addTearDown(settingsCubit.close);
+      await settingsCubit.changeFlashcardAutoplay(false);
       await settingsCubit.changeTtsAccent(TtsAccent.uk);
       await settingsCubit.changeTtsSpeechRate(0.6);
 

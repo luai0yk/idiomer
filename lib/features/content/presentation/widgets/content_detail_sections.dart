@@ -232,6 +232,7 @@ class _EnglishActionRow extends StatelessWidget {
                 iconSize: context.iconS,
                 buttonSize: context.setSize(24),
                 tooltip: l10n.copy,
+                autoLoading: false,
                 onPressed: onCopy,
               ),
             ],

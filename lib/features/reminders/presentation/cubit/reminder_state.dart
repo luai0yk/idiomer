@@ -9,13 +9,14 @@ enum ReminderStatus { loading, ready, saving }
 enum ReminderFeedback {
   saved,
   disabled,
-  filtersRequired,
   weekdaysRequired,
   duplicateTimes,
   permissionDenied,
   noMatchingItems,
   saveError,
 }
+
+enum ReminderValidationIssue { incompleteWeekdays, duplicateTimes }
 
 const Object _sentinel = Object();
 
@@ -29,8 +30,9 @@ class ReminderState extends Equatable {
   final ReminderCadence cadence;
   final List<ReminderTime> times;
   final List<int> weekdays;
-  final bool filtersError;
+  final bool isSyncPending;
   final ReminderFeedback? feedback;
+  final bool notifyFeedback;
   final int feedbackId;
 
   const ReminderState({
@@ -43,15 +45,25 @@ class ReminderState extends Equatable {
     this.cadence = ReminderCadence.dailyOnce,
     this.times = const [ReminderTime(hour: 9, minute: 0)],
     this.weekdays = const [],
-    this.filtersError = false,
+    this.isSyncPending = false,
     this.feedback,
+    this.notifyFeedback = true,
     this.feedbackId = 0,
   });
 
-  bool get hasFilters =>
-      (categoryId != null && categoryId! >= 1) ||
-      type != null ||
-      region != null;
+  bool get isSyncing => isSyncPending || status == ReminderStatus.saving;
+
+  ReminderValidationIssue? get validationIssue {
+    if (!isEnabled) return null;
+    final settings = toSettings();
+    if (!settings.hasValidWeekdays) {
+      return ReminderValidationIssue.incompleteWeekdays;
+    }
+    if (!settings.hasValidTimes) {
+      return ReminderValidationIssue.duplicateTimes;
+    }
+    return null;
+  }
 
   ReminderSettings toSettings() {
     final category = selectedCategory;
@@ -87,8 +99,9 @@ class ReminderState extends Equatable {
     ReminderCadence? cadence,
     List<ReminderTime>? times,
     List<int>? weekdays,
-    bool? filtersError,
+    bool? isSyncPending,
     Object? feedback = _sentinel,
+    bool? notifyFeedback,
     int? feedbackId,
   }) {
     return ReminderState(
@@ -105,10 +118,11 @@ class ReminderState extends Equatable {
       cadence: cadence ?? this.cadence,
       times: times ?? this.times,
       weekdays: weekdays ?? this.weekdays,
-      filtersError: filtersError ?? this.filtersError,
+      isSyncPending: isSyncPending ?? this.isSyncPending,
       feedback: identical(feedback, _sentinel)
           ? this.feedback
           : feedback as ReminderFeedback?,
+      notifyFeedback: notifyFeedback ?? this.notifyFeedback,
       feedbackId: feedbackId ?? this.feedbackId,
     );
   }
@@ -124,8 +138,9 @@ class ReminderState extends Equatable {
     cadence,
     times,
     weekdays,
-    filtersError,
+    isSyncPending,
     feedback,
+    notifyFeedback,
     feedbackId,
   ];
 }

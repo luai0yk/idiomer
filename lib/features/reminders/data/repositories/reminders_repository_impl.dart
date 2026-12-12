@@ -58,12 +58,6 @@ class RemindersRepositoryImpl implements RemindersRepository {
       return ReminderScheduleOutcome.disabled;
     }
 
-    if (!settings.hasFilters) {
-      throw ArgumentError(
-        'At least one filter (type, region, or categoryId) must be chosen before enabling reminders.',
-      );
-    }
-
     final granted = await _notificationService.requestPermissions();
     if (!granted) {
       return ReminderScheduleOutcome.permissionDenied;
@@ -100,7 +94,6 @@ class RemindersRepositoryImpl implements RemindersRepository {
   }) async {
     final settings = _localDataSource.getReminderSettings();
     if (!settings.isEnabled ||
-        !settings.hasFilters ||
         !settings.hasValidTimes ||
         !settings.hasValidWeekdays) {
       await cancelAllReminders();

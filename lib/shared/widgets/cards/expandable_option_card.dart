@@ -27,6 +27,7 @@ class ExpandableOptionCard<T> extends StatelessWidget {
   final T selectedValue;
   final List<OptionCardItem<T>> options;
   final ValueChanged<T> onSelect;
+  final bool enabled;
 
   const ExpandableOptionCard({
     super.key,
@@ -37,6 +38,7 @@ class ExpandableOptionCard<T> extends StatelessWidget {
     required this.selectedValue,
     required this.options,
     required this.onSelect,
+    this.enabled = true,
   });
 
   @override
@@ -45,6 +47,7 @@ class ExpandableOptionCard<T> extends StatelessWidget {
     final textTheme = context.textTheme;
 
     return MyExpansionTile(
+      enabled: enabled,
       title: title,
       subtitle: selectedLabel,
       subtitleStyle: textTheme.bodySmall?.copyWith(

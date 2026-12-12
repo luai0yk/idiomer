@@ -126,15 +126,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noEntriesYet => 'No Entries Yet';
 
   @override
-  String get noEntriesSubtitle =>
-      'Idioms, expressions, slang, proverbs, and sayings will appear here.';
+  String get noEntriesSubtitle => 'Idioms and phrases will appear here.';
 
   @override
   String get noFavoritesYet => 'No Favorites Yet';
 
   @override
-  String get noFavoritesSubtitle =>
-      'Save idioms, expressions, and more to find them quickly here.';
+  String get noFavoritesSubtitle => 'Save items to find them quickly.';
 
   @override
   String get noFlashcardsYet => 'No Flashcards Yet';
@@ -179,21 +177,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dbExtractionFailedSubtitle =>
-      'Could not extract the bundled database archive. Please retry.';
+      'Could not extract the database. Please retry.';
 
   @override
   String get databaseVerificationFailed => 'Database Verification Failed';
 
   @override
   String get dbVerificationFailedSubtitle =>
-      'The local database appears incomplete or corrupted. Please retry.';
+      'Database is incomplete or corrupted. Please retry.';
 
   @override
   String get setupFailed => 'Setup Failed';
 
   @override
   String get dbSetupFailedSubtitle =>
-      'An unexpected error occurred while preparing the database.';
+      'Couldn\'t prepare the database. Please retry.';
 
   @override
   String get all => 'All';
@@ -202,8 +200,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get somethingWentWrong => 'Something Went Wrong';
 
   @override
-  String get loadErrorSubtitle =>
-      'Unable to load content right now. Please try again.';
+  String get loadErrorSubtitle => 'Couldn\'t load content. Please try again.';
 
   @override
   String get details => 'Details';
@@ -239,8 +236,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get entryNotFound => 'Entry Not Found';
 
   @override
-  String get entryNotFoundSubtitle =>
-      'This entry could not be loaded from the database.';
+  String get entryNotFoundSubtitle => 'This entry could not be loaded.';
 
   @override
   String get clearAllFavoritesTitle => 'Clear All Favorites?';
@@ -253,9 +249,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get allFavoritesCleared => 'All favorites cleared';
 
   @override
-  String get whatsapp => 'WhatsApp';
-
-  @override
   String get saveImage => 'Save Image';
 
   @override
@@ -265,16 +258,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shareText => 'Share Text';
 
   @override
-  String get other => 'Other';
+  String get hideContentTranslation => 'Hide content translation';
+
+  @override
+  String get hideDetailsTranslation => 'Hide meaning & example translation';
 
   @override
   String get couldNotSaveImage => 'Could not save image';
 
   @override
   String get failedToShare => 'Failed to share';
-
-  @override
-  String get whatsappUnavailable => 'WhatsApp is not available on this device';
 
   @override
   String get home => 'Home';
@@ -412,15 +405,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stay => 'Stay';
 
   @override
-  String get notEnoughItemsForQuiz =>
-      'Not enough items available to start a quiz.';
+  String get notEnoughItemsForQuiz => 'Not enough items to start a quiz.';
 
   @override
   String get noQuizzesYet => 'No Quizzes Completed Yet';
 
   @override
-  String get noQuizzesSubtitle =>
-      'Take your first 8-question quiz to track your progress here.';
+  String get noQuizzesSubtitle => 'Take a quiz to track your progress.';
 
   @override
   String get reviewAnswers => 'Review Answers';
@@ -523,8 +514,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noGroupCardsTitle => 'No Cards in This Group';
 
   @override
-  String get noGroupCardsSubtitle =>
-      'Add cards from the details page or move them from another group.';
+  String get noGroupCardsSubtitle => 'Add or move cards into this group.';
 
   @override
   String get general => 'General';
@@ -548,7 +538,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shuffle => 'Shuffle';
 
   @override
-  String get savedToDownloads => 'Saved to Downloads/Idiomer';
+  String get savedToGalley => 'Saved to Gallery';
 
   @override
   String get quizAttemptNotFound => 'Quiz attempt not found';
@@ -655,7 +645,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not open device TTS settings';
 
   @override
-  String get sharedViaIdiomerApp => 'Shared via Idiomer app';
+  String get sharedVia => 'Shared via';
 
   @override
   String get learningReminder => 'Learning Reminder';
@@ -775,7 +765,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reminderDisabledSummary =>
-      'Turn on reminders and choose your filters to get started';
+      'Turn on reminders to receive scheduled learning items';
+
+  @override
+  String get reminderActive => 'Active';
+
+  @override
+  String get reminderUpdating => 'Updating...';
 
   @override
   String reminderDailySummary(
@@ -967,8 +963,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noLicensesFound => 'No Licenses Found';
 
   @override
-  String get noLicensesFoundSubtitle =>
-      'There are no open-source licenses to display';
+  String get noLicensesFoundSubtitle => 'No open-source licenses to display.';
 
   @override
   String get failedToLoadLicenses => 'Couldn\'t load licenses.';

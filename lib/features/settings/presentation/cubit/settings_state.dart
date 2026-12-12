@@ -28,7 +28,7 @@ class SettingsState extends Equatable {
     this.ttsVoiceName,
     this.ttsVoiceLocale,
     this.ttsSpeechRate = 0.5,
-    this.flashcardAutoplay = false,
+    this.flashcardAutoplay = true,
   });
 
   Locale? get locale =>

@@ -30,7 +30,7 @@ class ReminderSummaryFormatter {
     final l10n = context.l10n;
     final isArabic = SettingsHelper.isArabic;
 
-    if (!settings.isEnabled || !settings.hasFilters) {
+    if (!settings.isEnabled) {
       return l10n.reminderDisabledSummary;
     }
 
@@ -46,7 +46,7 @@ class ReminderSummaryFormatter {
           region: settings.region,
           categoryName: categoryName,
         ) ??
-        '';
+        l10n.all;
 
     if (settings.cadence.isDaily) {
       final countLabel = settings.cadence == ReminderCadence.dailyTwice

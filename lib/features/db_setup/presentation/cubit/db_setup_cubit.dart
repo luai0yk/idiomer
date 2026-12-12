@@ -8,11 +8,15 @@ import 'db_setup_state.dart';
 
 class DbSetupCubit extends Cubit<DbSetupState> {
   final InitializeDatabaseUseCase _initializeDatabase;
+  final Future<void> Function()? _onReady;
   StreamSubscription<DbSetupProgress>? _subscription;
 
-  DbSetupCubit({required InitializeDatabaseUseCase initializeDatabase})
-    : _initializeDatabase = initializeDatabase,
-      super(const DbSetupState());
+  DbSetupCubit({
+    required InitializeDatabaseUseCase initializeDatabase,
+    Future<void> Function()? onReady,
+  }) : _initializeDatabase = initializeDatabase,
+       _onReady = onReady,
+       super(const DbSetupState());
 
   Future<void> startSetup() async {
     await _subscription?.cancel();
@@ -20,7 +24,14 @@ class DbSetupCubit extends Cubit<DbSetupState> {
     emit(const DbSetupState(stage: DbSetupStage.checking));
 
     _subscription = _initializeDatabase().listen(
-      (progress) {
+      (progress) async {
+        if (progress.stage == DbSetupStage.ready && _onReady != null) {
+          try {
+            await _onReady();
+          } catch (_) {
+            // Fall back to lazy loading in the tabs if preload fails.
+          }
+        }
         if (!isClosed) {
           emit(DbSetupState.fromProgress(progress));
         }

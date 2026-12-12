@@ -63,7 +63,7 @@ void main() {
       expect(find.text('Social'), findsOneWidget);
       expect(find.text('Break the ice'), findsOneWidget);
       expect(find.text('يكسر الجمود'), findsOneWidget);
-      expect(find.text('Shared via Idiomer app'), findsOneWidget);
+      expect(find.text('Shared via'), findsOneWidget);
       expect(find.text(AppConstants.appUrl), findsOneWidget);
 
       final englishWidget = tester.widget<Text>(find.text('Break the ice'));
@@ -82,11 +82,16 @@ void main() {
       );
       expect(categoryCard.borderColor, isNull);
 
+      final cardRect = tester.getRect(find.byType(ContentShareCard));
+      final typePillRect = tester.getRect(find.text('Idioms / US-UK-AU'));
       final categoryRect = tester.getRect(find.text('Social'));
       final idiomRect = tester.getRect(find.text('Break the ice'));
-      final footerRect = tester.getRect(find.text('Shared via Idiomer app'));
+      final footerRect = tester.getRect(find.text('Shared via'));
+      final logoRect = tester.getRect(find.byType(MyImage));
+      expect(typePillRect.left, lessThan(cardRect.center.dx));
       expect(categoryRect.bottom, lessThan(idiomRect.top));
       expect(footerRect.top, greaterThan(idiomRect.bottom));
+      expect(logoRect.top, greaterThan(idiomRect.bottom));
 
       TextStyle richBaseStyle(String text) {
         final rootSpan =

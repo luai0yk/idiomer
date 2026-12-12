@@ -10,7 +10,6 @@ import 'package:idiomer/core/utils/extensions/responsive_values.dart';
 import 'package:idiomer/core/utils/formatters/content_share_formatter.dart';
 import 'package:idiomer/core/utils/helpers/misc/content_image_saver.dart';
 import 'package:idiomer/core/utils/helpers/misc/share_helper.dart';
-import 'package:idiomer/core/utils/helpers/misc/url_helper.dart';
 import 'package:idiomer/core/utils/helpers/settings_helper.dart';
 import 'package:idiomer/core/utils/helpers/ui/toast_helper.dart';
 import 'package:idiomer/core/utils/helpers/ui/widget_capture_helper.dart';
@@ -21,13 +20,13 @@ import 'package:idiomer/shared/widgets/misc/my_icon.dart';
 import 'package:idiomer/shared/widgets/misc/my_progress_indicator.dart';
 import 'package:idiomer/shared/widgets/misc/my_toast.dart';
 import 'package:idiomer/shared/widgets/sheets/my_bottom_sheet.dart';
+import 'package:idiomer/shared/widgets/tiles/my_checkbox_tile.dart';
 
 class ContentShareSheet extends StatefulWidget {
   final ContentDetailEntity content;
   final Animation<double>? animation;
   final Future<void> Function(String text)? onShareText;
   final Future<void> Function(File file)? onShareImage;
-  final Future<bool> Function(String text)? onShareWhatsApp;
   final Future<String?> Function(Uint8List bytes, String fileName)? onSaveImage;
 
   const ContentShareSheet({
@@ -36,7 +35,6 @@ class ContentShareSheet extends StatefulWidget {
     this.animation,
     this.onShareText,
     this.onShareImage,
-    this.onShareWhatsApp,
     this.onSaveImage,
   });
 
@@ -45,7 +43,6 @@ class ContentShareSheet extends StatefulWidget {
     required ContentDetailEntity content,
     Future<void> Function(String text)? onShareText,
     Future<void> Function(File file)? onShareImage,
-    Future<bool> Function(String text)? onShareWhatsApp,
     Future<String?> Function(Uint8List bytes, String fileName)? onSaveImage,
   }) {
     return showGeneralDialog<T>(
@@ -60,7 +57,6 @@ class ContentShareSheet extends StatefulWidget {
           animation: animation,
           onShareText: onShareText,
           onShareImage: onShareImage,
-          onShareWhatsApp: onShareWhatsApp,
           onSaveImage: onSaveImage,
         );
       },
@@ -73,41 +69,27 @@ class ContentShareSheet extends StatefulWidget {
 
 class _ContentShareSheetState extends State<ContentShareSheet> {
   final GlobalKey _cardKey = GlobalKey();
+  late bool _hideContentTranslation;
+  late bool _hideDetailsTranslation;
 
-  // Must use readShowTranslation here because _formattedText is evaluated inside
-  // async button callbacks rather than build().
+  @override
+  void initState() {
+    super.initState();
+    final showTranslation = SettingsHelper.readShowTranslation(context);
+    _hideContentTranslation = !showTranslation;
+    _hideDetailsTranslation = true;
+  }
+
   String get _formattedText => ContentShareFormatter.format(
     widget.content,
-    includeTranslation: SettingsHelper.readShowTranslation(context),
+    includeContentTranslation: !_hideContentTranslation,
+    includeDetailsTranslation: !_hideDetailsTranslation,
   );
 
   Rect? _sharePositionOrigin(BuildContext context) {
     final box = context.findRenderObject() as RenderBox?;
     if (box == null || !box.hasSize || box.size.isEmpty) return null;
     return box.localToGlobal(Offset.zero) & box.size;
-  }
-
-  Future<void> _handleWhatsApp(BuildContext context) async {
-    final l10n = context.l10n;
-    try {
-      final text = _formattedText;
-      final launched = widget.onShareWhatsApp != null
-          ? await widget.onShareWhatsApp!(text)
-          : await UrlHelper.shareToWhatsApp(text);
-      if (!launched && context.mounted) {
-        ToastHelper.show(
-          msg: l10n.whatsappUnavailable,
-          status: ToastStatus.warning,
-        );
-      }
-    } catch (_) {
-      if (context.mounted) {
-        ToastHelper.show(
-          msg: l10n.whatsappUnavailable,
-          status: ToastStatus.warning,
-        );
-      }
-    }
   }
 
   Future<void> _handleCopy(BuildContext context) async {
@@ -154,10 +136,7 @@ class _ContentShareSheetState extends State<ContentShareSheet> {
             );
 
       if (savedPath != null && context.mounted) {
-        ToastHelper.show(
-          msg: l10n.savedToDownloads,
-          status: ToastStatus.success,
-        );
+        ToastHelper.show(msg: l10n.savedToGalley, status: ToastStatus.success);
       }
     } catch (_) {
       if (context.mounted) {
@@ -195,10 +174,7 @@ class _ContentShareSheetState extends State<ContentShareSheet> {
     }
   }
 
-  Future<void> _handleShareText(
-    BuildContext context, {
-    bool withSubject = false,
-  }) async {
+  Future<void> _handleShareText(BuildContext context) async {
     final l10n = context.l10n;
     final shareOrigin = _sharePositionOrigin(context);
     try {
@@ -206,11 +182,7 @@ class _ContentShareSheetState extends State<ContentShareSheet> {
       if (widget.onShareText != null) {
         await widget.onShareText!(text);
       } else {
-        await ShareHelper.shareText(
-          text,
-          subject: withSubject ? widget.content.englishText : null,
-          sharePositionOrigin: shareOrigin,
-        );
+        await ShareHelper.shareText(text, sharePositionOrigin: shareOrigin);
       }
     } catch (_) {
       if (context.mounted) {
@@ -261,6 +233,8 @@ class _ContentShareSheetState extends State<ContentShareSheet> {
                         content: widget.content,
                         boundaryKey: _cardKey,
                         animation: anim,
+                        showContentTranslation: !_hideContentTranslation,
+                        showDetailsTranslation: !_hideDetailsTranslation,
                       ),
                     ),
                   ),
@@ -279,50 +253,82 @@ class _ContentShareSheetState extends State<ContentShareSheet> {
                       context.spaceM,
                       context.spaceL,
                     ),
-                    child: GridView.count(
-                      crossAxisCount: 4,
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      mainAxisSpacing: context.spaceS,
-                      crossAxisSpacing: context.spaceS,
-                      mainAxisExtent: context.setSize(90),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        _ShareGridButton(
-                          icon: AppIcons.importBackup,
-                          label: l10n.saveImage,
-                          accentColor: extendedColors.info.color,
-                          onTap: () => _handleSaveImage(context),
+                        GridView.count(
+                          crossAxisCount: 4,
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          mainAxisSpacing: context.spaceS,
+                          crossAxisSpacing: context.spaceS,
+                          mainAxisExtent: context.setSize(90),
+                          children: [
+                            _ShareGridButton(
+                              icon: AppIcons.importBackup,
+                              label: l10n.saveImage,
+                              accentColor: extendedColors.info.color,
+                              onTap: () => _handleSaveImage(context),
+                            ),
+                            _ShareGridButton(
+                              icon: AppIcons.copy,
+                              label: l10n.copy,
+                              accentColor: colorScheme.primary,
+                              onTap: () => _handleCopy(context),
+                            ),
+                            _ShareGridButton(
+                              icon: AppIcons.gallery,
+                              label: l10n.shareImage,
+                              accentColor: colorScheme.tertiary,
+                              onTap: () => _handleShareImage(context),
+                            ),
+                            _ShareGridButton(
+                              icon: AppIcons.text,
+                              label: l10n.shareText,
+                              accentColor: colorScheme.secondary,
+                              onTap: () => _handleShareText(context),
+                            ),
+                          ],
                         ),
-                        _ShareGridButton(
-                          icon: AppIcons.copy,
-                          label: l10n.copy,
-                          accentColor: colorScheme.primary,
-                          onTap: () => _handleCopy(context),
-                        ),
-                        _ShareGridButton(
-                          icon: AppIcons.gallery,
-                          label: l10n.shareImage,
-                          accentColor: colorScheme.tertiary,
-                          onTap: () => _handleShareImage(context),
-                        ),
-                        _ShareGridButton(
-                          icon: AppIcons.text,
-                          label: l10n.shareText,
-                          accentColor: colorScheme.secondary,
-                          onTap: () => _handleShareText(context),
-                        ),
-                        _ShareGridButton(
-                          icon: AppIcons.whatsapp,
-                          label: l10n.whatsapp,
-                          accentColor: extendedColors.success.color,
-                          onTap: () => _handleWhatsApp(context),
-                        ),
-                        _ShareGridButton(
-                          icon: AppIcons.more,
-                          label: l10n.other,
-                          accentColor: colorScheme.onSurfaceVariant,
-                          onTap: () =>
-                              _handleShareText(context, withSubject: true),
+                        context.verticalSpace(12),
+                        MyCard.filled(
+                          borderRadius: context.brXl,
+                          padding: EdgeInsets.zero,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              MyCheckboxTile(
+                                title: l10n.hideContentTranslation,
+                                value: _hideContentTranslation,
+                                size: context.setSize(20),
+                                controlAffinity:
+                                    ListTileControlAffinity.leading,
+                                onChanged: (value) => setState(
+                                  () => _hideContentTranslation = value,
+                                ),
+                              ),
+                              Divider(
+                                height: 1,
+                                thickness: 0.5,
+                                indent: context.spaceM,
+                                endIndent: context.spaceM,
+                                color: colorScheme.outlineVariant.withValues(
+                                  alpha: 0.35,
+                                ),
+                              ),
+                              MyCheckboxTile(
+                                title: l10n.hideDetailsTranslation,
+                                value: _hideDetailsTranslation,
+                                size: context.setSize(20),
+                                controlAffinity:
+                                    ListTileControlAffinity.leading,
+                                onChanged: (value) => setState(
+                                  () => _hideDetailsTranslation = value,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ],
                     ),

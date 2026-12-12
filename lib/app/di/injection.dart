@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:get_it/get_it.dart';
 import 'package:idiomer/core/database/app_database.dart';
 import 'package:idiomer/core/database/database_paths.dart';
@@ -39,7 +40,9 @@ import 'package:idiomer/features/flashcards/domain/usecases/watch_flashcard_grou
 import 'package:idiomer/features/flashcards/domain/usecases/watch_group_contents_usecase.dart';
 import 'package:idiomer/features/flashcards/domain/usecases/watch_groups_for_content_usecase.dart';
 import 'package:idiomer/features/flashcards/presentation/cubit/flashcards_cubit.dart';
+import 'package:idiomer/features/flashcards/presentation/cubit/flashcards_state.dart';
 import 'package:idiomer/features/home/presentation/cubit/home_cubit.dart';
+import 'package:idiomer/features/home/presentation/cubit/home_state.dart';
 import 'package:idiomer/features/quiz/data/datasources/quiz_local_datasource.dart';
 import 'package:idiomer/features/quiz/data/repositories/quiz_repository_impl.dart';
 import 'package:idiomer/features/quiz/domain/repositories/quiz_repository.dart';
@@ -209,7 +212,7 @@ void _initDbSetup({DbSetupRepository? dbSetupRepository}) {
       () => InitializeDatabaseUseCase(sl()),
     )
     ..registerFactory<DbSetupCubit>(
-      () => DbSetupCubit(initializeDatabase: sl()),
+      () => DbSetupCubit(initializeDatabase: sl(), onReady: preloadMainTabData),
     );
 }
 
@@ -239,20 +242,22 @@ void _initContent() {
     ..registerLazySingleton<ClearAllFavoritesUseCase>(
       () => ClearAllFavoritesUseCase(sl()),
     )
-    ..registerFactory<ContentBloc>(
+    ..registerLazySingleton<ContentBloc>(
       () => ContentBloc(
         watchContents: sl(),
         watchCategories: sl(),
         toggleFavorite: sl(),
       ),
+      dispose: (bloc) => bloc.close(),
     )
-    ..registerFactory<FavoritesBloc>(
+    ..registerLazySingleton<FavoritesBloc>(
       () => FavoritesBloc(
         watchContents: sl(),
         watchCategories: sl(),
         toggleFavorite: sl(),
         clearAllFavorites: sl(),
       ),
+      dispose: (bloc) => bloc.close(),
     )
     ..registerFactory<ContentDetailCubit>(
       () => ContentDetailCubit(
@@ -319,7 +324,7 @@ void _initFlashcards() {
     ..registerLazySingleton<RemoveContentFromGroupUseCase>(
       () => RemoveContentFromGroupUseCase(sl()),
     )
-    ..registerFactory<FlashcardsCubit>(
+    ..registerLazySingleton<FlashcardsCubit>(
       () => FlashcardsCubit(
         watchGroups: sl(),
         createGroup: sl(),
@@ -328,6 +333,7 @@ void _initFlashcards() {
         clearAllGroups: sl(),
         watchCategories: sl(),
       ),
+      dispose: (cubit) => cubit.close(),
     );
 }
 
@@ -408,7 +414,7 @@ void _initReminders() {
 }
 
 void _initHome() {
-  sl.registerFactory<HomeCubit>(
+  sl.registerLazySingleton<HomeCubit>(
     () => HomeCubit(
       watchDailyContent: sl(),
       watchQuizStats: sl(),
@@ -416,5 +422,37 @@ void _initHome() {
       watchCategories: sl(),
       toggleFavorite: sl(),
     ),
+    dispose: (cubit) => cubit.close(),
   );
+}
+
+/// Preloads data for Home, Explore, Flashcards, and Favorites so the initial
+/// UI after splash or database setup renders immediately without loading spinners.
+Future<void> preloadMainTabData() async {
+  Future<void> safeRun(Future<void> Function() task) async {
+    try {
+      await task();
+    } catch (error, stackTrace) {
+      if (kDebugMode) {
+        debugPrint('Preload task failed: $error\n$stackTrace');
+      }
+    }
+  }
+
+  await Future.wait([
+    safeRun(() async {
+      final cubit = sl<HomeCubit>();
+      if (cubit.state.status == HomeStatus.initial) {
+        await cubit.watchHome();
+      }
+    }),
+    safeRun(() => sl<ContentBloc>().ensureLoaded()),
+    safeRun(() async {
+      final cubit = sl<FlashcardsCubit>();
+      if (cubit.state.status == FlashcardsStatus.initial) {
+        await cubit.watchAll();
+      }
+    }),
+    safeRun(() => sl<FavoritesBloc>().ensureLoaded()),
+  ]).timeout(const Duration(seconds: 10), onTimeout: () => const []);
 }

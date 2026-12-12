@@ -53,7 +53,9 @@ void main() {
     final events = await repository.initializeDatabase().toList();
 
     expect(events, const [DbSetupProgress.checking(), DbSetupProgress.ready()]);
-    verifyNever(() => local.extractArchive(onProgress: any(named: 'onProgress')));
+    verifyNever(
+      () => local.extractArchive(onProgress: any(named: 'onProgress')),
+    );
   });
 
   test(
@@ -84,22 +86,19 @@ void main() {
     },
   );
 
-  test(
-    'cleans up temp files and emits error when extraction fails',
-    () async {
-      when(() => local.isDatabaseValid()).thenAnswer((_) async => false);
-      when(() => local.cleanupTempFiles()).thenAnswer((_) async {});
-      when(
-        () => local.extractArchive(onProgress: any(named: 'onProgress')),
-      ).thenThrow(const DbExtractionException('Corrupt archive'));
+  test('cleans up temp files and emits error when extraction fails', () async {
+    when(() => local.isDatabaseValid()).thenAnswer((_) async => false);
+    when(() => local.cleanupTempFiles()).thenAnswer((_) async {});
+    when(
+      () => local.extractArchive(onProgress: any(named: 'onProgress')),
+    ).thenThrow(const DbExtractionException('Corrupt archive'));
 
-      final events = await repository.initializeDatabase().toList();
+    final events = await repository.initializeDatabase().toList();
 
-      expect(events.last.stage, DbSetupStage.error);
-      expect(events.last.errorType, DbSetupErrorType.extractionFailed);
-      verify(() => local.cleanupTempFiles()).called(2);
-    },
-  );
+    expect(events.last.stage, DbSetupStage.error);
+    expect(events.last.errorType, DbSetupErrorType.extractionFailed);
+    verify(() => local.cleanupTempFiles()).called(2);
+  });
 
   test(
     'DbSetupLocalDataSourceImpl extracts bundled assets/db/idiomer.7z into database file',
@@ -125,6 +124,50 @@ void main() {
       expect(await dbFile.length(), greaterThan(0));
       expect(progressUpdates, isNotEmpty);
       expect(progressUpdates.last, 1.0);
+    },
+  );
+
+  test(
+    'DbSetupRepositoryImpl extracts and verifies bundled idiomer.7z with AppDatabase',
+    () async {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      final paths = DatabasePaths(directoryProvider: () async => tempDir);
+      final db = AppDatabase(null, paths);
+      addTearDown(db.close);
+
+      final dataSource = DbSetupLocalDataSourceImpl(paths: paths, database: db);
+      final realRepo = DbSetupRepositoryImpl(local: dataSource);
+
+      final events = await realRepo.initializeDatabase().toList();
+      expect(
+        events.last.stage,
+        DbSetupStage.ready,
+        reason: 'Error: ${events.last.errorType} ${events.last.errorDetail}',
+      );
+    },
+  );
+
+  test(
+    'DbSetupRepositoryImpl recovers when existing database file is invalid/corrupted',
+    () async {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      final paths = DatabasePaths(directoryProvider: () async => tempDir);
+      final dbFile = await paths.getDatabaseFile();
+      await dbFile.parent.create(recursive: true);
+      await dbFile.writeAsString('not a valid sqlite database');
+
+      final db = AppDatabase(null, paths);
+      addTearDown(db.close);
+
+      final dataSource = DbSetupLocalDataSourceImpl(paths: paths, database: db);
+      final realRepo = DbSetupRepositoryImpl(local: dataSource);
+
+      final events = await realRepo.initializeDatabase().toList();
+      expect(
+        events.last.stage,
+        DbSetupStage.ready,
+        reason: 'Error: ${events.last.errorType} ${events.last.errorDetail}',
+      );
     },
   );
 

@@ -37,7 +37,7 @@ void main() {
           ttsVoiceName: null,
           ttsVoiceLocale: null,
           ttsSpeechRate: 0.5,
-          flashcardAutoplay: false,
+          flashcardAutoplay: true,
         ),
       );
       expect(cubit.state.locale, isNull);
@@ -55,7 +55,7 @@ void main() {
         CashKeys.ttsVoiceName: 'en-gb-x-rjs-local',
         CashKeys.ttsVoiceLocale: 'en-GB',
         CashKeys.ttsSpeechRate: 0.65,
-        CashKeys.flashcardAutoplay: true,
+        CashKeys.flashcardAutoplay: false,
       });
       await initDependencies();
 
@@ -70,7 +70,7 @@ void main() {
       expect(cubit.state.ttsVoiceName, 'en-gb-x-rjs-local');
       expect(cubit.state.ttsVoiceLocale, 'en-GB');
       expect(cubit.state.ttsSpeechRate, 0.65);
-      expect(cubit.state.flashcardAutoplay, isTrue);
+      expect(cubit.state.flashcardAutoplay, isFalse);
       await cubit.close();
     });
 
@@ -130,9 +130,9 @@ void main() {
         expect(cubit.state.ttsSpeechRate, 1.0);
         expect(cash.getDouble(CashKeys.ttsSpeechRate), 1.0);
 
-        await cubit.changeFlashcardAutoplay(true);
-        expect(cubit.state.flashcardAutoplay, isTrue);
-        expect(cash.getBool(CashKeys.flashcardAutoplay), isTrue);
+        await cubit.changeFlashcardAutoplay(false);
+        expect(cubit.state.flashcardAutoplay, isFalse);
+        expect(cash.getBool(CashKeys.flashcardAutoplay), isFalse);
 
         await cubit.close();
       },

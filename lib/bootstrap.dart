@@ -52,6 +52,9 @@ Future<void> bootstrap(AppConfig config) async {
     initialLocation = await resolveInitialLocation(
       checkDatabaseReady: sl<CheckDatabaseReadyUseCase>(),
     );
+    if (initialLocation != AppRoutes.dbSetup) {
+      await preloadMainTabData();
+    }
     final notificationService = sl<NotificationService>();
     await notificationService.init();
     final payload = await notificationService.getLaunchNotificationPayload();

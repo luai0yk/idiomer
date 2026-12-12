@@ -157,10 +157,7 @@ class SettingsLocalDataSourceImpl implements SettingsLocalDataSource {
 
   @override
   bool getFlashcardAutoplay() {
-    return _cashService.getBool(
-      CashKeys.flashcardAutoplay,
-      defaultValue: false,
-    );
+    return _cashService.getBool(CashKeys.flashcardAutoplay, defaultValue: true);
   }
 
   @override

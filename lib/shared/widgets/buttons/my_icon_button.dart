@@ -331,32 +331,41 @@ class _MyIconButtonState extends State<MyIconButton> {
                       widget.backgroundColor ??
                       colors.primary)
                   .withValues(alpha: .12),
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              // Icon fades out when loading
-              MyAnimatedVisibility(
-                visible: !_isLoading,
-                child: MyIcon(
-                  icon: widget.icon,
-                  size: defaultIconSize,
-                  filled: widget.filled,
-                  color: finalIconColor,
-                ),
-              ),
-
-              // Mount spinner only while loading so idle buttons don't tick frames.
-              MyAnimatedFadeSwitcher(
-                child: _isLoading
-                    ? MyProgressIndicator(
-                        key: const ValueKey('loading'),
+          child: widget.autoLoading
+              ? Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    // Icon fades out when loading
+                    MyAnimatedVisibility(
+                      visible: !_isLoading,
+                      child: MyIcon(
+                        icon: widget.icon,
                         size: defaultIconSize,
+                        filled: widget.filled,
                         color: finalIconColor,
-                      )
-                    : const SizedBox.shrink(key: ValueKey('idle')),
-              ),
-            ],
-          ),
+                      ),
+                    ),
+
+                    // Mount spinner only while loading so idle buttons don't tick frames.
+                    MyAnimatedFadeSwitcher(
+                      child: _isLoading
+                          ? MyProgressIndicator(
+                              key: const ValueKey('loading'),
+                              size: defaultIconSize,
+                              color: finalIconColor,
+                            )
+                          : const SizedBox.shrink(key: ValueKey('idle')),
+                    ),
+                  ],
+                )
+              : Center(
+                  child: MyIcon(
+                    icon: widget.icon,
+                    size: defaultIconSize,
+                    filled: widget.filled,
+                    color: finalIconColor,
+                  ),
+                ),
         ),
       ),
     );

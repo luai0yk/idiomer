@@ -1,4 +1,5 @@
 import 'dart:developer';
+
 import 'package:url_launcher/url_launcher.dart';
 
 class UrlHelper {
@@ -15,59 +16,6 @@ class UrlHelper {
       }
     } catch (e) {
       log('Error launching phone call: $e');
-    }
-  }
-
-  /// Opens WhatsApp with the given phone number and optional pre-filled message.
-  static Future<bool> openWhatsApp(
-    String phoneNumber, {
-    String? message,
-  }) async {
-    final cleanPhone = phoneNumber.replaceAll(RegExp(r'[^0-9]'), '');
-    final encodedMessage = message != null ? Uri.encodeComponent(message) : '';
-
-    // Primary: native WhatsApp scheme
-    final nativeUri = Uri.parse(
-      'whatsapp://send?phone=$cleanPhone${encodedMessage.isNotEmpty ? '&text=$encodedMessage' : ''}',
-    );
-    try {
-      final launched = await launchUrl(
-        nativeUri,
-        mode: LaunchMode.externalApplication,
-      );
-      if (launched) return true;
-    } catch (_) {}
-
-    // Fallback: https://wa.me link
-    final webUri = Uri.parse(
-      'https://wa.me/$cleanPhone${encodedMessage.isNotEmpty ? '?text=$encodedMessage' : ''}',
-    );
-    try {
-      return await launchUrl(webUri, mode: LaunchMode.externalApplication);
-    } catch (e) {
-      log('Error launching WhatsApp: $e');
-      return false;
-    }
-  }
-
-  /// Opens WhatsApp directly with a pre-filled [message] so the user can pick a recipient.
-  static Future<bool> shareToWhatsApp(String message) async {
-    final encodedMessage = Uri.encodeComponent(message);
-    final nativeUri = Uri.parse('whatsapp://send?text=$encodedMessage');
-    try {
-      final launched = await launchUrl(
-        nativeUri,
-        mode: LaunchMode.externalApplication,
-      );
-      if (launched) return true;
-    } catch (_) {}
-
-    final webUri = Uri.parse('https://wa.me/?text=$encodedMessage');
-    try {
-      return await launchUrl(webUri, mode: LaunchMode.externalApplication);
-    } catch (e) {
-      log('Error sharing via WhatsApp: $e');
-      return false;
     }
   }
 

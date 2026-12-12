@@ -335,7 +335,7 @@ abstract class AppLocalizations {
   /// No description provided for @noEntriesSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Idioms, expressions, slang, proverbs, and sayings will appear here.'**
+  /// **'Idioms and phrases will appear here.'**
   String get noEntriesSubtitle;
 
   /// No description provided for @noFavoritesYet.
@@ -347,7 +347,7 @@ abstract class AppLocalizations {
   /// No description provided for @noFavoritesSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Save idioms, expressions, and more to find them quickly here.'**
+  /// **'Save items to find them quickly.'**
   String get noFavoritesSubtitle;
 
   /// No description provided for @noFlashcardsYet.
@@ -431,7 +431,7 @@ abstract class AppLocalizations {
   /// No description provided for @dbExtractionFailedSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Could not extract the bundled database archive. Please retry.'**
+  /// **'Could not extract the database. Please retry.'**
   String get dbExtractionFailedSubtitle;
 
   /// No description provided for @databaseVerificationFailed.
@@ -443,7 +443,7 @@ abstract class AppLocalizations {
   /// No description provided for @dbVerificationFailedSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'The local database appears incomplete or corrupted. Please retry.'**
+  /// **'Database is incomplete or corrupted. Please retry.'**
   String get dbVerificationFailedSubtitle;
 
   /// No description provided for @setupFailed.
@@ -455,7 +455,7 @@ abstract class AppLocalizations {
   /// No description provided for @dbSetupFailedSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'An unexpected error occurred while preparing the database.'**
+  /// **'Couldn\'t prepare the database. Please retry.'**
   String get dbSetupFailedSubtitle;
 
   /// No description provided for @all.
@@ -473,7 +473,7 @@ abstract class AppLocalizations {
   /// No description provided for @loadErrorSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Unable to load content right now. Please try again.'**
+  /// **'Couldn\'t load content. Please try again.'**
   String get loadErrorSubtitle;
 
   /// No description provided for @details.
@@ -545,7 +545,7 @@ abstract class AppLocalizations {
   /// No description provided for @entryNotFoundSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'This entry could not be loaded from the database.'**
+  /// **'This entry could not be loaded.'**
   String get entryNotFoundSubtitle;
 
   /// No description provided for @clearAllFavoritesTitle.
@@ -566,12 +566,6 @@ abstract class AppLocalizations {
   /// **'All favorites cleared'**
   String get allFavoritesCleared;
 
-  /// No description provided for @whatsapp.
-  ///
-  /// In en, this message translates to:
-  /// **'WhatsApp'**
-  String get whatsapp;
-
   /// No description provided for @saveImage.
   ///
   /// In en, this message translates to:
@@ -590,11 +584,17 @@ abstract class AppLocalizations {
   /// **'Share Text'**
   String get shareText;
 
-  /// No description provided for @other.
+  /// No description provided for @hideContentTranslation.
   ///
   /// In en, this message translates to:
-  /// **'Other'**
-  String get other;
+  /// **'Hide content translation'**
+  String get hideContentTranslation;
+
+  /// No description provided for @hideDetailsTranslation.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide meaning & example translation'**
+  String get hideDetailsTranslation;
 
   /// No description provided for @couldNotSaveImage.
   ///
@@ -607,12 +607,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Failed to share'**
   String get failedToShare;
-
-  /// No description provided for @whatsappUnavailable.
-  ///
-  /// In en, this message translates to:
-  /// **'WhatsApp is not available on this device'**
-  String get whatsappUnavailable;
 
   /// No description provided for @home.
   ///
@@ -821,7 +815,7 @@ abstract class AppLocalizations {
   /// No description provided for @notEnoughItemsForQuiz.
   ///
   /// In en, this message translates to:
-  /// **'Not enough items available to start a quiz.'**
+  /// **'Not enough items to start a quiz.'**
   String get notEnoughItemsForQuiz;
 
   /// No description provided for @noQuizzesYet.
@@ -833,7 +827,7 @@ abstract class AppLocalizations {
   /// No description provided for @noQuizzesSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Take your first 8-question quiz to track your progress here.'**
+  /// **'Take a quiz to track your progress.'**
   String get noQuizzesSubtitle;
 
   /// No description provided for @reviewAnswers.
@@ -1007,7 +1001,7 @@ abstract class AppLocalizations {
   /// No description provided for @noGroupCardsSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Add cards from the details page or move them from another group.'**
+  /// **'Add or move cards into this group.'**
   String get noGroupCardsSubtitle;
 
   /// No description provided for @general.
@@ -1052,11 +1046,11 @@ abstract class AppLocalizations {
   /// **'Shuffle'**
   String get shuffle;
 
-  /// No description provided for @savedToDownloads.
+  /// No description provided for @savedToGalley.
   ///
   /// In en, this message translates to:
-  /// **'Saved to Downloads/Idiomer'**
-  String get savedToDownloads;
+  /// **'Saved to Gallery'**
+  String get savedToGalley;
 
   /// No description provided for @quizAttemptNotFound.
   ///
@@ -1256,11 +1250,11 @@ abstract class AppLocalizations {
   /// **'Could not open device TTS settings'**
   String get deviceTtsSettingsUnavailable;
 
-  /// No description provided for @sharedViaIdiomerApp.
+  /// No description provided for @sharedVia.
   ///
   /// In en, this message translates to:
-  /// **'Shared via Idiomer app'**
-  String get sharedViaIdiomerApp;
+  /// **'Shared via'**
+  String get sharedVia;
 
   /// No description provided for @learningReminder.
   ///
@@ -1451,8 +1445,20 @@ abstract class AppLocalizations {
   /// No description provided for @reminderDisabledSummary.
   ///
   /// In en, this message translates to:
-  /// **'Turn on reminders and choose your filters to get started'**
+  /// **'Turn on reminders to receive scheduled learning items'**
   String get reminderDisabledSummary;
+
+  /// No description provided for @reminderActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get reminderActive;
+
+  /// No description provided for @reminderUpdating.
+  ///
+  /// In en, this message translates to:
+  /// **'Updating...'**
+  String get reminderUpdating;
 
   /// No description provided for @reminderDailySummary.
   ///
@@ -1757,7 +1763,7 @@ abstract class AppLocalizations {
   /// No description provided for @noLicensesFoundSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'There are no open-source licenses to display'**
+  /// **'No open-source licenses to display.'**
   String get noLicensesFoundSubtitle;
 
   /// No description provided for @failedToLoadLicenses.

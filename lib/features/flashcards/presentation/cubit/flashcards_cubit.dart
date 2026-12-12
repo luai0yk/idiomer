@@ -24,6 +24,7 @@ class FlashcardsCubit extends Cubit<FlashcardsState> {
 
   StreamSubscription<List<FlashcardGroupEntity>>? _subscription;
   StreamSubscription<List<CategoryEntity>>? _categoriesSub;
+  final List<Completer<void>> _pendingCompleters = [];
 
   FlashcardsCubit({
     required WatchFlashcardGroupsUseCase watchGroups,
@@ -40,12 +41,25 @@ class FlashcardsCubit extends Cubit<FlashcardsState> {
        _watchCategories = watchCategories,
        super(const FlashcardsState());
 
+  void _completeIfPending(Completer<void> completer) {
+    if (!completer.isCompleted) {
+      completer.complete();
+    }
+  }
+
   Future<void> watchAll() async {
     await _subscription?.cancel();
     await _categoriesSub?.cancel();
+    for (final completer in _pendingCompleters) {
+      _completeIfPending(completer);
+    }
+    _pendingCompleters.clear();
     if (isClosed) return;
 
     emit(state.copyWith(status: FlashcardsStatus.loading, errorMessage: null));
+
+    final groupsReady = Completer<void>();
+    _pendingCompleters.add(groupsReady);
 
     _subscription = _watchGroups().listen(
       (groups) {
@@ -58,6 +72,7 @@ class FlashcardsCubit extends Cubit<FlashcardsState> {
             ),
           );
         }
+        _completeIfPending(groupsReady);
       },
       onError: (Object error) {
         if (!isClosed) {
@@ -68,16 +83,26 @@ class FlashcardsCubit extends Cubit<FlashcardsState> {
             ),
           );
         }
+        _completeIfPending(groupsReady);
       },
     );
 
+    Completer<void>? categoriesReady;
     if (_watchCategories != null) {
+      categoriesReady = Completer<void>();
+      _pendingCompleters.add(categoriesReady);
       _categoriesSub = _watchCategories().listen((categories) {
         if (!isClosed) {
           emit(state.copyWith(categories: categories));
         }
-      });
+        _completeIfPending(categoriesReady!);
+      }, onError: (_) => _completeIfPending(categoriesReady!));
     }
+
+    await Future.wait([
+      groupsReady.future,
+      if (categoriesReady != null) categoriesReady.future,
+    ]);
   }
 
   Future<FlashcardGroupEntity> createGroup(
@@ -110,6 +135,10 @@ class FlashcardsCubit extends Cubit<FlashcardsState> {
 
   @override
   Future<void> close() async {
+    for (final completer in _pendingCompleters) {
+      _completeIfPending(completer);
+    }
+    _pendingCompleters.clear();
     await _subscription?.cancel();
     await _categoriesSub?.cancel();
     return super.close();

@@ -51,6 +51,23 @@ class _ExplorePageState extends State<ExplorePage> {
   void initState() {
     super.initState();
     _scrollController.addListener(_onScroll);
+    if (widget.initialCategoryId != null ||
+        widget.initialType != null ||
+        widget.initialRegion != null) {
+      final bloc = context.read<ContentBloc>();
+      if (bloc.state.status != ContentStatus.initial &&
+          (bloc.state.selectedCategoryId != widget.initialCategoryId ||
+              bloc.state.selectedType != widget.initialType ||
+              bloc.state.selectedRegion != widget.initialRegion)) {
+        bloc.add(
+          ContentFiltersApplied(
+            categoryId: widget.initialCategoryId,
+            type: widget.initialType,
+            region: widget.initialRegion,
+          ),
+        );
+      }
+    }
   }
 
   @override

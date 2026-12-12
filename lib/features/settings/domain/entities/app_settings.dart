@@ -29,7 +29,7 @@ class AppSettings extends Equatable {
     this.ttsVoiceName,
     this.ttsVoiceLocale,
     this.ttsSpeechRate = 0.5,
-    this.flashcardAutoplay = false,
+    this.flashcardAutoplay = true,
   });
 
   @override

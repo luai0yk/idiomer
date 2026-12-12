@@ -22,7 +22,7 @@ class ContentTapHelper {
   }) async {
     final action = SettingsHelper.readContentTapAction(context);
     if (action == ContentTapAction.details) {
-      context.push(AppRoutes.contentDetailPath(contentId));
+      context.push(AppRoutes.contentDetailPath(contentId), extra: detail);
       return;
     }
 

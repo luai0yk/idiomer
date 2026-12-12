@@ -57,6 +57,15 @@ class ContentDetailCubit extends Cubit<ContentDetailState> {
        _watchCategories = watchCategories,
        super(const ContentDetailState());
 
+  /// Seeds already-available detail data so the page renders immediately while
+  /// reactive streams connect in the background.
+  void seedInitialContent(ContentDetailEntity content) {
+    _currentContentId = content.id;
+    emit(
+      ContentDetailState(status: ContentDetailStatus.loaded, content: content),
+    );
+  }
+
   Future<void> watchContent(int contentId) async {
     _currentContentId = contentId;
     await _subscription?.cancel();
@@ -65,7 +74,32 @@ class ContentDetailCubit extends Cubit<ContentDetailState> {
     await _categoriesSub?.cancel();
     if (isClosed) return;
 
-    emit(const ContentDetailState(status: ContentDetailStatus.loading));
+    final hasSeededContent =
+        state.status == ContentDetailStatus.loaded &&
+        state.content?.id == contentId;
+    if (!hasSeededContent) {
+      emit(const ContentDetailState(status: ContentDetailStatus.loading));
+    }
+
+    var pickerStreamsStarted = false;
+    void startPickerStreams() {
+      if (pickerStreamsStarted || isClosed) return;
+      pickerStreamsStarted = true;
+
+      _allGroupsSub = _watchAllFlashcardGroups().listen((groups) {
+        if (!isClosed) {
+          emit(state.copyWith(allFlashcardGroups: groups));
+        }
+      });
+
+      if (_watchCategories != null) {
+        _categoriesSub = _watchCategories().listen((categories) {
+          if (!isClosed) {
+            emit(state.copyWith(categories: categories));
+          }
+        });
+      }
+    }
 
     _subscription = _watchContentDetail(contentId).listen(
       (detail) {
@@ -78,6 +112,7 @@ class ContentDetailCubit extends Cubit<ContentDetailState> {
           emit(
             state.copyWith(status: ContentDetailStatus.loaded, content: detail),
           );
+          startPickerStreams();
         }
       },
       onError: (Object error) {
@@ -97,20 +132,6 @@ class ContentDetailCubit extends Cubit<ContentDetailState> {
         emit(state.copyWith(flashcardGroups: groups));
       }
     });
-
-    _allGroupsSub = _watchAllFlashcardGroups().listen((groups) {
-      if (!isClosed) {
-        emit(state.copyWith(allFlashcardGroups: groups));
-      }
-    });
-
-    if (_watchCategories != null) {
-      _categoriesSub = _watchCategories().listen((categories) {
-        if (!isClosed) {
-          emit(state.copyWith(categories: categories));
-        }
-      });
-    }
   }
 
   Future<void> toggleFavorite() async {

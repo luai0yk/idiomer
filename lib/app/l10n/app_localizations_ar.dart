@@ -126,15 +126,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noEntriesYet => 'لا توجد عناصر بعد';
 
   @override
-  String get noEntriesSubtitle =>
-      'ستظهر المصطلحات والعبارات والعامية والأمثال والأقوال هنا.';
+  String get noEntriesSubtitle => 'ستظهر المصطلحات والعبارات هنا.';
 
   @override
   String get noFavoritesYet => 'لا توجد مفضلات بعد';
 
   @override
-  String get noFavoritesSubtitle =>
-      'احفظ المصطلحات والعبارات المفضلة لديك للوصول إليها بسرعة هنا.';
+  String get noFavoritesSubtitle => 'احفظ العناصر المفضلة للوصول إليها بسرعة.';
 
   @override
   String get noFlashcardsYet => 'لا توجد بطاقات بعد';
@@ -178,21 +176,21 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get dbExtractionFailedSubtitle =>
-      'تعذّر استخراج أرشيف قاعدة البيانات المدمج. يرجى إعادة المحاولة.';
+      'تعذّر استخراج قاعدة البيانات. حاول مجددًا.';
 
   @override
   String get databaseVerificationFailed => 'فشل التحقق من قاعدة البيانات';
 
   @override
   String get dbVerificationFailedSubtitle =>
-      'تبدو قاعدة البيانات المحلية غير مكتملة أو تالفة. يرجى إعادة المحاولة.';
+      'قاعدة البيانات ناقصة أو تالفة. حاول مجددًا.';
 
   @override
   String get setupFailed => 'فشل الإعداد';
 
   @override
   String get dbSetupFailedSubtitle =>
-      'حدث خطأ غير متوقع أثناء تجهيز قاعدة البيانات.';
+      'تعذّر تجهيز قاعدة البيانات. حاول مجددًا.';
 
   @override
   String get all => 'الكل';
@@ -201,8 +199,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get somethingWentWrong => 'حدث خطأ ما';
 
   @override
-  String get loadErrorSubtitle =>
-      'تعذّر تحميل المحتوى حاليًا. يرجى المحاولة مرة أخرى.';
+  String get loadErrorSubtitle => 'تعذّر تحميل المحتوى. حاول مرة أخرى.';
 
   @override
   String get details => 'التفاصيل';
@@ -238,8 +235,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get entryNotFound => 'العنصر غير موجود';
 
   @override
-  String get entryNotFoundSubtitle =>
-      'تعذّر تحميل هذا العنصر من قاعدة البيانات.';
+  String get entryNotFoundSubtitle => 'تعذّر تحميل هذا العنصر.';
 
   @override
   String get clearAllFavoritesTitle => 'مسح جميع المفضلات؟';
@@ -252,9 +248,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get allFavoritesCleared => 'تم مسح جميع المفضلات';
 
   @override
-  String get whatsapp => 'واتساب';
-
-  @override
   String get saveImage => 'حفظ كصورة';
 
   @override
@@ -264,16 +257,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get shareText => 'مشاركة كنص';
 
   @override
-  String get other => 'أخرى';
+  String get hideContentTranslation => 'إخفاء ترجمة المحتوى';
+
+  @override
+  String get hideDetailsTranslation => 'إخفاء ترجمة المعنى والمثال';
 
   @override
   String get couldNotSaveImage => 'تعذّر حفظ الصورة';
 
   @override
   String get failedToShare => 'فشلت المشاركة';
-
-  @override
-  String get whatsappUnavailable => 'تطبيق واتساب غير متوفر على هذا الجهاز';
 
   @override
   String get home => 'الرئيسية';
@@ -428,7 +421,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noQuizzesYet => 'لم تكمل أي اختبار بعد';
 
   @override
-  String get noQuizzesSubtitle => 'خض أول اختبار من 8 أسئلة لمتابعة تقدمك هنا.';
+  String get noQuizzesSubtitle => 'ابدأ اختبارًا لمتابعة تقدمك هنا.';
 
   @override
   String get reviewAnswers => 'مراجعة الإجابات';
@@ -534,8 +527,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noGroupCardsTitle => 'لا توجد بطاقات في هذه المجموعة';
 
   @override
-  String get noGroupCardsSubtitle =>
-      'أضف بطاقات من صفحة التفاصيل أو انقلها من مجموعة أخرى.';
+  String get noGroupCardsSubtitle => 'أضف بطاقات أو انقلها إلى هذه المجموعة.';
 
   @override
   String get general => 'عام';
@@ -559,7 +551,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get shuffle => 'خلط';
 
   @override
-  String get savedToDownloads => 'تم الحفظ في Downloads/Idiomer';
+  String get savedToGalley => 'تم الحفظ في المعرض';
 
   @override
   String get quizAttemptNotFound => 'لم يتم العثور على الاختبار';
@@ -666,7 +658,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'تعذّر فتح إعدادات النطق في الجهاز';
 
   @override
-  String get sharedViaIdiomerApp => 'تمت المشاركة عبر تطبيق Idiomer';
+  String get sharedVia => 'تمت المشاركة عبر';
 
   @override
   String get learningReminder => 'تذكير التعلّم';
@@ -787,7 +779,13 @@ class AppLocalizationsAr extends AppLocalizations {
       'تذكيرات مجدولة لتعلّم الإنجليزية والعربية';
 
   @override
-  String get reminderDisabledSummary => 'فعّل التذكير واختر الفلاتر للبدء';
+  String get reminderDisabledSummary => 'فعّل التذكير لتلقي عناصر تعلّم مجدولة';
+
+  @override
+  String get reminderActive => 'مفعّل';
+
+  @override
+  String get reminderUpdating => 'جارٍ التحديث...';
 
   @override
   String reminderDailySummary(
@@ -985,8 +983,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noLicensesFound => 'لم يتم العثور على أي تراخيص';
 
   @override
-  String get noLicensesFoundSubtitle =>
-      'لا توجد أي تراخيص برمجيات مفتوحة المصدر لعرضها';
+  String get noLicensesFoundSubtitle => 'لا توجد تراخيص مفتوحة المصدر لعرضها.';
 
   @override
   String get failedToLoadLicenses => 'تعذّر تحميل التراخيص.';

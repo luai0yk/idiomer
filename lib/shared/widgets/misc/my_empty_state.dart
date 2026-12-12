@@ -32,8 +32,8 @@ class MyEmptyState extends StatelessWidget {
     final primary = colorScheme.primary;
     final isSmall = size == MyEmptyStateSize.small;
 
-    final badgeSize = context.setSize(isSmall ? 64 : 92);
-    final iconSize = context.setSize(isSmall ? 30 : 44);
+    final badgeSize = context.setSize(isSmall ? 64 : 82);
+    final iconSize = context.setSize(isSmall ? 30 : 38);
     final badgeRadius = isSmall ? context.brL : context.brXl;
 
     return Padding(
@@ -88,7 +88,7 @@ class MyEmptyState extends StatelessWidget {
             ),
           ),
           if (actionText != null && onAction != null) ...[
-            context.verticalSpace(isSmall ? 12 : 20),
+            context.verticalSpace(isSmall ? 3 : 6),
             MyButton.text(
               text: actionText!,
               width: context.screenWidth * 0.5,

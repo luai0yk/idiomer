@@ -248,16 +248,17 @@ void main() {
         sliderContext.setSize(10),
       );
 
-      // Toggle Autoplay Flashcard Audio switch.
+      // Toggle Autoplay Flashcard Audio switch (starts enabled by default).
       await tester.scrollUntilVisible(
         find.text('Autoplay Flashcard Audio'),
         200,
         scrollable: find.byType(Scrollable).first,
       );
       await tester.pumpAndSettle();
+      expect(cubit.state.flashcardAutoplay, isTrue);
       await tester.tap(find.text('Autoplay Flashcard Audio'));
       await tester.pumpAndSettle();
-      expect(cubit.state.flashcardAutoplay, isTrue);
+      expect(cubit.state.flashcardAutoplay, isFalse);
 
       // Scroll to Voice Sample and tap it.
       await tester.scrollUntilVisible(

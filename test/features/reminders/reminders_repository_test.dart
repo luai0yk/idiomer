@@ -245,6 +245,39 @@ void main() {
     );
 
     test(
+      'schedules notifications across all content when no filters are selected',
+      () async {
+        const settings = ReminderSettings(
+          isEnabled: true,
+          cadence: ReminderCadence.dailyOnce,
+          times: [ReminderTime(hour: 9, minute: 0)],
+        );
+
+        final outcome = await repository.applyReminderSettings(
+          settings,
+          showTranslation: true,
+          channelName: 'Idiom Reminders',
+          channelDescription: 'Scheduled reminders',
+          now: DateTime(2026, 3, 2, 8, 0),
+        );
+
+        expect(outcome, ReminderScheduleOutcome.scheduled);
+        expect(repository.getReminderSettings(), settings);
+        verify(
+          () => notificationService.scheduleNotification(
+            id: any(named: 'id'),
+            title: any(named: 'title'),
+            body: any(named: 'body'),
+            scheduledAt: any(named: 'scheduledAt'),
+            channelName: 'Idiom Reminders',
+            channelDescription: 'Scheduled reminders',
+            payload: any(named: 'payload'),
+          ),
+        ).called(RemindersRepositoryImpl.maxScheduledNotifications);
+      },
+    );
+
+    test(
       'schedules notifications using type/region filter without category',
       () async {
         const settings = ReminderSettings(

@@ -10,21 +10,25 @@ import 'package:idiomer/core/constants/app_icons.dart';
 import 'package:idiomer/core/database/app_database.dart';
 import 'package:idiomer/core/services/cash/cash_keys.dart';
 import 'package:idiomer/core/services/cash/cash_service.dart';
+import 'package:idiomer/features/content/presentation/bloc/content_bloc.dart';
+import 'package:idiomer/features/content/presentation/bloc/content_state.dart';
+import 'package:idiomer/features/content/presentation/pages/content_detail_page.dart';
+import 'package:idiomer/features/content/presentation/pages/explore_page.dart';
 import 'package:idiomer/features/db_setup/domain/entities/db_setup_progress.dart';
 import 'package:idiomer/features/db_setup/domain/repositories/db_setup_repository.dart';
 import 'package:idiomer/features/db_setup/domain/usecases/check_database_ready_usecase.dart';
 import 'package:idiomer/features/db_setup/presentation/pages/db_setup_page.dart';
+import 'package:idiomer/features/favorites/presentation/bloc/favorites_bloc.dart';
 import 'package:idiomer/features/favorites/presentation/pages/favorites_page.dart';
+import 'package:idiomer/features/flashcards/presentation/cubit/flashcards_cubit.dart';
+import 'package:idiomer/features/flashcards/presentation/cubit/flashcards_state.dart';
 import 'package:idiomer/features/flashcards/presentation/pages/flashcard_study_page.dart';
 import 'package:idiomer/features/flashcards/presentation/pages/flashcards_page.dart';
 import 'package:idiomer/features/flashcards/presentation/widgets/flashcard_back_card.dart';
 import 'package:idiomer/features/flashcards/presentation/widgets/flashcard_front_card.dart';
+import 'package:idiomer/features/home/presentation/cubit/home_cubit.dart';
+import 'package:idiomer/features/home/presentation/cubit/home_state.dart';
 import 'package:idiomer/features/home/presentation/pages/home_page.dart';
-import 'package:idiomer/features/content/presentation/pages/content_detail_page.dart';
-import 'package:idiomer/features/content/presentation/pages/explore_page.dart';
-import 'package:idiomer/shared/widgets/content/content_filter_sheet.dart';
-import 'package:idiomer/shared/widgets/content/content_share_card.dart';
-import 'package:idiomer/shared/widgets/content/content_share_sheet.dart';
 import 'package:idiomer/features/quiz/presentation/pages/quiz_overview_page.dart';
 import 'package:idiomer/features/quiz/presentation/pages/quiz_review_page.dart';
 import 'package:idiomer/features/quiz/presentation/pages/quiz_session_page.dart';
@@ -33,8 +37,12 @@ import 'package:idiomer/features/settings/presentation/pages/settings_page.dart'
 import 'package:idiomer/main.dart';
 import 'package:idiomer/shared/widgets/buttons/my_button.dart';
 import 'package:idiomer/shared/widgets/buttons/my_floating_button.dart';
+import 'package:idiomer/shared/widgets/content/content_filter_sheet.dart';
+import 'package:idiomer/shared/widgets/content/content_share_card.dart';
+import 'package:idiomer/shared/widgets/content/content_share_sheet.dart';
 import 'package:idiomer/shared/widgets/input/my_text_field.dart';
 import 'package:idiomer/shared/widgets/misc/my_bottom_navigation_bar.dart';
+import 'package:idiomer/shared/widgets/misc/my_loading_state.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'features/quiz/quiz_test.dart';
@@ -422,12 +430,12 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.text('WhatsApp'), findsOneWidget);
+      expect(find.text('WhatsApp'), findsNothing);
       expect(find.text('Copy'), findsOneWidget);
       expect(find.text('Save Image'), findsOneWidget);
       expect(find.text('Share Image'), findsOneWidget);
       expect(find.text('Share Text'), findsOneWidget);
-      expect(find.text('Other'), findsOneWidget);
+      expect(find.text('Other'), findsNothing);
 
       await tester.tap(find.byIcon(AppIcons.close));
       await tester.pumpAndSettle();
@@ -559,6 +567,45 @@ void main() {
       await tester.pumpAndSettle();
       expect(currentNavIndex(), 2);
       expect(find.byType(FlashcardsPage), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpAndSettle();
+      final resetFuture = sl.reset();
+      await tester.pump(const Duration(milliseconds: 50));
+      await resetFuture;
+    },
+  );
+
+  testWidgets(
+    'preloadMainTabData loads Home, Explore, Flashcards, and Favorites before first frame',
+    (WidgetTester tester) async {
+      final fakeRepo = _FakeDbSetupRepository(
+        () => const Stream.empty(),
+        onCheckReady: () async => true,
+      );
+      await initDependencies(database: testDb, dbSetupRepository: fakeRepo);
+
+      await tester.runAsync(preloadMainTabData);
+
+      expect(sl<HomeCubit>().state.status, HomeStatus.loaded);
+      expect(sl<HomeCubit>().state.dailyContent, isNotNull);
+      expect(sl<HomeCubit>().state.categories, isNotEmpty);
+      expect(sl<ContentBloc>().state.status, ContentStatus.loaded);
+      expect(sl<ContentBloc>().state.contents, isNotEmpty);
+      expect(sl<ContentBloc>().state.categories, isNotEmpty);
+      expect(sl<FlashcardsCubit>().state.status, FlashcardsStatus.loaded);
+      expect(sl<FavoritesBloc>().state.status, ContentStatus.loaded);
+
+      final router = AppRouter.createRouter(initialLocation: AppRoutes.home);
+      addTearDown(router.dispose);
+
+      await tester.pumpWidget(MyApp(router: router));
+      await tester.pump();
+
+      expect(find.byType(HomePage), findsOneWidget);
+      expect(find.byType(MyLoadingState), findsNothing);
+      expect(find.text('Daily Pick'), findsOneWidget);
+      expect(find.text('Quick Quiz'), findsOneWidget);
 
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpAndSettle();

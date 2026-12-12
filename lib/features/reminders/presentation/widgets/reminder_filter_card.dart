@@ -14,7 +14,7 @@ class ReminderFilterCard extends StatelessWidget {
   final CategoryEntity? selectedCategory;
   final ContentType? selectedType;
   final ContentRegion? selectedRegion;
-  final bool hasError;
+  final bool enabled;
   final VoidCallback onTap;
 
   const ReminderFilterCard({
@@ -22,7 +22,7 @@ class ReminderFilterCard extends StatelessWidget {
     required this.selectedCategory,
     this.selectedType,
     this.selectedRegion,
-    required this.hasError,
+    this.enabled = true,
     required this.onTap,
   });
 
@@ -30,7 +30,6 @@ class ReminderFilterCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final colorScheme = context.colorScheme;
-    final extendedColors = context.extendedColors;
     final isArabic = Directionality.of(context) == TextDirection.rtl;
 
     final filterSummary = contentFilterSummaryLabel(
@@ -41,30 +40,21 @@ class ReminderFilterCard extends StatelessWidget {
     );
     final hasAnyFilter = filterSummary != null;
 
-    final badgeColor = hasError
-        ? extendedColors.danger.color
-        : colorScheme.primary;
-    final subtitle = filterSummary ?? l10n.reminderFiltersRequiredHint;
-    final subtitleColor = hasAnyFilter
-        ? colorScheme.primary
-        : (hasError
-              ? extendedColors.danger.color
-              : colorScheme.onSurfaceVariant);
-
-    return MyCard.bordered(
+    return MyCard.filled(
       color: colorScheme.surfaceContainer,
-      borderColor: hasError ? extendedColors.danger.color : Colors.transparent,
-      borderWidth: hasError ? 1.5 : 1.0,
       borderRadius: context.brXl,
       padding: EdgeInsets.zero,
       child: MyListTile(
-        leading: IconBadge(icon: AppIcons.filter, color: badgeColor),
+        leading: IconBadge(icon: AppIcons.filter, color: colorScheme.primary),
         borderRadius: context.brXl,
         title: l10n.filters,
-        subtitle: subtitle,
-        subtitleColor: subtitleColor,
+        subtitle: filterSummary ?? l10n.all,
+        subtitleColor: hasAnyFilter
+            ? colorScheme.primary
+            : colorScheme.onSurfaceVariant,
         trailingIcon: AppIcons.arrowForward(context),
-        onTap: onTap,
+        enabled: enabled,
+        onTap: enabled ? onTap : null,
       ),
     );
   }

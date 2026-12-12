@@ -39,6 +39,9 @@ class MyExpansionTile extends StatefulWidget {
   /// Optional override style for [subtitle].
   final TextStyle? subtitleStyle;
 
+  /// Whether the tile can be expanded and interacted with.
+  final bool enabled;
+
   const MyExpansionTile({
     super.key,
     required this.title,
@@ -52,6 +55,7 @@ class MyExpansionTile extends StatefulWidget {
     this.tilePadding,
     this.childrenPadding,
     this.subtitleStyle,
+    this.enabled = true,
   });
 
   @override
@@ -77,45 +81,55 @@ class _MyExpansionTileState extends State<MyExpansionTile> {
       side: BorderSide.none,
     );
 
-    return ExpansionTile(
-      initiallyExpanded: widget.initiallyExpanded,
-      onExpansionChanged: (value) {
-        setState(() => _isExpanded = value);
-      },
-      clipBehavior: Clip.antiAlias,
-      backgroundColor: widget.backgroundColor ?? colors.surface,
-      collapsedBackgroundColor:
-          widget.collapsedBackgroundColor ?? colors.surfaceContainer,
-      shape: tileShape,
-      collapsedShape: tileShape,
-      tilePadding: widget.tilePadding ?? context.insetsHorizontalM,
-      childrenPadding: widget.childrenPadding ?? EdgeInsets.zero,
-      leading: widget.leading,
-      trailing: AnimatedRotation(
-        turns: _isExpanded ? 0.5 : 0,
-        duration: AppDurations.fast,
-        curve: Curves.easeInOut,
-        child: MyIcon(
-          icon: AppIcons.arrowDown,
-          color: colors.onSurfaceVariant,
-          size: context.iconL,
+    return ExcludeFocus(
+      excluding: !widget.enabled,
+      child: IgnorePointer(
+        ignoring: !widget.enabled,
+        child: AnimatedOpacity(
+          opacity: widget.enabled ? 1.0 : 0.5,
+          duration: AppDurations.fast,
+          child: ExpansionTile(
+            initiallyExpanded: widget.initiallyExpanded,
+            onExpansionChanged: (value) {
+              setState(() => _isExpanded = value);
+            },
+            clipBehavior: Clip.antiAlias,
+            backgroundColor: widget.backgroundColor ?? colors.surface,
+            collapsedBackgroundColor:
+                widget.collapsedBackgroundColor ?? colors.surfaceContainer,
+            shape: tileShape,
+            collapsedShape: tileShape,
+            tilePadding: widget.tilePadding ?? context.insetsHorizontalM,
+            childrenPadding: widget.childrenPadding ?? EdgeInsets.zero,
+            leading: widget.leading,
+            trailing: AnimatedRotation(
+              turns: _isExpanded ? 0.5 : 0,
+              duration: AppDurations.fast,
+              curve: Curves.easeInOut,
+              child: MyIcon(
+                icon: AppIcons.arrowDown,
+                color: colors.onSurfaceVariant,
+                size: context.iconL,
+              ),
+            ),
+            title: Text(
+              widget.title,
+              style: textTheme.titleMedium?.copyWith(color: colors.onSurface),
+            ),
+            subtitle: widget.subtitle != null
+                ? Text(
+                    widget.subtitle!,
+                    style:
+                        widget.subtitleStyle ??
+                        textTheme.bodyMedium?.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
+                  )
+                : null,
+            children: widget.children,
+          ),
         ),
       ),
-      title: Text(
-        widget.title,
-        style: textTheme.titleMedium?.copyWith(color: colors.onSurface),
-      ),
-      subtitle: widget.subtitle != null
-          ? Text(
-              widget.subtitle!,
-              style:
-                  widget.subtitleStyle ??
-                  textTheme.bodyMedium?.copyWith(
-                    color: colors.onSurfaceVariant,
-                  ),
-            )
-          : null,
-      children: widget.children,
     );
   }
 }

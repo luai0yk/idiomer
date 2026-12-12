@@ -157,6 +157,7 @@ class ContentDetailHeroCard extends StatelessWidget {
               icon: AppIcons.copy,
               iconColor: onPrimary,
               tooltip: l10n.copy,
+              autoLoading: false,
               onPressed: onCopy,
               iconSize: context.iconS,
               buttonSize: context.setSize(24),

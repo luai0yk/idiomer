@@ -257,10 +257,12 @@ class ContentLocalDataSourceImpl implements ContentLocalDataSource {
       final ar = baseRow.readTableOrNull(ctAr);
       final fav = baseRow.readTableOrNull(_db.favoriteContents);
 
-      final definitions = await _fetchDefinitions(contentId);
-      final examples = await _fetchExamples(contentId);
-      final categories = await _fetchCategories(contentId);
-      final variants = await _fetchVariants(contentId);
+      final (definitions, examples, categories, variants) = await (
+        _fetchDefinitions(contentId),
+        _fetchExamples(contentId),
+        _fetchCategories(contentId),
+        _fetchVariants(contentId),
+      ).wait;
 
       return ContentDetailEntity(
         id: entry.id,

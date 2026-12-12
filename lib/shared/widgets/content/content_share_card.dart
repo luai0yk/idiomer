@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:idiomer/app/l10n/app_localizations.dart';
 import 'package:idiomer/core/constants/app_assets.dart';
 import 'package:idiomer/core/constants/app_constants.dart';
+import 'package:idiomer/core/constants/app_durations.dart';
 import 'package:idiomer/core/constants/app_icons.dart';
 import 'package:idiomer/core/utils/extensions/context_extension.dart';
 import 'package:idiomer/core/utils/extensions/responsive_size.dart';
@@ -21,6 +22,8 @@ class ContentShareCard extends StatelessWidget {
   final GlobalKey? boundaryKey;
   final Animation<double>? animation;
   final double? maxWidth;
+  final bool? showContentTranslation;
+  final bool? showDetailsTranslation;
 
   const ContentShareCard({
     super.key,
@@ -28,6 +31,8 @@ class ContentShareCard extends StatelessWidget {
     this.boundaryKey,
     this.animation,
     this.maxWidth,
+    this.showContentTranslation,
+    this.showDetailsTranslation,
   });
 
   @override
@@ -36,7 +41,11 @@ class ContentShareCard extends StatelessWidget {
     final colorScheme = context.colorScheme;
     final l10n = context.l10n;
     final isArabic = Directionality.of(context) == TextDirection.rtl;
-    final showTranslation = SettingsHelper.watchShowTranslation(context);
+    final defaultShowTranslation = SettingsHelper.watchShowTranslation(context);
+    final effectiveShowContentTranslation =
+        showContentTranslation ?? defaultShowTranslation;
+    final effectiveShowDetailsTranslation =
+        showDetailsTranslation ?? defaultShowTranslation;
 
     final cardWidth = maxWidth ?? context.setSize(360);
     final primary = colorScheme.primary;
@@ -101,26 +110,30 @@ class ContentShareCard extends StatelessWidget {
                     height: 1.25,
                   ),
                 ),
-                if (showTranslation &&
-                    content.arabicText.trim().isNotEmpty) ...[
-                  context.verticalSpace(6),
-                  Text(
-                    content.arabicText,
-                    textAlign: TextAlign.center,
-                    textDirection: TextDirection.rtl,
-                    style: textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: onPrimary.withValues(alpha: 0.9),
+                _AnimatedTranslationSection(
+                  visible:
+                      effectiveShowContentTranslation &&
+                      content.arabicText.trim().isNotEmpty,
+                  child: Padding(
+                    padding: EdgeInsets.only(top: context.setSize(6)),
+                    child: Text(
+                      content.arabicText,
+                      textAlign: TextAlign.center,
+                      textDirection: TextDirection.rtl,
+                      style: textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: onPrimary.withValues(alpha: 0.9),
+                      ),
                     ),
                   ),
-                ],
+                ),
                 if (primaryDefinition != null) ...[
                   context.verticalSpace(18),
                   _buildFrostedPanel(
                     context: context,
                     watermarkLabel: l10n.meaning,
                     englishText: primaryDefinition.englishMeaning,
-                    arabicText: showTranslation
+                    arabicText: effectiveShowDetailsTranslation
                         ? primaryDefinition.arabicMeaning
                         : null,
                     italicEnglish: false,
@@ -135,7 +148,7 @@ class ContentShareCard extends StatelessWidget {
                     context: context,
                     watermarkLabel: l10n.example,
                     englishText: '"${primaryExample.englishSentence}"',
-                    arabicText: showTranslation
+                    arabicText: effectiveShowDetailsTranslation
                         ? primaryExample.arabicSentence
                         : null,
                     italicEnglish: true,
@@ -199,56 +212,24 @@ class ContentShareCard extends StatelessWidget {
     Color onPrimary,
     String? categoryName,
   ) {
-    // app_icon.png has the wordmark centered inside transparent margins (~3/4 width),
-    // so overflow-clipping at 4/3x width reveals the wordmark cleanly.
-    final pillHeight = context.setSize(26);
-    final pillWidth = pillHeight * 3;
-    final assetSize = pillHeight * 4;
     final metadataLabel = contentTypeRegionLabel(
       l10n,
       content.type,
       content.region,
     );
 
-    return Row(
-      children: [
-        SizedBox(
-          width: pillWidth,
-          height: pillHeight,
-          child: ClipRect(
-            child: OverflowBox(
-              minWidth: assetSize,
-              maxWidth: assetSize,
-              minHeight: assetSize,
-              maxHeight: assetSize,
-              child: MyImage.asset(
-                asset: AppAssets.appIcon,
-                color: onPrimary.withValues(alpha: .5),
-                width: assetSize,
-                height: assetSize,
-                fit: BoxFit.contain,
-                borderRadius: BorderRadius.zero,
-              ),
-            ),
-          ),
-        ),
-        context.horizontalSpace(8),
-        Expanded(
-          child: Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: Wrap(
-              spacing: context.spaceXs,
-              runSpacing: context.spaceXs,
-              alignment: WrapAlignment.end,
-              children: [
-                _buildHeaderPill(context, metadataLabel, textTheme, onPrimary),
-                if (categoryName != null)
-                  _buildHeaderPill(context, categoryName, textTheme, onPrimary),
-              ],
-            ),
-          ),
-        ),
-      ],
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: Wrap(
+        spacing: context.spaceXs,
+        runSpacing: context.spaceXs,
+        alignment: WrapAlignment.start,
+        children: [
+          _buildHeaderPill(context, metadataLabel, textTheme, onPrimary),
+          if (categoryName != null)
+            _buildHeaderPill(context, categoryName, textTheme, onPrimary),
+        ],
+      ),
     );
   }
 
@@ -344,26 +325,29 @@ class ContentShareCard extends StatelessWidget {
                     height: 1.4,
                   ),
                 ),
-                if (hasArabic) ...[
-                  context.verticalSpace(6),
-                  HighlightedMarkupText(
-                    arabicText,
-                    textDirection: TextDirection.rtl,
-                    maxLines: 3,
-                    overflow: TextOverflow.ellipsis,
-                    style: textTheme.bodySmall?.copyWith(
-                      color: onPrimary.withValues(alpha: 0.86),
-                      height: 1.4,
-                    ),
-                    highlightStyle: textTheme.bodySmall?.copyWith(
-                      color: onPrimary,
-                      fontWeight: FontWeight.w800,
-                      decoration: TextDecoration.underline,
-                      decorationColor: highlightColor,
-                      height: 1.4,
+                _AnimatedTranslationSection(
+                  visible: hasArabic,
+                  child: Padding(
+                    padding: EdgeInsets.only(top: context.setSize(6)),
+                    child: HighlightedMarkupText(
+                      arabicText ?? '',
+                      textDirection: TextDirection.rtl,
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                      style: textTheme.bodySmall?.copyWith(
+                        color: onPrimary.withValues(alpha: 0.86),
+                        height: 1.4,
+                      ),
+                      highlightStyle: textTheme.bodySmall?.copyWith(
+                        color: onPrimary,
+                        fontWeight: FontWeight.w800,
+                        decoration: TextDecoration.underline,
+                        decorationColor: highlightColor,
+                        height: 1.4,
+                      ),
                     ),
                   ),
-                ],
+                ),
               ],
             ),
           ),
@@ -378,18 +362,52 @@ class ContentShareCard extends StatelessWidget {
     TextTheme textTheme,
     Color onPrimary,
   ) {
+    // app_icon.png has the wordmark centered inside transparent margins (~3/4 width),
+    // so overflow-clipping at 4/3x width reveals the wordmark cleanly.
+    final logoHeight = context.setSize(18);
+    final logoWidth = logoHeight * 3;
+    final assetSize = logoHeight * 4;
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(height: 1, color: onPrimary.withValues(alpha: 0.14)),
         context.verticalSpace(10),
-        Text(
-          l10n.sharedViaIdiomerApp,
-          textAlign: TextAlign.center,
-          style: textTheme.labelSmall?.copyWith(
-            color: onPrimary.withValues(alpha: 0.85),
-            fontWeight: FontWeight.w600,
-          ),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Text(
+              l10n.sharedVia,
+              textAlign: TextAlign.center,
+              style: textTheme.labelSmall?.copyWith(
+                color: onPrimary.withValues(alpha: 0.85),
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            context.horizontalSpace(4),
+            SizedBox(
+              width: logoWidth,
+              height: logoHeight,
+              child: ClipRect(
+                child: OverflowBox(
+                  minWidth: assetSize,
+                  maxWidth: assetSize,
+                  minHeight: assetSize,
+                  maxHeight: assetSize,
+                  child: MyImage.asset(
+                    asset: AppAssets.appIcon,
+                    color: onPrimary.withValues(alpha: 0.85),
+                    width: assetSize,
+                    height: assetSize,
+                    fit: BoxFit.contain,
+                    borderRadius: BorderRadius.zero,
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
         context.verticalSpace(2),
         Text(
@@ -401,6 +419,37 @@ class ContentShareCard extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _AnimatedTranslationSection extends StatelessWidget {
+  final bool visible;
+  final Widget child;
+
+  const _AnimatedTranslationSection({
+    required this.visible,
+    required this.child,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedSize(
+      duration: AppDurations.fast,
+      curve: Curves.easeOutCubic,
+      alignment: Alignment.topCenter,
+      child: AnimatedSwitcher(
+        duration: AppDurations.fast,
+        switchInCurve: Curves.easeOut,
+        switchOutCurve: Curves.easeIn,
+        layoutBuilder: (currentChild, previousChildren) => Stack(
+          alignment: Alignment.topCenter,
+          children: [...previousChildren, ?currentChild],
+        ),
+        child: visible
+            ? KeyedSubtree(key: const ValueKey('visible'), child: child)
+            : const SizedBox.shrink(key: ValueKey('hidden')),
+      ),
     );
   }
 }

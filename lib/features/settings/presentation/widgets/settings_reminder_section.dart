@@ -47,7 +47,7 @@ class _SettingsReminderSectionState extends State<SettingsReminderSection> {
     final colorScheme = context.colorScheme;
     final extendedColors = context.extendedColors;
 
-    final isActive = _settings.isEnabled && _settings.hasFilters;
+    final isActive = _settings.isEnabled;
 
     final subtitle = isActive
         ? ReminderSummaryFormatter.formatScheduleSummary(

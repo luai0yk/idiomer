@@ -86,45 +86,17 @@ class _DbSetupPageState extends State<DbSetupPage> {
                           constraints: BoxConstraints(
                             maxWidth: context.setSize(420),
                           ),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              const DbSetupHeroCard(),
-                              context.verticalSpace(32),
-                              ConstrainedBox(
-                                constraints: BoxConstraints(
-                                  minHeight: context.setSize(220),
-                                ),
-                                child: Align(
-                                  alignment: Alignment.topCenter,
-                                  child: MyAnimatedFadeSwitcher(
-                                    duration: AppDurations.fast,
-                                    child: state.stage == DbSetupStage.error
-                                        ? _buildErrorState(context, state, l10n)
-                                        : DbSetupProgressSection(
-                                            key: const ValueKey('progress'),
-                                            state: state,
-                                          ),
+                          child: MyAnimatedFadeSwitcher(
+                            duration: AppDurations.fast,
+                            child: state.stage == DbSetupStage.error
+                                ? _buildErrorState(context, state, l10n)
+                                : _buildSetupContent(
+                                    context,
+                                    state,
+                                    textTheme,
+                                    colorScheme,
+                                    l10n,
                                   ),
-                                ),
-                              ),
-                              context.verticalSpace(24),
-                              AnimatedOpacity(
-                                opacity: state.stage == DbSetupStage.error
-                                    ? 0.0
-                                    : 1.0,
-                                duration: AppDurations.fast,
-                                child: Text(
-                                  l10n.dbSetupOneTimeNote,
-                                  textAlign: TextAlign.center,
-                                  style: textTheme.bodySmall?.copyWith(
-                                    color: colorScheme.onSurfaceVariant
-                                        .withValues(alpha: 0.78),
-                                  ),
-                                ),
-                              ),
-                            ],
                           ),
                         ),
                       ),
@@ -139,6 +111,39 @@ class _DbSetupPageState extends State<DbSetupPage> {
     );
   }
 
+  Widget _buildSetupContent(
+    BuildContext context,
+    DbSetupState state,
+    TextTheme textTheme,
+    ColorScheme colorScheme,
+    AppLocalizations l10n,
+  ) {
+    return Column(
+      key: const ValueKey('progress'),
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const DbSetupHeroCard(),
+        context.verticalSpace(32),
+        ConstrainedBox(
+          constraints: BoxConstraints(minHeight: context.setSize(220)),
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: DbSetupProgressSection(state: state),
+          ),
+        ),
+        context.verticalSpace(24),
+        Text(
+          l10n.dbSetupOneTimeNote,
+          textAlign: TextAlign.center,
+          style: textTheme.bodySmall?.copyWith(
+            color: colorScheme.onSurfaceVariant.withValues(alpha: 0.78),
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _buildErrorState(
     BuildContext context,
     DbSetupState state,
@@ -146,7 +151,6 @@ class _DbSetupPageState extends State<DbSetupPage> {
   ) {
     return MyEmptyState(
       key: ValueKey('error_${state.errorType}'),
-      size: MyEmptyStateSize.small,
       icon: AppIcons.error,
       title: _errorTitle(state.errorType, l10n),
       subtitle: _errorSubtitle(state.errorType, l10n),

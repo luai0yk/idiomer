@@ -20,6 +20,7 @@ class ReminderScheduleSection extends StatelessWidget {
   final ReminderCadence cadence;
   final List<ReminderTime> times;
   final List<int> weekdays;
+  final bool enabled;
   final ValueChanged<ReminderFrequency> onFrequencyChanged;
   final ValueChanged<int> onTimesPerPeriodChanged;
   final ValueChanged<int> onWeekdayToggled;
@@ -30,6 +31,7 @@ class ReminderScheduleSection extends StatelessWidget {
     required this.cadence,
     required this.times,
     required this.weekdays,
+    this.enabled = true,
     required this.onFrequencyChanged,
     required this.onTimesPerPeriodChanged,
     required this.onWeekdayToggled,
@@ -49,6 +51,7 @@ class ReminderScheduleSection extends StatelessWidget {
       color: Colors.transparent,
       children: [
         ExpandableOptionCard<ReminderFrequency>(
+          enabled: enabled,
           icon: AppIcons.repeat,
           iconColor: colorScheme.primary,
           title: l10n.repeat,
@@ -70,6 +73,7 @@ class ReminderScheduleSection extends StatelessWidget {
         ),
         context.verticalSpace(10),
         ExpandableOptionCard<int>(
+          enabled: enabled,
           icon: AppIcons.oneTwoThree,
           iconColor: extendedColors.warning.color,
           title: isWeekly ? l10n.timesPerWeek : l10n.timesPerDay,
@@ -104,6 +108,7 @@ class ReminderScheduleSection extends StatelessWidget {
                     key: const ValueKey('weekday_selector'),
                     padding: EdgeInsets.only(top: context.setSize(10)),
                     child: _WeekdaySelector(
+                      enabled: enabled,
                       requiredCount: cadence.timesPerPeriod,
                       selectedWeekdays: weekdays,
                       onToggleWeekday: onWeekdayToggled,
@@ -116,12 +121,15 @@ class ReminderScheduleSection extends StatelessWidget {
         for (int i = 0; i < times.length; i++) ...[
           if (i > 0) context.verticalSpace(10),
           _ReminderTimeTile(
+            enabled: enabled,
             title: _timeTileTitle(l10n, i),
             time: times[i],
             badgeColor: i == 0
                 ? extendedColors.info.color
                 : extendedColors.warning.color,
-            onTap: () => _openTimePicker(context, i, _timeTileTitle(l10n, i)),
+            onTap: enabled
+                ? () => _openTimePicker(context, i, _timeTileTitle(l10n, i))
+                : null,
           ),
         ],
       ],
@@ -160,11 +168,13 @@ class ReminderScheduleSection extends StatelessWidget {
 }
 
 class _WeekdaySelector extends StatelessWidget {
+  final bool enabled;
   final int requiredCount;
   final List<int> selectedWeekdays;
   final ValueChanged<int> onToggleWeekday;
 
   const _WeekdaySelector({
+    this.enabled = true,
     required this.requiredCount,
     required this.selectedWeekdays,
     required this.onToggleWeekday,
@@ -179,48 +189,67 @@ class _WeekdaySelector extends StatelessWidget {
 
     final isSatisfied = selectedWeekdays.length == requiredCount;
 
-    return MyCard.filled(
-      color: colorScheme.surfaceContainer,
-      borderRadius: context.brXl,
-      padding: context.insetsAllM,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            l10n.selectWeekdaysCount(requiredCount, selectedWeekdays.length),
-            style: textTheme.labelLarge?.copyWith(
-              color: isSatisfied
-                  ? colorScheme.onSurfaceVariant
-                  : extendedColors.warning.color,
-              fontWeight: FontWeight.w600,
+    return ExcludeFocus(
+      excluding: !enabled,
+      child: IgnorePointer(
+        ignoring: !enabled,
+        child: AnimatedOpacity(
+          opacity: enabled ? 1.0 : 0.5,
+          duration: AppDurations.fast,
+          child: MyCard.filled(
+            color: colorScheme.surfaceContainer,
+            borderRadius: context.brXl,
+            padding: context.insetsAllM,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  l10n.selectWeekdaysCount(
+                    requiredCount,
+                    selectedWeekdays.length,
+                  ),
+                  style: textTheme.labelLarge?.copyWith(
+                    color: isSatisfied
+                        ? colorScheme.onSurfaceVariant
+                        : extendedColors.warning.color,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                context.verticalSpace(10),
+                Wrap(
+                  spacing: context.spaceS,
+                  runSpacing: context.spaceS,
+                  children: [
+                    for (
+                      int day = DateTime.monday;
+                      day <= DateTime.sunday;
+                      day++
+                    )
+                      AnimatedChip(
+                        text: ReminderSummaryFormatter.formatWeekdayShort(day),
+                        isSelected: selectedWeekdays.contains(day),
+                        onTap: () => onToggleWeekday(day),
+                      ),
+                  ],
+                ),
+              ],
             ),
           ),
-          context.verticalSpace(10),
-          Wrap(
-            spacing: context.spaceS,
-            runSpacing: context.spaceS,
-            children: [
-              for (int day = DateTime.monday; day <= DateTime.sunday; day++)
-                AnimatedChip(
-                  text: ReminderSummaryFormatter.formatWeekdayShort(day),
-                  isSelected: selectedWeekdays.contains(day),
-                  onTap: () => onToggleWeekday(day),
-                ),
-            ],
-          ),
-        ],
+        ),
       ),
     );
   }
 }
 
 class _ReminderTimeTile extends StatelessWidget {
+  final bool enabled;
   final String title;
   final ReminderTime time;
   final Color badgeColor;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   const _ReminderTimeTile({
+    this.enabled = true,
     required this.title,
     required this.time,
     required this.badgeColor,
@@ -246,7 +275,8 @@ class _ReminderTimeTile extends StatelessWidget {
           fontWeight: FontWeight.w600,
         ),
         trailingIcon: AppIcons.arrowForward(context),
-        onTap: onTap,
+        enabled: enabled,
+        onTap: enabled ? onTap : null,
       ),
     );
   }

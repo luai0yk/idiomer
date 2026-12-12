@@ -49,7 +49,6 @@ class AppIcons {
 
   // Communication
   static const message = Iconsax.messages_1_copy;
-  static const whatsapp = Iconsax.whatsapp_copy;
 
   // Date & Time
   static const calendar = Iconsax.calendar_copy;

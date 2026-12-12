@@ -26,6 +26,9 @@ class ContentBloc extends Bloc<ContentEvent, ContentState> {
   StreamSubscription<List<CategoryEntity>>? _categoriesSub;
   StreamSubscription<List<ContentEntity>>? _contentsSub;
   int _currentLimit = pageSize;
+  bool _hasInitialCategories = false;
+  bool _hasInitialContents = false;
+  Completer<void>? _initialLoadCompleter;
 
   ContentBloc({
     required WatchContentsUseCase watchContents,
@@ -233,11 +236,36 @@ class ContentBloc extends Bloc<ContentEvent, ContentState> {
     await _subscribeContents();
   }
 
+  /// Starts loading if needed and completes once both categories and contents
+  /// have emitted their initial snapshot (or failed).
+  Future<void> ensureLoaded() async {
+    if (isClosed) return;
+    if (_hasInitialCategories && _hasInitialContents) return;
+    if (state.status == ContentStatus.error) return;
+
+    _initialLoadCompleter ??= Completer<void>();
+    if (state.status == ContentStatus.initial) {
+      add(const ContentStarted());
+    }
+    await _initialLoadCompleter!.future;
+  }
+
+  void _maybeCompleteInitialLoad() {
+    if (_hasInitialCategories &&
+        _hasInitialContents &&
+        _initialLoadCompleter != null &&
+        !_initialLoadCompleter!.isCompleted) {
+      _initialLoadCompleter!.complete();
+    }
+  }
+
   void _onCategoriesUpdated(
     ContentCategoriesUpdated event,
     Emitter<ContentState> emit,
   ) {
+    _hasInitialCategories = true;
     emit(state.copyWith(categories: event.categories));
+    _maybeCompleteInitialLoad();
   }
 
   void _onListUpdated(ContentListUpdated event, Emitter<ContentState> emit) {
@@ -246,6 +274,7 @@ class ContentBloc extends Bloc<ContentEvent, ContentState> {
         ? event.contents.take(_currentLimit).toList()
         : event.contents;
 
+    _hasInitialContents = true;
     emit(
       state.copyWith(
         status: ContentStatus.loaded,
@@ -256,6 +285,7 @@ class ContentBloc extends Bloc<ContentEvent, ContentState> {
         errorMessage: null,
       ),
     );
+    _maybeCompleteInitialLoad();
   }
 
   void _onStreamFailed(ContentStreamFailed event, Emitter<ContentState> emit) {
@@ -267,6 +297,9 @@ class ContentBloc extends Bloc<ContentEvent, ContentState> {
         errorMessage: event.message,
       ),
     );
+    if (_initialLoadCompleter != null && !_initialLoadCompleter!.isCompleted) {
+      _initialLoadCompleter!.complete();
+    }
   }
 
   void _subscribeCategories() {
@@ -307,6 +340,9 @@ class ContentBloc extends Bloc<ContentEvent, ContentState> {
 
   @override
   Future<void> close() async {
+    if (_initialLoadCompleter != null && !_initialLoadCompleter!.isCompleted) {
+      _initialLoadCompleter!.complete();
+    }
     await _categoriesSub?.cancel();
     await _contentsSub?.cancel();
     return super.close();

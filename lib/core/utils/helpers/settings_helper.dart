@@ -81,7 +81,7 @@ class SettingsHelper {
       (_cash.getDouble(CashKeys.ttsSpeechRate) ?? 0.5).clamp(0.25, 1.0);
 
   static bool get flashcardAutoplay =>
-      _cash.getBool(CashKeys.flashcardAutoplay, defaultValue: false);
+      _cash.getBool(CashKeys.flashcardAutoplay, defaultValue: true);
 
   static String getTtsAccentName(BuildContext context, TtsAccent accent) {
     final l10n = context.l10n;

@@ -8,9 +8,16 @@ class ContentShareFormatter {
   static String format(
     ContentDetailEntity content, {
     bool includeTranslation = true,
+    bool? includeContentTranslation,
+    bool? includeDetailsTranslation,
   }) {
+    final showContentTranslation =
+        includeContentTranslation ?? includeTranslation;
+    final showDetailsTranslation =
+        includeDetailsTranslation ?? includeTranslation;
+
     final buffer = StringBuffer()..writeln(content.englishText);
-    if (includeTranslation && content.arabicText.trim().isNotEmpty) {
+    if (showContentTranslation && content.arabicText.trim().isNotEmpty) {
       buffer.writeln(content.arabicText);
     }
 
@@ -22,7 +29,7 @@ class ContentShareFormatter {
         );
         final arMeaning = HighlightedMarkupText.stripMarkers(def.arabicMeaning);
         buffer.writeln('- $enMeaning');
-        if (includeTranslation && arMeaning.trim().isNotEmpty) {
+        if (showDetailsTranslation && arMeaning.trim().isNotEmpty) {
           buffer.writeln('  $arMeaning');
         }
       }
@@ -38,7 +45,7 @@ class ContentShareFormatter {
           ex.arabicSentence,
         );
         buffer.writeln('• $enSentence');
-        if (includeTranslation && arSentence.trim().isNotEmpty) {
+        if (showDetailsTranslation && arSentence.trim().isNotEmpty) {
           buffer.writeln('  $arSentence');
         }
       }
